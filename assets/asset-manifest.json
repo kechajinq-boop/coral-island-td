@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "project_title": "保卫珊瑚岛",
+  "style_contract": {
+    "selected_group": "group_b",
+    "hero_reference": "assets/real_refs/style_samples/group_b_scale_preview.jpg",
+    "empty_scene_reference": "assets/real_refs/style_samples/group_b_empty_scene.jpg",
+    "art_direction_doc": "docs/ART_DIRECTION.md",
+    "dna": "vibrant_cel_shaded_adventure_outline"
+  },
+  "assets": [
+    { "id": "bg_island", "path": "assets/scenes/island_bg.jpg", "category": "scene", "status": "approved" },
+    { "id": "tower_arrow", "path": "assets/items/tower_arrow.png", "category": "tower", "status": "approved" },
+    { "id": "tower_cannon", "path": "assets/items/tower_cannon.png", "category": "tower", "status": "approved" },
+    { "id": "tower_frost", "path": "assets/items/tower_frost.png", "category": "tower", "status": "approved" },
+    { "id": "landmark_lighthouse", "path": "assets/items/landmark_lighthouse.png", "category": "landmark", "status": "approved" },
+    { "id": "lord_guardian", "path": "assets/items/lord_guardian.png", "category": "lord", "status": "approved" },
+    { "id": "enemy_slime", "path": "assets/items/enemy_slime.png", "category": "enemy", "status": "approved" },
+    { "id": "enemy_runner", "path": "assets/items/enemy_runner.png", "category": "enemy", "status": "approved" },
+    { "id": "enemy_armored", "path": "assets/items/enemy_armored.png", "category": "enemy", "status": "approved" },
+    { "id": "enemy_boss", "path": "assets/items/enemy_boss.png", "category": "enemy", "status": "approved" },
+    { "id": "shared_coin", "path": "assets/shared/coin.png", "category": "ui", "status": "approved" },
+    { "id": "shared_heart", "path": "assets/shared/heart.png", "category": "ui", "status": "approved" },
+    { "id": "shared_star", "path": "assets/shared/star.png", "category": "ui", "status": "approved" },
+    { "id": "shared_speaker", "path": "assets/shared/speaker.png", "category": "ui", "status": "approved" },
+    { "id": "shared_hourglass", "path": "assets/shared/hourglass.png", "category": "ui", "status": "approved" },
+    { "id": "shared_chest", "path": "assets/shared/chest.png", "category": "ui", "status": "approved" },
+    { "id": "shared_sparkle", "path": "assets/shared/sparkle_star.png", "category": "fx", "status": "approved" },
+    { "id": "shared_crown", "path": "assets/shared/max_crown.png", "category": "fx", "status": "approved" },
+    { "id": "shared_alert", "path": "assets/shared/alert_sign.png", "category": "fx", "status": "approved" },
+    { "id": "shared_lock", "path": "assets/shared/lock.png", "category": "ui", "status": "approved" }
+  ]
+}

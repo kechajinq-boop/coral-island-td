@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "kit_name": "ai-game-studio-shared-kit",
+  "art_style": "2d_warm_handdrawn_casual_bold_outline",
+  "resolution": "192x192",
+  "icons": {
+    "coin": "icons/coin.png",
+    "diamond": "icons/diamond.png",
+    "energy": "icons/energy.png",
+    "star": "icons/star.png",
+    "heart": "icons/heart.png",
+    "hourglass": "icons/hourglass.png",
+    "lock": "icons/lock.png",
+    "key": "icons/key.png",
+    "chest": "icons/chest.png",
+    "gift": "icons/gift.png",
+    "backpack": "icons/backpack.png",
+    "inbox": "icons/inbox.png",
+    "check": "icons/check.png",
+    "cross": "icons/cross.png",
+    "speaker": "icons/speaker.png",
+    "gear": "icons/gear.png"
+  },
+  "fx": {
+    "cardboard_box": "fx/cardboard_box.png",
+    "wooden_crate": "fx/wooden_crate.png",
+    "cobweb": "fx/cobweb.png",
+    "bubble": "fx/bubble.png",
+    "burn_smoke": "fx/burn_smoke.png",
+    "combo_flame": "fx/combo_flame.png",
+    "sparkle_star": "fx/sparkle_star.png",
+    "max_crown": "fx/max_crown.png",
+    "hot_steam": "fx/hot_steam.png",
+    "alert_sign": "fx/alert_sign.png",
+    "bell": "fx/bell.png",
+    "thumbs_up": "fx/thumbs_up.png"
+  }
+}

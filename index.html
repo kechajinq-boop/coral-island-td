@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>保卫珊瑚岛</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <div id="phone-frame" class="phone-frame">
+      <!-- 冒险手账顶部栏 -->
+      <header id="top-hud" class="journal-header">
+        <div class="hud-stats">
+          <div class="stat-pill" data-testid="hud-lives" title="固定城墙血量与护盾">
+            <img src="assets/shared/heart.png" alt="城墙血量" class="stat-icon" />
+            <span id="lives-val">20/20</span>
+            <span id="wall-shield-badge" class="wall-shield-badge hidden" data-testid="wall-shield-badge">+0盾</span>
+          </div>
+          <div class="stat-pill" data-testid="hud-gold" title="银币">
+            <img src="assets/shared/coin.png" alt="银币" class="stat-icon" />
+            <span id="gold-val">100</span>
+          </div>
+          <div class="stat-pill wave-pill" data-testid="hud-wave" title="当前关卡与波次">
+            <span><strong id="stage-tag">1关</strong> <strong id="wave-val">1</strong>/<span id="wave-total-val">8</span></span>
+          </div>
+          <div class="stat-pill timer-pill" data-testid="hud-timer" title="本关耗时">
+            <span id="stage-timer-val">00:00</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-speed" class="journal-btn" data-testid="btn-speed" type="button" aria-label="切换倍速">1x</button>
+          <button id="btn-pause" class="journal-btn" data-testid="btn-pause" type="button" aria-label="暂停或继续">暂停</button>
+          <button id="btn-mute" class="journal-btn icon-only" data-testid="btn-mute" type="button" aria-label="静音开关">
+            <img src="assets/shared/speaker.png" alt="音效" class="btn-icon" />
+          </button>
+          <button id="btn-help" class="journal-btn" data-testid="btn-help" type="button" aria-label="玩法说明">?</button>
+        </div>
+      </header>
+
+      <!-- 主战场单屏 Canvas -->
+      <main id="stage-wrap" class="stage-wrap">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- 视频站风格：画面正中半透明暂停恢复钮（点击即恢复）+ 底下极简重开/回大厅 -->
+        <div id="pause-mini-bar" class="pause-center-overlay hidden" data-testid="pause-mini-bar" role="dialog" aria-label="已暂停">
+          <button id="btn-resume" class="video-play-circle" data-testid="btn-resume" type="button" aria-label="继续战斗">
+            <span class="play-triangle"></span>
+          </button>
+          <div class="pause-sub-actions">
+            <button id="btn-restart-pause" class="pause-restart-pill" data-testid="btn-restart-pause" type="button">重开</button>
+            <button id="btn-lobby-pause" class="pause-restart-pill" data-testid="btn-lobby-pause" type="button">回大厅</button>
+          </div>
+        </div>
+
+        <!-- 首波倒计时 -->
+        <div id="wave-banner" class="wave-banner hidden">
+          <div class="wave-banner-info">
+            <img src="assets/shared/hourglass.png" alt="倒计时" class="mini-icon" />
+            <span id="prep-text">1.6s</span>
+          </div>
+          <button id="btn-early-wave" class="early-wave-btn" data-testid="btn-early-wave" type="button">
+            开战 +<span id="early-bonus-val">10</span>
+          </button>
+        </div>
+
+        <!-- 非阻塞波次压境与 Boss 警报横幅 -->
+        <div id="wave-surge-banner" class="wave-surge-banner hidden" role="status">
+          <img id="surge-alert-icon" src="assets/shared/alert_sign.png" alt="警报" class="surge-icon hidden" />
+          <span id="surge-text">第 1 波</span>
+        </div>
+
+        <!-- Boss 专属顶部大血条 -->
+        <div id="boss-hp-wrap" class="boss-hp-wrap hidden" data-testid="boss-hp-wrap">
+          <div class="boss-hp-head">
+            <span id="boss-title-text">巨螯蟹王</span>
+            <span id="boss-hp-num">4200/4200</span>
+          </div>
+          <div class="boss-hp-track">
+            <div id="boss-hp-fill" class="boss-hp-fill" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- 全局 Toast 通知 -->
+        <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+        <!-- 点击背包兵种的详情、放回与回收浮层 -->
+        <div id="spot-popover" class="spot-popover hidden" role="dialog" aria-label="兵种详情"></div>
+
+        <!-- 仅开局弹一次：切换海域关卡 + 选择本局领主随身 Buff -->
+        <div id="lord-pick-modal" class="modal-backdrop hidden" data-testid="lord-pick-modal">
+          <div class="journal-modal perk-card-modal">
+            <div class="journal-tape"></div>
+            <div id="stage-tabs" class="stage-tabs" data-testid="stage-tabs"></div>
+            <div class="lord-pick-head">
+              <img src="assets/items/lord_guardian.png" alt="领主" class="lord-pick-avatar" />
+              <h2 class="modal-title" style="text-align:left;margin:0;flex:1;">选择领主天赋</h2>
+              <button id="btn-reroll-buffs" class="reroll-btn" data-testid="btn-reroll-buffs" type="button">换一批</button>
+            </div>
+            <div id="lord-pick-list" class="perk-list"></div>
+          </div>
+        </div>
+
+        <!-- 仅点右上角「?」才打开的玩法说明弹窗 -->
+        <div id="help-modal" class="modal-backdrop hidden" data-testid="help-modal">
+          <div class="journal-modal compact-modal">
+            <div class="journal-tape"></div>
+            <h2 class="modal-title">珊瑚背包防线指南</h2>
+            <div id="help-body" class="help-body">
+              <p>1. <strong>6x3 背包与形状拼图</strong>：不同兵种占用不同格子（<strong>箭/冰 1x1</strong> 灵活填缝、<strong>火 2x1</strong> 横炮、<strong>盾 1x2</strong> 竖壁必须顶前排）。点开背包兵种可随时「拿回暂存」重排。</p>
+              <p>2. <strong>稀有相邻星标联动</strong>：只有特定配对才亮星标——<strong>「冰+火 · 冰火淬炼」</strong>（火炮暴涨范围与破甲、冰法缩冷却）与<strong>「盾+箭 · 铁壁护射」</strong>（射手暴击连射弹射、盾卫快速叠盾）。</p>
+              <p>3. <strong>暂存直接替换 + 同种同星随机 2 合 1</strong>：拖暂存兵种落到合适大小的阵地单位上会直接互换位置，原单位自动回暂存位；同种同星 2 合 1 必变成高一星的<strong>随机兵种</strong>（若变大放不下会自动入空位或暂存位）。</p>
+              <p>4. <strong>领主成长与闯关</strong>：击败海怪提升领主等级，逐步解锁全部 18 格背包并提高直接抽中 2 星的概率；全 3 关守卫成功即可解锁完整航海图鉴。</p>
+            </div>
+            <div class="modal-actions">
+              <button id="btn-help-close" class="primary-btn" data-testid="btn-help-close" type="button">知道了</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 胜利弹窗 -->
+        <div id="victory-modal" class="modal-backdrop hidden" data-testid="victory-modal">
+          <div class="journal-modal victory-modal">
+            <div class="journal-tape"></div>
+            <div class="stars-row" id="victory-stars"></div>
+            <h2 id="victory-title" class="modal-title">第 1 关通关</h2>
+            <p id="victory-summary" class="modal-subtitle"></p>
+            <div id="victory-shell-reward" class="shell-reward-pill" data-testid="victory-shell-reward">+0 珊瑚贝壳</div>
+            <div class="mvp-banner" id="mvp-banner"></div>
+            <div id="bestiary-grid" class="bestiary-grid"></div>
+            <div class="modal-actions">
+              <button id="btn-victory-next" class="primary-btn" data-testid="btn-victory-next" type="button">挑战第 2 关</button>
+              <button id="btn-victory-replay" class="secondary-btn" data-testid="btn-victory-replay" type="button">再守本关</button>
+              <button id="btn-victory-lobby" class="secondary-btn lobby-back-btn" data-testid="btn-victory-lobby" type="button">大厅</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 失败重开弹窗 -->
+        <div id="defeat-modal" class="modal-backdrop hidden" data-testid="defeat-modal">
+          <div class="journal-modal compact-modal">
+            <div class="journal-tape"></div>
+            <img src="assets/shared/alert_sign.png" alt="防线失守" class="defeat-badge" />
+            <h2 class="modal-title">防线失守</h2>
+            <p id="defeat-summary" class="modal-subtitle"></p>
+            <div id="defeat-shell-reward" class="shell-reward-pill" data-testid="defeat-shell-reward">+0 珊瑚贝壳</div>
+            <div class="modal-actions">
+              <button id="btn-defeat-replay" class="primary-btn" data-testid="btn-defeat-replay" type="button">重新挑战</button>
+              <button id="btn-defeat-lobby" class="secondary-btn lobby-back-btn" data-testid="btn-defeat-lobby" type="button">回大厅</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 全角色同屏剪影巡检页（?scene=figures） -->
+        <div id="figures-overlay" class="modal-backdrop hidden" data-testid="figures-overlay">
+          <div class="journal-modal figures-modal">
+            <h2 class="modal-title">领主、兵种与海怪图鉴巡检</h2>
+            <div id="figures-grid" class="figures-grid"></div>
+            <div class="modal-actions">
+              <button id="btn-figures-play" class="primary-btn" type="button">进入战斗</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- 底部手账区：领主状态条 + 星标羁绊条 + 3联老虎机抽签 + 4格暂存备战槽 -->
+      <footer id="bottom-tray" class="journal-footer">
+        <div class="lord-strip" id="lord-strip" data-testid="lord-strip">
+          <div class="lord-mini-left">
+            <img src="assets/items/lord_guardian.png" alt="领主" class="lord-mini-avatar" />
+            <span id="lord-lv-badge" class="lord-lv-badge">领主 Lv.1</span>
+            <span id="two-star-badge" class="two-star-badge" data-testid="two-star-badge">2星 0%</span>
+            <span id="lord-buff-live" class="lord-buff-live">疾风</span>
+          </div>
+          <div class="lord-xp-wrap">
+            <div class="xp-track">
+              <div id="xp-fill" class="xp-fill" style="width: 0%"></div>
+            </div>
+            <span id="board-count-text" class="board-count-text">4/18格</span>
+          </div>
+        </div>
+
+        <div id="synergy-bar" class="synergy-bar" data-testid="synergy-bar">
+          <span class="syn-hint-pill">星标：冰+火</span>
+          <span class="syn-hint-pill">星标：盾+箭</span>
+        </div>
+
+        <div class="slot-machine-row" data-testid="slot-machine">
+          <div class="slot-cabinet">
+            <div class="slot-marquee">
+              <span class="marquee-dot"></span>
+              <span class="marquee-title">2连锁定 · 3连升星</span>
+              <span class="marquee-dot"></span>
+            </div>
+            <div class="slot-reels-box">
+              <div class="slot-reel" id="slot-reel-0" data-testid="slot-reel-0"><span class="reel-q">?</span></div>
+              <div class="slot-reel" id="slot-reel-1" data-testid="slot-reel-1"><span class="reel-q">?</span></div>
+              <div class="slot-reel" id="slot-reel-2" data-testid="slot-reel-2"><span class="reel-q">?</span></div>
+            </div>
+          </div>
+          <button id="btn-summon" class="lever-btn" data-testid="btn-summon" type="button" aria-label="拉杆抽签">
+            <div class="lever-arm-track">
+              <div class="lever-shaft"></div>
+              <div class="lever-knob"></div>
+            </div>
+            <div class="lever-base">
+              <span class="lever-label">拉杆</span>
+              <span class="summon-cost">
+                <img src="assets/shared/coin.png" alt="银币" class="tiny-coin" />
+                <strong id="summon-cost-val">40</strong>
+              </span>
+            </div>
+            <div id="pity-pips" class="pity-pips" title="保底出输出进度"></div>
+          </button>
+        </div>
+
+        <div id="draw-slots" class="draw-slots" aria-label="暂存备战槽"></div>
+      </footer>
+
+      <!-- 拖拽时的跟随虚影 -->
+      <div id="drag-ghost" class="drag-ghost hidden"></div>
+
+      <!-- 局外蔚蓝风四页签主界面：出征 / 英雄 / 领主 / 领地 -->
+      <section id="lobby-screen" class="lobby-screen hidden" data-testid="lobby-screen">
+        <header class="lobby-header">
+          <div class="lobby-brand">
+            <img src="assets/items/lord_guardian.png" alt="领主" class="lobby-avatar" />
+            <div>
+              <div class="lobby-title">保卫珊瑚岛</div>
+              <div id="lobby-rank-sub" class="lobby-sub">战力 100</div>
+            </div>
+          </div>
+          <div class="lobby-currencies">
+            <div class="lobby-cur-pill stars" data-testid="lobby-stars-total">
+              <img src="assets/shared/star.png" alt="星级" class="stat-icon" />
+              <span id="lobby-stars-val">0/9</span>
+            </div>
+            <div class="lobby-cur-pill shells" data-testid="lobby-shells">
+              <span class="shell-gem">贝</span>
+              <span id="lobby-shells-val">60</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="lobby-body">
+          <!-- 1) 战斗首页（晴空海域 + 迷你小岛与首领合景 + 三色星级宝箱 + 开始战斗） -->
+          <div id="lobby-view-campaign" class="lobby-view campaign-view">
+            <div class="campaign-sea-bg" aria-hidden="true">
+              <div class="sea-glow"></div>
+              <div class="sea-wave-band wave-top"></div>
+              <div class="sea-wave-band wave-mid"></div>
+            </div>
+
+            <div class="campaign-diorama-zone">
+              <div class="stage-diorama-wrap" data-testid="stage-diorama-wrap">
+                <div class="diorama-water-ring"></div>
+                <img id="diorama-island-img" src="assets/scenes/mini_island_1.png" alt="关卡小岛" class="diorama-island-img" />
+                <div class="diorama-boss-shadow"></div>
+                <img id="diorama-boss-img" src="assets/items/enemy_boss.png" alt="关卡首领" class="diorama-boss-img" />
+              </div>
+
+              <div class="campaign-stage-banner">
+                <button id="btn-stage-prev" class="stage-arrow-btn" data-testid="btn-stage-prev" type="button">&lt;</button>
+                <div class="stage-banner-center">
+                  <div id="campaign-stage-title" class="stage-banner-title">第 1 关 · 珊瑚海湾</div>
+                  <div id="campaign-stage-boss" class="stage-banner-sub">8波 · 首领 巨螯蟹王</div>
+                </div>
+                <button id="btn-stage-next" class="stage-arrow-btn" data-testid="btn-stage-next" type="button">&gt;</button>
+              </div>
+            </div>
+
+            <div class="campaign-bottom-dock">
+              <div class="power-ribbon">
+                <span class="power-sword">战力</span>
+                <strong id="campaign-power-val">120</strong>
+              </div>
+              <div id="campaign-milestone-chests" class="milestone-chests" data-testid="campaign-milestone-chests"></div>
+              <button id="btn-campaign-start" class="campaign-start-btn" data-testid="btn-campaign-start" type="button">
+                开始战斗
+              </button>
+            </div>
+          </div>
+
+          <!-- 2) 英雄页签（顶部4英雄立绘台 + 预设1/2/3 + 底部4列英雄碎片卡池） -->
+          <div id="lobby-view-heroes" class="lobby-view heroes-view hidden">
+            <div class="heroes-showcase">
+              <div id="heroes-top-pedestals" class="heroes-top-pedestals"></div>
+              <div class="heroes-preset-row">
+                <div class="preset-pills" id="hero-preset-pills"></div>
+                <div class="power-ribbon compact">
+                  <span class="power-sword">战力</span>
+                  <strong id="heroes-power-val">120</strong>
+                </div>
+              </div>
+              <div id="heroes-buff-bar" class="heroes-buff-bar">全军暴伤增幅：150%</div>
+            </div>
+            <div class="heroes-roster-panel">
+              <div id="heroes-grid" class="heroes-grid" data-testid="heroes-grid"></div>
+            </div>
+          </div>
+
+          <!-- 3) 领主页签（左领主+预设 | 右6格装备 | 下图腾/装备/合成） -->
+          <div id="lobby-view-lord" class="lobby-view lord-view hidden">
+            <div class="lord-top-stage">
+              <div class="lord-left-col">
+                <img src="assets/items/lord_guardian.png" alt="海湾领主" class="lord-hero-full" />
+                <div class="power-ribbon compact">
+                  <span class="power-sword">战力</span>
+                  <strong id="lord-power-val">120</strong>
+                </div>
+                <div id="lord-preset-pills" class="preset-pills tiny"></div>
+              </div>
+              <div class="lord-right-col">
+                <div id="lord-gear-grid" class="lord-gear-grid" data-testid="lord-gear-grid"></div>
+                <button id="btn-gear-upgrade-all" class="gear-enhance-btn" data-testid="btn-gear-upgrade-all" type="button">一键强化</button>
+              </div>
+            </div>
+            <div class="lord-bag-panel">
+              <div class="lord-bag-tabs">
+                <button id="btn-bag-totems" class="bag-tab active" data-testid="btn-bag-totems" type="button">图腾</button>
+                <button id="btn-bag-gear" class="bag-tab" data-testid="btn-bag-gear" type="button">装备</button>
+                <button id="btn-totem-merge" class="bag-merge-btn" data-testid="btn-totem-merge" type="button">3合1合成</button>
+              </div>
+              <div id="lord-bag-grid" class="lord-bag-grid" data-testid="lord-bag-grid"></div>
+            </div>
+          </div>
+
+          <!-- 4) 领地页签（手绘海岛全景 + 4座可点击互动建筑） -->
+          <div id="lobby-view-territory" class="lobby-view territory-view hidden">
+            <img src="assets/scenes/territory_bg.jpg" alt="珊瑚领地" class="territory-map-img" />
+            <button id="pin-wall" class="land-pin pin-wall" data-testid="pin-wall" type="button">
+              <span class="pin-title">海防城墙</span>
+              <span id="pin-wall-sub" class="pin-sub">耐久 20</span>
+            </button>
+            <button id="pin-mine" class="land-pin pin-mine" data-testid="pin-mine" type="button">
+              <span class="pin-title">贝壳矿洞</span>
+              <span id="pin-mine-sub" class="pin-sub">可领 +0</span>
+              <span id="pin-mine-dot" class="nav-dot hidden"></span>
+            </button>
+            <button id="pin-records" class="land-pin pin-records" data-testid="pin-records" type="button">
+              <span class="pin-title">战绩殿堂</span>
+              <span id="pin-records-sub" class="pin-sub">0/9星</span>
+            </button>
+            <button id="pin-codex" class="land-pin pin-codex" data-testid="pin-codex" type="button">
+              <span class="pin-title">图鉴馆</span>
+              <span id="pin-codex-sub" class="pin-sub">0/9收录</span>
+              <span id="pin-codex-dot" class="nav-dot hidden"></span>
+            </button>
+          </div>
+          <!-- 5) 补给页签（珊瑚补给宝箱） -->
+          <div id="lobby-view-supply" class="lobby-view subpage-view supply-view hidden">
+            <div class="journal-card supply-hero-card">
+              <div class="supply-chest-showcase">
+                <div class="supply-halo"></div>
+                <img src="assets/shared/chest_red.png" alt="珊瑚补给宝箱" class="supply-showcase-img" />
+              </div>
+              <h2 class="supply-view-title">珊瑚补给宝箱</h2>
+              <p id="supply-free-hint" class="supply-view-sub">每日首抽免费 · 开启必得 2 份随机英雄碎片 + 1 枚海洋图腾</p>
+              <div id="supply-result-box" class="supply-result-box hidden"></div>
+              <button id="btn-supply-pull" class="campaign-start-btn supply-pull-cta" data-testid="btn-supply-pull" type="button">开启 (35贝)</button>
+            </div>
+            <div class="journal-card supply-odds-card">
+              <div class="supply-odds-title">宝箱掉落预览</div>
+              <div class="supply-odds-row">
+                <span class="odds-pill green">绿品图腾 60%</span>
+                <span class="odds-pill blue">蓝品图腾 30%</span>
+                <span class="odds-pill purple">紫品图腾 10%</span>
+              </div>
+              <div class="supply-odds-note">碎片可用于「英雄」页签升阶全军战力；多余图腾可在「领主」页签 3 合 1 升品。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 局外弹窗：英雄详情/上阵替换 -->
+        <div id="hero-detail-modal" class="modal-backdrop hidden" data-testid="hero-detail-modal">
+          <div class="journal-modal compact-modal">
+            <div class="journal-tape"></div>
+            <div id="hero-detail-body"></div>
+          </div>
+        </div>
+
+        <!-- 局外弹窗：领地建筑详情（城墙 / 战绩 / 9怪物图鉴） -->
+        <div id="territory-drawer" class="modal-backdrop hidden" data-testid="territory-drawer">
+          <div class="journal-modal compact-modal">
+            <div class="journal-tape"></div>
+            <div id="territory-drawer-body"></div>
+            <div class="modal-actions">
+              <button id="btn-territory-close" class="secondary-btn" data-testid="btn-territory-close" type="button">关闭</button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="lobby-nav" data-testid="lobby-nav">
+          <button id="lobby-tab-heroes" class="lobby-nav-btn" data-testid="lobby-tab-heroes" type="button">
+            <img src="assets/items/tower_arrow.png" alt="" class="nav-tab-ico" />
+            <span>英雄</span>
+            <span id="nav-dot-heroes" class="nav-dot hidden"></span>
+          </button>
+          <button id="lobby-tab-lord" class="lobby-nav-btn" data-testid="lobby-tab-lord" type="button">
+            <img src="assets/items/lord_guardian.png" alt="" class="nav-tab-ico" />
+            <span>领主</span>
+            <span id="nav-dot-lord" class="nav-dot hidden"></span>
+          </button>
+          <button id="lobby-tab-campaign" class="lobby-nav-btn lobby-nav-center active" data-testid="lobby-tab-campaign" type="button">
+            <img src="assets/items/tower_blade.png" alt="" class="nav-tab-ico" />
+            <span>战斗</span>
+            <span id="nav-dot-campaign" class="nav-dot hidden"></span>
+          </button>
+          <button id="lobby-tab-territory" class="lobby-nav-btn" data-testid="lobby-tab-territory" type="button">
+            <img src="assets/items/landmark_lighthouse.png" alt="" class="nav-tab-ico" />
+            <span>领地</span>
+            <span id="nav-dot-territory" class="nav-dot hidden"></span>
+          </button>
+          <button id="lobby-tab-supply" class="lobby-nav-btn" data-testid="lobby-tab-supply" type="button">
+            <img src="assets/shared/chest_orange.png" alt="" class="nav-tab-ico" />
+            <span>补给</span>
+            <span id="nav-dot-supply" class="nav-dot hidden"></span>
+          </button>
+        </nav>
+      </section>
+    </div>
+  </div>
+
+  <!-- 开发者测试桥、调参面板与试玩随手记（打包发布时自动剥离） -->
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

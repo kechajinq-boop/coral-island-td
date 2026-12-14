@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "values": [
+    {
+      "id": "start_gold",
+      "label": "开局初始银币",
+      "group": "经济与节奏",
+      "type": "number",
+      "value": 100,
+      "default": 100,
+      "min": 60,
+      "max": 180,
+      "step": 5,
+      "unit": "币",
+      "pinned": false,
+      "desc": "开局紧缩银币，考验前期站位与抽签抉择"
+    },
+    {
+      "id": "base_lives",
+      "label": "固定城墙血量",
+      "group": "经济与节奏",
+      "type": "number",
+      "value": 20,
+      "default": 20,
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "unit": "点",
+      "pinned": false,
+      "desc": "固定珊瑚堤坝城墙血量（盾系技能可额外叠潮汐护盾）"
+    },
+    {
+      "id": "sell_refund_ratio",
+      "label": "回收返还比例",
+      "group": "经济与节奏",
+      "type": "number",
+      "value": 0.6,
+      "default": 0.6,
+      "min": 0.5,
+      "max": 0.9,
+      "step": 0.05,
+      "unit": "",
+      "pinned": false,
+      "desc": "回收多余小兵腾格时返还银币比例"
+    },
+    {
+      "id": "wave_prep_sec",
+      "label": "波次衔接缓冲",
+      "group": "经济与节奏",
+      "type": "number",
+      "value": 1.6,
+      "default": 1.6,
+      "min": 0.5,
+      "max": 5.0,
+      "step": 0.2,
+      "unit": "s",
+      "pinned": false,
+      "desc": "首波开战前的短缓冲，全程连续战斗无停顿"
+    },
+    {
+      "id": "fast_forward_scale",
+      "label": "2x 加速倍率",
+      "group": "操作手感",
+      "type": "number",
+      "value": 2.0,
+      "default": 2.0,
+      "min": 1.5,
+      "max": 3.0,
+      "step": 0.1,
+      "unit": "x",
+      "pinned": false,
+      "desc": "点击倍速后的推进倍速"
+    },
+    {
+      "id": "drag_threshold_px",
+      "label": "拖拽触发阈值",
+      "group": "操作手感",
+      "type": "number",
+      "value": 12,
+      "default": 12,
+      "min": 6,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "pinned": false,
+      "desc": "手指滑动超过该像素距离后判定为拖拽合成或上阵"
+    },
+    {
+      "id": "screen_shake_enabled",
+      "label": "Boss来袭与重炮震屏",
+      "group": "反馈与辅助",
+      "type": "boolean",
+      "value": true,
+      "default": true,
+      "pinned": false,
+      "desc": "重炮、盾击与 Boss 登场时触发轻微震屏"
+    }
+  ]
+}
