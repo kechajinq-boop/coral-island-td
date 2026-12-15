@@ -1769,24 +1769,56 @@ html, body {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 5px 4px 4px;
-  background: linear-gradient(180deg, rgba(255, 250, 240, 0.96) 0%, #dfc9a2 100%);
-  border: 2px solid var(--journal-ink);
-  border-radius: 12px;
-  box-shadow: 0 3px 0 #3b2818;
+  padding: 2px 2px 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   cursor: pointer;
 }
 
-.pedestal-card img {
-  width: 38px;
-  height: 38px;
+.pedestal-stage {
+  position: relative;
+  width: 68px;
+  height: 54px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.pedestal-ring {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 62px;
+  height: 20px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, #f7e6bf 0%, #c8a46b 68%, #7b552a 100%);
+  border: 2px solid #2b1a0e;
+  box-shadow: 0 3px 0 #2b1a0e, 0 5px 10px rgba(0, 0, 0, 0.38);
+}
+
+.pedestal-stage img {
+  position: relative;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 5px;
   object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.42));
 }
 
 .pedestal-name {
-  font-size: 9.5px;
+  margin-top: -2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(17, 38, 52, 0.88);
+  border: 1.5px solid #d4a34f;
+  color: #fff6df;
+  font-size: 9px;
   font-weight: 900;
   white-space: nowrap;
+  box-shadow: 0 1.5px 0 #1b1008;
 }
 
 .power-ribbon {
@@ -1795,11 +1827,12 @@ html, body {
   gap: 6px;
   padding: 3px 14px;
   border-radius: 999px;
-  background: rgba(24, 34, 48, 0.88);
-  border: 2px solid #ffd166;
-  color: #ffd166;
+  background: linear-gradient(180deg, #1d3c52 0%, #102433 100%);
+  border: 2px solid #d9a74e;
+  color: #ffe28c;
   font-size: 12px;
   font-weight: 900;
+  box-shadow: 0 2.5px 0 #24160c;
 }
 
 .power-ribbon.compact {
@@ -1945,17 +1978,17 @@ html, body {
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 2px 0 #2b1a0e;
 }
 
-/* 2) 英雄页签（顶部融入海天 + 预设 + 4列/3列卡池） */
+/* 2) 英雄页签（海岸圣殿实景台 + 深海木纹牌框卡池） */
 .heroes-view {
-  background: linear-gradient(180deg, #98d8e1 0%, #f4ebd2 46%, #ecdcb9 100%);
+  background: linear-gradient(180deg, #1b4358 0%, #122b3b 100%);
 }
 
 .heroes-showcase {
   flex: 0 0 auto;
-  padding: calc(78px + var(--safe-top)) 10px 9px;
-  background: linear-gradient(180deg, rgba(24, 92, 114, 0.22) 0%, #e4f1e6 42%, #efe1c4 100%);
-  border-bottom: 3px solid var(--journal-ink);
-  box-shadow: inset 0 -2px 0 rgba(154, 116, 62, 0.35);
+  padding: calc(78px + var(--safe-top)) 10px 10px;
+  background: linear-gradient(180deg, rgba(16, 48, 68, 0.22) 0%, rgba(18, 52, 72, 0.08) 64%, rgba(16, 42, 58, 0.88) 100%), url("../assets/scenes/sanctuary_stage_bg.jpg") center 28% / cover no-repeat;
+  border-bottom: 3.5px solid #2b1a0e;
+  box-shadow: inset 0 2px 0 rgba(255, 232, 166, 0.35), 0 4px 0 #9c6e38;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1979,23 +2012,25 @@ html, body {
 
 .preset-pills {
   display: flex;
-  gap: 5px;
+  gap: 6px;
 }
 
 .preset-pill {
-  min-width: 26px;
-  height: 24px;
+  min-width: 28px;
+  height: 25px;
   border-radius: 999px;
-  border: 1.8px solid var(--journal-ink);
-  background: #fffaf0;
-  color: var(--journal-ink);
+  border: 2px solid #2b1a0e;
+  background: linear-gradient(180deg, #faf0d4 0%, #dec491 100%);
+  color: #2b1a0e;
   font-size: 11px;
   font-weight: 900;
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 0 #2b1a0e;
 }
 
 .preset-pill.active {
-  background: #ffd166;
+  background: linear-gradient(180deg, #ffe788 0%, #f1a82e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 0 #2b1a0e, 0 0 8px rgba(255, 214, 102, 0.65);
 }
 
 .preset-pills.tiny {
@@ -2013,25 +2048,27 @@ html, body {
 .heroes-buff-bar {
   width: 100%;
   text-align: center;
-  padding: 3px 8px;
-  border-radius: 8px;
-  background: rgba(24, 34, 48, 0.84);
-  color: #fef3c7;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(14, 34, 48, 0.88);
+  border: 1.8px solid #b58546;
+  color: #ffe8ad;
   font-size: 11px;
   font-weight: 900;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
 
 .heroes-roster-panel {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 10px 10px 24px;
+  padding: 12px 10px 26px;
 }
 
 .heroes-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 9px;
 }
 
 .hero-card {
@@ -2040,44 +2077,66 @@ html, body {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 8px 5px 6px;
-  border-radius: 13px;
-  border: 2.4px solid var(--journal-ink);
-  background: #fffaf0;
+  padding: 10px 5px 7px;
+  border-radius: 14px;
+  border: 2.6px solid #2b1a0e;
+  background: linear-gradient(180deg, #fdf5de 0%, #e7d1a5 100%);
   cursor: pointer;
-  box-shadow: 0 3px 0 rgba(59, 40, 24, 0.28);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72), 0 4px 0 #0e202c;
 }
 
-.hero-card.rarity-blue { background: linear-gradient(180deg, #e0f2fe 0%, #fffaf0 100%); border-color: #0284c7; }
-.hero-card.rarity-purple { background: linear-gradient(180deg, #f3e8ff 0%, #fffaf0 100%); border-color: #7c3aed; }
-.hero-card.rarity-orange { background: linear-gradient(180deg, #ffedd5 0%, #fffaf0 100%); border-color: #ea580c; }
+.hero-card.rarity-blue {
+  background: linear-gradient(180deg, #cfe8ff 0%, #8bc0f7 100%);
+  border-color: #173d7a;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.78), 0 4px 0 #0e2444;
+}
+
+.hero-card.rarity-purple {
+  background: linear-gradient(180deg, #ebd6ff 0%, #c192fa 100%);
+  border-color: #4c1d95;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.78), 0 4px 0 #2e1065;
+}
+
+.hero-card.rarity-orange {
+  background: linear-gradient(180deg, #ffe7a6 0%, #f59e42 100%);
+  border-color: #7c2d12;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.78), 0 4px 0 #431407;
+}
+
+.hero-card.can-upgrade {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 0 #14532d, 0 0 12px rgba(74, 222, 128, 0.65);
+}
 
 .hero-card img {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
 }
 
 .hero-deploy-tag {
   position: absolute;
   top: 4px;
   right: 4px;
-  padding: 1px 4px;
-  border-radius: 5px;
-  background: #dc2626;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+  border: 1.4px solid #450a0a;
   color: #fff;
   font-size: 8.5px;
   font-weight: 900;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
 }
 
 .hero-shape-tag {
   position: absolute;
   top: 4px;
   left: 4px;
-  padding: 1px 4px;
-  border-radius: 5px;
-  background: rgba(59, 40, 24, 0.82);
-  color: #fff;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: rgba(16, 36, 52, 0.86);
+  border: 1.2px solid #d4a34f;
+  color: #fff6df;
   font-size: 8.5px;
   font-weight: 900;
 }
@@ -2085,12 +2144,15 @@ html, body {
 .hero-card-name {
   font-size: 11px;
   font-weight: 900;
+  color: #24160c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .hero-shard-track {
   width: 100%;
-  height: 13px;
-  background: #2b2118;
+  height: 15px;
+  background: #172736;
+  border: 1.6px solid #2b1a0e;
   border-radius: 999px;
   overflow: hidden;
   position: relative;
@@ -2099,6 +2161,10 @@ html, body {
 .hero-shard-fill {
   height: 100%;
   background: linear-gradient(90deg, #34d399, #10b981);
+}
+
+.hero-card.can-upgrade .hero-shard-fill {
+  background: linear-gradient(90deg, #facc15, #4ade80);
 }
 
 .hero-shard-text {
@@ -2110,49 +2176,52 @@ html, body {
   font-size: 9px;
   font-weight: 900;
   color: #fff;
+  text-shadow: 0 1px 2px #000;
 }
 
-/* 3) 领主页签（左领主 | 右6装备+图腾孔 | 下图腾合成袋） */
+/* 3) 领主页签（圣殿海景左领主 | 右6雕刻装备格 | 深海木纹图腾袋） */
 .lord-view {
-  background: linear-gradient(180deg, #98d8e1 0%, #f4ebd2 48%, #ecdcb9 100%);
+  background: linear-gradient(180deg, #1b4358 0%, #122b3b 100%);
 }
 
 .lord-top-stage {
   flex: 0 0 auto;
   display: flex;
   gap: 8px;
-  padding: calc(78px + var(--safe-top)) 10px 9px;
-  border-bottom: 3px solid var(--journal-ink);
-  background: linear-gradient(180deg, rgba(24, 92, 114, 0.22) 0%, #e4f1e6 42%, #efe1c4 100%);
-  box-shadow: inset 0 -2px 0 rgba(154, 116, 62, 0.35);
+  padding: calc(78px + var(--safe-top)) 10px 11px;
+  border-bottom: 3.5px solid #2b1a0e;
+  background: linear-gradient(180deg, rgba(16, 48, 68, 0.22) 0%, rgba(18, 52, 72, 0.08) 64%, rgba(16, 42, 58, 0.88) 100%), url("../assets/scenes/sanctuary_stage_bg.jpg") center 28% / cover no-repeat;
+  box-shadow: inset 0 2px 0 rgba(255, 232, 166, 0.35), 0 4px 0 #9c6e38;
 }
 
 .lord-left-col {
+  position: relative;
   flex: 0 0 124px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 5px;
 }
 
 .lord-hero-full {
   width: 96px;
-  height: 112px;
+  height: 106px;
   object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.48));
 }
 
 .lord-right-col {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .lord-gear-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
+  gap: 6px;
 }
 
 .gear-slot-card {
@@ -2160,28 +2229,31 @@ html, body {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 4px 2px;
-  border-radius: 10px;
-  border: 2px solid var(--journal-ink);
-  background: #fffaf0;
+  padding: 5px 2px;
+  border-radius: 11px;
+  border: 2.2px solid #2b1a0e;
+  background: linear-gradient(180deg, #fcf4dc 0%, #e4ca96 100%);
   cursor: pointer;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.78), 0 3px 0 #2b1a0e;
 }
 
 .gear-slot-card.selected {
-  border-color: #d97706;
-  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45);
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #fffbe6 0%, #fde08d 100%);
+  box-shadow: 0 0 0 2px #f59e0b, 0 3px 0 #78350f;
 }
 
 .gear-slot-card img {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
 }
 
 .gear-lv-txt {
-  font-size: 9px;
+  font-size: 9.5px;
   font-weight: 900;
-  color: #5b432c;
+  color: #3b2818;
 }
 
 .gear-sockets {
@@ -2190,11 +2262,11 @@ html, body {
 }
 
 .socket-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  border: 1px solid var(--journal-ink);
-  background: #d8cdb8;
+  border: 1.2px solid #2b1a0e;
+  background: #8b7454;
 }
 
 .socket-dot.green { background: #22c55e; }
@@ -2204,15 +2276,22 @@ html, body {
 
 .gear-enhance-btn {
   width: 100%;
-  min-height: 30px;
-  border-radius: 10px;
-  border: 2px solid var(--journal-ink);
-  background: #ffd166;
-  color: var(--journal-ink);
-  font-size: 11.5px;
+  min-height: 32px;
+  border-radius: 11px;
+  border: 2.5px solid #2b1a0e;
+  background: linear-gradient(180deg, #ffe788 0%, #f5b63b 64%, #e08d22 100%);
+  color: #2b1a0e;
+  font-size: 12px;
   font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 2px 0 var(--journal-ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.78), 0 3.5px 0 #2b1a0e;
+}
+
+.gear-enhance-btn:disabled {
+  background: #94a3b8;
+  color: #1e293b;
+  box-shadow: 0 2px 0 #2b1a0e;
+  cursor: not-allowed;
 }
 
 .lord-bag-panel {
@@ -2220,35 +2299,48 @@ html, body {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 8px 10px 24px;
+  padding: 10px 10px 26px;
 }
 
 .lord-bag-tabs {
   display: flex;
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: 7px;
+  margin-bottom: 9px;
 }
 
 .bag-tab,
 .bag-merge-btn {
   flex: 1;
-  min-height: 30px;
-  border-radius: 9px;
-  border: 2px solid var(--journal-ink);
-  background: #efe1c4;
-  color: var(--journal-ink);
+  min-height: 32px;
+  border-radius: 10px;
+  border: 2.2px solid #2b1a0e;
+  background: linear-gradient(180deg, #27536b 0%, #1a3b4e 100%);
+  color: #f4e6c8;
   font-size: 11.5px;
   font-weight: 900;
   cursor: pointer;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.2), 0 3px 0 #0d1c26;
 }
 
 .bag-tab.active {
-  background: #ffd166;
+  background: linear-gradient(180deg, #ffe788 0%, #f1a82e 100%);
+  color: #2b1a0e;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 3px 0 #2b1a0e;
 }
 
 .bag-merge-btn {
-  background: #bae6fd;
-  color: #075985;
+  background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
+  color: #fff;
+  text-shadow: 0 1px 1px #0c4a6e;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #082f49;
+}
+
+.bag-merge-btn:disabled {
+  background: #334155;
+  color: #94a3b8;
+  text-shadow: none;
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
 .lord-bag-grid {
@@ -2258,36 +2350,76 @@ html, body {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   align-content: start;
-  gap: 7px;
+  gap: 8px;
 }
 
 .totem-cell {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 5px 3px;
-  border-radius: 10px;
-  border: 2px solid var(--journal-ink);
-  background: #fffaf0;
+  gap: 3px;
+  padding: 6px 3px 5px;
+  border-radius: 12px;
+  border: 2.2px solid #2b1a0e;
+  background: linear-gradient(180deg, #fdf5de 0%, #e7d1a5 100%);
   cursor: pointer;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72), 0 3.5px 0 #0e202c;
 }
 
-.totem-cell.rarity-green { background: #dcfce7; border-color: #16a34a; }
-.totem-cell.rarity-blue { background: #e0f2fe; border-color: #0284c7; }
-.totem-cell.rarity-purple { background: #f3e8ff; border-color: #7c3aed; }
-.totem-cell.rarity-orange { background: #ffedd5; border-color: #ea580c; }
+.totem-cell.rarity-green {
+  background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%);
+  border-color: #166534;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 3.5px 0 #14532d;
+}
+
+.totem-cell.rarity-blue {
+  background: linear-gradient(180deg, #dbeafe 0%, #7dd3fc 100%);
+  border-color: #1e40af;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 3.5px 0 #172554;
+}
+
+.totem-cell.rarity-purple {
+  background: linear-gradient(180deg, #f3e8ff 0%, #c084fc 100%);
+  border-color: #5b21b6;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 3.5px 0 #3b0764;
+}
+
+.totem-cell.rarity-orange {
+  background: linear-gradient(180deg, #ffedd5 0%, #fb923c 100%);
+  border-color: #9a3412;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 3.5px 0 #431407;
+}
 
 .totem-cell img {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28));
 }
 
 .totem-cell-lbl {
   font-size: 9px;
   font-weight: 900;
+  color: #24160c;
   text-align: center;
+  line-height: 1.15;
+}
+
+.totem-status-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 900;
+}
+
+.totem-status-badge.is-eq {
+  background: #dc2626;
+  color: #fff;
+}
+
+.totem-status-badge.is-idle {
+  background: rgba(14, 38, 52, 0.14);
+  color: #134e4a;
 }
 
 /* 4) 领地页签（手绘全景 + 4建筑浮标） */
@@ -2309,28 +2441,32 @@ html, body {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px 5px 7px;
+  padding: 5px 11px 5px 18px;
   border-radius: 14px;
-  border: 2.4px solid #3b2818;
-  background: linear-gradient(180deg, #fcf4dc 0%, #ecd6a2 100%);
-  color: var(--journal-ink);
+  border: 2.6px solid #2b1a0e;
+  background: linear-gradient(180deg, #fcf4dc 0%, #e4c98e 100%);
+  color: #2b1a0e;
   cursor: pointer;
-  box-shadow: 0 3.5px 0 #2b1a0e, 0 5px 12px rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), 0 4px 0 #2b1a0e, 0 8px 16px rgba(0, 0, 0, 0.36);
 }
 
 .land-pin:active {
-  transform: scale(0.94);
+  transform: translateY(1.5px) scale(0.95);
 }
 
 .pin-ico {
-  width: 24px;
-  height: 24px;
+  position: absolute;
+  left: -13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
   object-fit: contain;
-  flex: 0 0 auto;
-  padding: 2px;
+  padding: 3px;
   border-radius: 50%;
-  background: rgba(18, 60, 78, 0.14);
-  border: 1.5px solid rgba(59, 40, 24, 0.35);
+  background: linear-gradient(180deg, #ffe792 0%, #d99732 100%);
+  border: 2.2px solid #2b1a0e;
+  box-shadow: 0 2px 0 #2b1a0e;
 }
 
 .pin-text {
@@ -2341,20 +2477,20 @@ html, body {
 }
 
 .pin-title {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 900;
 }
 
 .pin-sub {
   font-size: 9.5px;
-  font-weight: 800;
+  font-weight: 900;
   color: #135a60;
 }
 
-.pin-wall { top: 22%; right: 7%; }
-.pin-mine { top: 43%; left: 6%; background: linear-gradient(180deg, #fef5d4 0%, #f6d57a 100%); }
+.pin-wall { top: 22%; right: 6%; }
+.pin-mine { top: 43%; left: 7%; background: linear-gradient(180deg, #fff5c8 0%, #f3cb63 100%); }
 .pin-records { top: 66%; left: 10%; }
-.pin-codex { bottom: 13%; right: 7%; }
+.pin-codex { bottom: 13%; right: 6%; }
 
 .supply-result-box {
   padding: 10px;
@@ -2395,11 +2531,11 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 10px;
-  border-radius: 13px;
-  background: linear-gradient(90deg, #faf0d4 0%, #f1d396 100%);
-  border: 2.2px solid var(--journal-ink);
-  box-shadow: 0 3px 0 #11161f;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fcf3d8 0%, #e7cb8f 100%);
+  border: 2.8px solid #2b1a0e;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.78), 0 4px 0 #0e202c;
   flex: 0 0 auto;
 }
 
@@ -2467,15 +2603,15 @@ html, body {
 
 .idle-claim-btn {
   flex: 0 0 auto;
-  padding: 6px 11px;
-  border-radius: 10px;
-  border: 2px solid var(--journal-ink);
-  background: linear-gradient(180deg, #ffe27c 0%, #f5a623 100%);
-  color: var(--journal-ink);
-  font-size: 11px;
+  padding: 6px 13px;
+  border-radius: 11px;
+  border: 2.4px solid #2b1a0e;
+  background: linear-gradient(180deg, #ffe788 0%, #f5b63b 64%, #e08d22 100%);
+  color: #2b1a0e;
+  font-size: 11.5px;
   font-weight: 900;
   cursor: pointer;
-  box-shadow: 0 2px 0 var(--journal-ink);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.75), 0 3px 0 #2b1a0e;
 }
 
 .idle-claim-btn:disabled {
@@ -2491,26 +2627,35 @@ html, body {
   gap: 8px;
   font-size: 11.5px;
   font-weight: 900;
-  color: #f6e3ba;
+  color: #ffe6a8;
   flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.shop-sec-divider span {
+  padding: 2px 13px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1b4358 0%, #102a38 100%);
+  border: 1.8px solid #c99848;
+  box-shadow: 0 2px 0 #0a1822;
 }
 
 .shop-sec-divider::before,
 .shop-sec-divider::after {
   content: "";
   flex: 1;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent, rgba(246, 227, 186, 0.38), transparent);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(212, 163, 79, 0.65), transparent);
 }
 
 .chapter-pack-card {
   position: relative;
   overflow: hidden;
-  border-radius: 13px;
-  border: 2.2px solid #0e131b;
-  background: linear-gradient(135deg, #c1324b 0%, #8b1c37 62%, #591126 100%);
-  padding: 7px 9px 8px;
-  box-shadow: 0 3px 0 #0c1017;
+  border-radius: 15px;
+  border: 2.8px solid #2b1a0e;
+  background: linear-gradient(145deg, #ab2a42 0%, #7d1930 62%, #521021 100%);
+  padding: 8px 9px 9px;
+  box-shadow: inset 0 2px 0 rgba(255, 214, 150, 0.35), 0 4px 0 #0d1d27;
   flex: 0 0 auto;
 }
 
@@ -2681,10 +2826,11 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 6px 9px;
-  border-radius: 11px;
-  background: rgba(14, 34, 48, 0.85);
-  border: 2px solid #8a6434;
+  padding: 7px 10px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #193e52 0%, #102938 100%);
+  border: 2.4px solid #2b1a0e;
+  box-shadow: inset 0 1.5px 0 rgba(255, 224, 150, 0.28), 0 3.5px 0 #0b1922;
   flex: 0 0 auto;
 }
 
@@ -2740,11 +2886,11 @@ html, body {
 }
 
 .up-showcase-card {
-  border-radius: 12px;
-  border: 2px solid #0e131b;
-  background: linear-gradient(180deg, #98253a 0%, #d97736 52%, #ef9c3d 100%);
-  padding: 6px 7px 7px;
-  box-shadow: 0 3px 0 #0c1017;
+  border-radius: 14px;
+  border: 2.6px solid #2b1a0e;
+  background: linear-gradient(180deg, #8e2438 0%, #c6682f 56%, #de8e37 100%);
+  padding: 7px 8px 8px;
+  box-shadow: inset 0 2px 0 rgba(255, 224, 150, 0.35), 0 4px 0 #0d1d27;
   flex: 0 0 auto;
 }
 
@@ -2843,14 +2989,14 @@ html, body {
 
 .gacha-summon-card {
   position: relative;
-  border-radius: 13px;
-  border: 2.2px solid #0e131b;
-  background: linear-gradient(135deg, #f39c4b 0%, #df5e38 100%);
-  padding: 7px 9px 8px;
+  border-radius: 15px;
+  border: 2.8px solid #2b1a0e;
+  background: linear-gradient(145deg, #e78d3e 0%, #c74f2f 100%);
+  padding: 8px 9px 9px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  box-shadow: 0 3px 0 #0c1017;
+  box-shadow: inset 0 2px 0 rgba(255, 232, 166, 0.45), 0 4px 0 #0d1d27;
   flex: 0 0 auto;
 }
 
@@ -2910,22 +3056,22 @@ html, body {
 }
 
 .gacha-pull-btn {
-  min-height: 36px;
-  border-radius: 10px;
-  border: 2px solid #2b1a0e;
+  min-height: 38px;
+  border-radius: 11px;
+  border: 2.4px solid #2b1a0e;
   font-size: 11.5px;
   font-weight: 900;
   color: #2b1a0e;
   cursor: pointer;
-  box-shadow: 0 2.5px 0 #2b1a0e;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72), 0 3px 0 #2b1a0e;
 }
 
 .gacha-pull-btn.gacha-one {
-  background: #fff4d2;
+  background: linear-gradient(180deg, #fff8de 0%, #edd39c 100%);
 }
 
 .gacha-pull-btn.gacha-ten {
-  background: linear-gradient(180deg, #ffe27c 0%, #f5b63b 100%);
+  background: linear-gradient(180deg, #ffe788 0%, #f5b63b 64%, #e08d22 100%);
 }
 
 .gacha-pull-btn:disabled {
@@ -2971,14 +3117,14 @@ html, body {
 
 /* 每日商店（3x2常见直购商品） */
 .daily-shop-card {
-  border-radius: 13px;
-  border: 2.4px solid #2b1a0e;
-  background: linear-gradient(180deg, #244a5e 0%, #183647 100%);
+  border-radius: 15px;
+  border: 2.8px solid #2b1a0e;
+  background: linear-gradient(180deg, #1d495e 0%, #133140 100%);
   padding: 8px;
   display: flex;
   flex-direction: column;
   gap: 7px;
-  box-shadow: 0 3px 0 #14222c, inset 0 1.5px 0 rgba(255, 224, 150, 0.25);
+  box-shadow: inset 0 2px 0 rgba(255, 224, 150, 0.28), 0 4px 0 #0d1d27;
   flex: 0 0 auto;
 }
 
@@ -2993,12 +3139,13 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-radius: 10px;
-  border: 2px solid #161c2c;
-  background: linear-gradient(180deg, #d7e2f2 0%, #b7c8e3 100%);
+  border-radius: 11px;
+  border: 2.2px solid #2b1a0e;
+  background: linear-gradient(180deg, #eef4fc 0%, #bfd2ea 100%);
   overflow: hidden;
   padding-top: 5px;
   cursor: pointer;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.75), 0 3px 0 #0d1d27;
 }
 
 .daily-item-card.rarity-purple {

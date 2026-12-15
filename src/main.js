@@ -417,6 +417,7 @@ async function preloadAllAssets() {
     ["bg_shipwreck", "assets/scenes/shipwreck_bg.jpg"],
     ["bg_volcano", "assets/scenes/volcano_bg.jpg"],
     ["home_ocean_bg", "assets/scenes/home_ocean_bg.jpg"],
+    ["sanctuary_stage_bg", "assets/scenes/sanctuary_stage_bg.jpg"],
     ["gacha_stage", "assets/scenes/gacha_stage.jpg"],
     ["nav_heroes", "assets/ui/nav_heroes.png"],
     ["nav_lord", "assets/ui/nav_lord.png"],
@@ -1811,7 +1812,7 @@ function renderLobby() {
       const lv = saveData.hero_levels?.[tid] || 1;
       const card = document.createElement("div");
       card.className = "pedestal-card";
-      card.innerHTML = `<img src="${def.sprite}?v=${ASSET_VER}" alt="${def.name}" /><span class="pedestal-name">${def.name} Lv.${lv}</span>`;
+      card.innerHTML = `<div class="pedestal-stage"><div class="pedestal-ring"></div><img src="${def.sprite}?v=${ASSET_VER}" alt="${def.name}" /></div><span class="pedestal-name">${def.name} Lv.${lv}</span>`;
       card.addEventListener("click", () => openHeroDetailModal(tid));
       DOM.heroesTopPedestals.appendChild(card);
     });
@@ -1836,9 +1837,10 @@ function renderLobby() {
       const req = getHeroUpgradeReq(tw.tower_id);
       const shards = saveData.hero_shards?.[tw.tower_id] || 0;
       const pct = Math.min(100, Math.round((shards / Math.max(1, req.shardsNeed)) * 100));
+      const canUp = shards >= req.shardsNeed && (saveData.shells || 0) >= req.shellsNeed;
       const deployed = squad.includes(tw.tower_id);
       const card = document.createElement("div");
-      card.className = `hero-card rarity-${tw.rarity || "blue"}`;
+      card.className = `hero-card rarity-${tw.rarity || "blue"}${canUp ? " can-upgrade" : ""}`;
       card.dataset.testid = `hero-card-${tw.tower_id}`;
       card.innerHTML = `
         <span class="hero-shape-tag">${tw.shape_label}</span>
@@ -1918,7 +1920,7 @@ function renderLobby() {
         cell.innerHTML = `
           <img src="${tpl.sprite}?v=${ASSET_VER}" alt="${tpl.name}" />
           <span class="totem-cell-lbl">${tpl.desc_tpl.replace("{v}", val)}</span>
-          <span class="totem-cell-lbl" style="color:${eqSlot ? "#dc2626" : "#135a60"}">${eqSlot ? "已镶嵌" : "点按镶嵌"}</span>
+          <span class="totem-status-badge ${eqSlot ? "is-eq" : "is-idle"}">${eqSlot ? "已镶嵌" : "点按镶嵌"}</span>
         `;
         cell.addEventListener("click", () => {
           sound.unlock();
@@ -1942,7 +1944,7 @@ function renderLobby() {
         cell.innerHTML = `
           <img src="${gs.sprite}?v=${ASSET_VER}" alt="${gs.name}" />
           <span class="totem-cell-lbl">${gs.name} Lv.${lv}</span>
-          <span class="totem-cell-lbl">+${(lv - 1) * gs.per_lv} 词条</span>
+          <span class="totem-status-badge is-idle">+${(lv - 1) * gs.per_lv} 词条</span>
         `;
         DOM.lordBagGrid.appendChild(cell);
       });
