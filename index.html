@@ -221,24 +221,25 @@
       <!-- 拖拽时的跟随虚影 -->
       <div id="drag-ghost" class="drag-ghost hidden"></div>
 
-      <!-- 局外蔚蓝风四页签主界面：出征 / 英雄 / 领主 / 领地 -->
+      <!-- 局外成套 UI 主界面：悬浮顶栏 + 5页签 + 雕刻浮雕底栏 -->
       <section id="lobby-screen" class="lobby-screen hidden" data-testid="lobby-screen">
         <header class="lobby-header">
           <div class="lobby-brand">
-            <img src="assets/items/lord_guardian.png" alt="领主" class="lobby-avatar" />
-            <div>
-              <div class="lobby-title">保卫珊瑚岛</div>
-              <div id="lobby-rank-sub" class="lobby-sub">战力 100</div>
+            <div class="lobby-avatar-medallion">
+              <img src="assets/items/lord_guardian.png" alt="领主" class="lobby-avatar" />
+              <div id="lobby-rank-sub" class="lobby-sub">总战力 100</div>
             </div>
+            <div class="lobby-title">保卫珊瑚岛</div>
           </div>
           <div class="lobby-currencies">
             <div class="lobby-cur-pill stars" data-testid="lobby-stars-total">
-              <img src="assets/shared/star.png" alt="星级" class="stat-icon" />
+              <img src="assets/shared/star.png" alt="星级" class="hud-float-ico" />
               <span id="lobby-stars-val">0/9</span>
             </div>
             <div class="lobby-cur-pill shells" data-testid="lobby-shells">
-              <span class="shell-gem">贝</span>
+              <img src="assets/ui/shell_coin.png" alt="贝壳" class="hud-float-ico" />
               <span id="lobby-shells-val">60</span>
+              <button id="btn-top-add-shells" class="hud-add-btn" type="button" aria-label="前往商城">+</button>
             </div>
           </div>
         </header>
@@ -325,21 +326,33 @@
           <div id="lobby-view-territory" class="lobby-view territory-view hidden">
             <img src="assets/scenes/territory_bg.jpg" alt="珊瑚领地" class="territory-map-img" />
             <button id="pin-wall" class="land-pin pin-wall" data-testid="pin-wall" type="button">
-              <span class="pin-title">海防城墙</span>
-              <span id="pin-wall-sub" class="pin-sub">耐久 20</span>
+              <img src="assets/shared/heart.png" alt="" class="pin-ico" />
+              <div class="pin-text">
+                <span class="pin-title">海防城墙</span>
+                <span id="pin-wall-sub" class="pin-sub">耐久 20</span>
+              </div>
             </button>
             <button id="pin-mine" class="land-pin pin-mine" data-testid="pin-mine" type="button">
-              <span class="pin-title">贝壳矿洞</span>
-              <span id="pin-mine-sub" class="pin-sub">可领 +0</span>
+              <img src="assets/ui/shell_coin.png" alt="" class="pin-ico" />
+              <div class="pin-text">
+                <span class="pin-title">贝壳矿洞</span>
+                <span id="pin-mine-sub" class="pin-sub">可领 +0</span>
+              </div>
               <span id="pin-mine-dot" class="nav-dot hidden"></span>
             </button>
             <button id="pin-records" class="land-pin pin-records" data-testid="pin-records" type="button">
-              <span class="pin-title">战绩殿堂</span>
-              <span id="pin-records-sub" class="pin-sub">0/9星</span>
+              <img src="assets/shared/star.png" alt="" class="pin-ico" />
+              <div class="pin-text">
+                <span class="pin-title">战绩殿堂</span>
+                <span id="pin-records-sub" class="pin-sub">0/9星</span>
+              </div>
             </button>
             <button id="pin-codex" class="land-pin pin-codex" data-testid="pin-codex" type="button">
-              <span class="pin-title">图鉴馆</span>
-              <span id="pin-codex-sub" class="pin-sub">0/9收录</span>
+              <img src="assets/shared/sparkle_star.png" alt="" class="pin-ico" />
+              <div class="pin-text">
+                <span class="pin-title">图鉴馆</span>
+                <span id="pin-codex-sub" class="pin-sub">0/9收录</span>
+              </div>
               <span id="pin-codex-dot" class="nav-dot hidden"></span>
             </button>
           </div>
@@ -513,28 +526,28 @@
 
         <nav class="lobby-nav" data-testid="lobby-nav">
           <button id="lobby-tab-heroes" class="lobby-nav-btn" data-testid="lobby-tab-heroes" type="button">
-            <img src="assets/items/tower_arrow.png" alt="" class="nav-tab-ico" />
-            <span>英雄</span>
+            <img src="assets/ui/nav_heroes.png" alt="" class="nav-tab-ico" />
+            <span class="nav-tab-lbl">英雄</span>
             <span id="nav-dot-heroes" class="nav-dot hidden"></span>
           </button>
           <button id="lobby-tab-lord" class="lobby-nav-btn" data-testid="lobby-tab-lord" type="button">
-            <img src="assets/items/lord_guardian.png" alt="" class="nav-tab-ico" />
-            <span>领主</span>
+            <img src="assets/ui/nav_lord.png" alt="" class="nav-tab-ico" />
+            <span class="nav-tab-lbl">领主</span>
             <span id="nav-dot-lord" class="nav-dot hidden"></span>
           </button>
           <button id="lobby-tab-campaign" class="lobby-nav-btn lobby-nav-center active" data-testid="lobby-tab-campaign" type="button">
-            <img src="assets/items/tower_blade.png" alt="" class="nav-tab-ico" />
-            <span>战斗</span>
+            <img src="assets/ui/nav_battle.png" alt="" class="nav-tab-ico" />
+            <span class="nav-tab-lbl">战斗</span>
             <span id="nav-dot-campaign" class="nav-dot hidden"></span>
           </button>
           <button id="lobby-tab-territory" class="lobby-nav-btn" data-testid="lobby-tab-territory" type="button">
-            <img src="assets/items/landmark_lighthouse.png" alt="" class="nav-tab-ico" />
-            <span>领地</span>
+            <img src="assets/ui/nav_territory.png" alt="" class="nav-tab-ico" />
+            <span class="nav-tab-lbl">领地</span>
             <span id="nav-dot-territory" class="nav-dot hidden"></span>
           </button>
           <button id="lobby-tab-supply" class="lobby-nav-btn" data-testid="lobby-tab-supply" type="button">
-            <img src="assets/shared-kit/icons/gift.png" alt="" class="nav-tab-ico" />
-            <span>商城</span>
+            <img src="assets/ui/nav_shop.png" alt="" class="nav-tab-ico" />
+            <span class="nav-tab-lbl">商城</span>
             <span id="nav-dot-supply" class="nav-dot hidden"></span>
           </button>
         </nav>

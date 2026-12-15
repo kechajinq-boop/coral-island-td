@@ -81,6 +81,7 @@ const DOM = {
   lobbyRankSub: document.getElementById("lobby-rank-sub"),
   lobbyStarsVal: document.getElementById("lobby-stars-val"),
   lobbyShellsVal: document.getElementById("lobby-shells-val"),
+  btnTopAddShells: document.getElementById("btn-top-add-shells"),
   lobbyViewCampaign: document.getElementById("lobby-view-campaign"),
   lobbyViewHeroes: document.getElementById("lobby-view-heroes"),
   lobbyViewLord: document.getElementById("lobby-view-lord"),
@@ -417,6 +418,12 @@ async function preloadAllAssets() {
     ["bg_volcano", "assets/scenes/volcano_bg.jpg"],
     ["home_ocean_bg", "assets/scenes/home_ocean_bg.jpg"],
     ["gacha_stage", "assets/scenes/gacha_stage.jpg"],
+    ["nav_heroes", "assets/ui/nav_heroes.png"],
+    ["nav_lord", "assets/ui/nav_lord.png"],
+    ["nav_battle", "assets/ui/nav_battle.png"],
+    ["nav_territory", "assets/ui/nav_territory.png"],
+    ["nav_shop", "assets/ui/nav_shop.png"],
+    ["shell_coin", "assets/ui/shell_coin.png"],
     ["mini_island_1", "assets/scenes/mini_island_1.png"],
     ["mini_island_2", "assets/scenes/mini_island_2.png"],
     ["mini_island_3", "assets/scenes/mini_island_3.png"],
@@ -4613,14 +4620,18 @@ function setupInputHandlers() {
     renderLobby();
   });
   if (DOM.lobbyTabSupply) {
-    DOM.lobbyTabSupply.addEventListener("click", () => {
+    const openSupplyTab = () => {
       sound.unlock();
       state.lobbyTab = "supply";
       const packs = config?.meta?.chapter_packs || [];
       const firstIdx = packs.findIndex((pk) => !saveData.packs_bought?.[pk.pack_id] && isChapterPackUnlocked(pk));
       if (firstIdx >= 0) state.shopPackIndex = firstIdx;
       renderLobby();
-    });
+    };
+    DOM.lobbyTabSupply.addEventListener("click", openSupplyTab);
+    if (DOM.btnTopAddShells) {
+      DOM.btnTopAddShells.addEventListener("click", openSupplyTab);
+    }
   }
 
   DOM.btnStagePrev.addEventListener("click", () => {
