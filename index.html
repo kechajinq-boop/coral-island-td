@@ -428,6 +428,16 @@
                 <button id="btn-gacha-ten" class="gacha-pull-btn gacha-ten" data-testid="btn-gacha-ten" type="button">十连抽 · 315贝</button>
               </div>
             </section>
+
+            <div class="shop-sec-divider"><span>每日商店</span></div>
+
+            <section class="daily-shop-card" data-testid="daily-shop-card">
+              <div id="daily-shop-grid" class="daily-shop-grid" data-testid="daily-shop-grid"></div>
+              <div class="daily-shop-footer">
+                <span id="daily-shop-timer" class="daily-shop-timer">每日商店 · 今日特惠</span>
+                <button id="btn-daily-refresh" class="daily-refresh-btn" data-testid="btn-daily-refresh" type="button">25贝 刷新</button>
+              </div>
+            </section>
           </div>
         </div>
 
@@ -450,7 +460,50 @@
           </div>
         </div>
 
-        <!-- 局外弹窗：商城领取/购买/抽卡结果 -->
+        <!-- 局外弹窗：挂机奖励详情（对标蔚蓝挂机弹窗） -->
+        <div id="idle-reward-modal" class="modal-backdrop hidden" data-testid="idle-reward-modal">
+          <div class="journal-modal idle-modal-box">
+            <div class="idle-modal-hero">
+              <img src="assets/items/lord_guardian.png" alt="巡逻领主" class="idle-modal-mascot" />
+            </div>
+            <div class="idle-modal-banner">挂机奖励</div>
+            <div id="idle-modal-stage" class="idle-modal-stage">第 1 关 · 珊瑚海湾</div>
+            <div class="idle-rate-pills">
+              <span class="idle-rate-pill"><img src="assets/shared/coin.png" alt="贝壳" /> +180/小时</span>
+              <span class="idle-rate-pill"><img src="assets/shared/sparkle_star.png" alt="碎片" /> 每10分碎片</span>
+            </div>
+            <div class="idle-time-box">
+              <div id="idle-modal-elapsed" class="idle-elapsed-status">挂机时间：已累计 00:00</div>
+              <div class="idle-max-note">最大挂机 8 小时</div>
+              <div id="idle-loot-grid" class="idle-loot-grid" data-testid="idle-loot-grid"></div>
+            </div>
+            <div class="idle-modal-actions">
+              <button id="btn-idle-sweep" class="idle-sweep-btn" data-testid="btn-idle-sweep" type="button">
+                <span id="idle-sweep-badge" class="idle-sweep-badge">x3</span>
+                <span>快速巡逻</span>
+                <small>25贝</small>
+              </button>
+              <button id="btn-idle-collect" class="idle-collect-btn" data-testid="btn-idle-collect" type="button">领取</button>
+            </div>
+            <button id="btn-idle-close" class="idle-modal-close" data-testid="btn-idle-close" type="button">×</button>
+          </div>
+        </div>
+
+        <!-- 局外弹窗：视觉主体开启/抽卡/宝箱揭晓舞台（对标蔚蓝寻宝画面） -->
+        <div id="gacha-reveal-modal" class="reveal-backdrop hidden" data-testid="gacha-reveal-modal">
+          <div class="reveal-stage-inner">
+            <div id="reveal-loot-stage" class="reveal-loot-stage" data-testid="reveal-loot-stage"></div>
+            <div id="reveal-status-line" class="reveal-status-line">正在开启珊瑚秘藏...</div>
+            <div class="reveal-chamber-box">
+              <img src="assets/scenes/gacha_stage.jpg" alt="珊瑚宝库" class="reveal-chamber-img" />
+              <div class="reveal-chamber-glow"></div>
+            </div>
+            <button id="btn-reveal-again" class="reveal-again-btn hidden" data-testid="btn-reveal-again" type="button">再抽一次</button>
+            <div id="reveal-tap-hint" class="reveal-tap-hint">点击空白处关闭</div>
+          </div>
+        </div>
+
+        <!-- 局外弹窗：商城领取/购买/抽卡结果（备用清单） -->
         <div id="shop-result-modal" class="modal-backdrop hidden" data-testid="shop-result-modal">
           <div class="journal-modal compact-modal">
             <div class="journal-tape"></div>

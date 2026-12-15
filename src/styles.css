@@ -2270,12 +2270,13 @@ html, body {
   object-fit: contain;
 }
 
-/* 5) 商城页签（顶部挂机奖励 + 章节礼包 + 限定英雄抽卡） */
+/* 5) 商城页签（顶部挂机奖励 + 章节礼包 + 限定英雄抽卡 + 每日商店） */
 .shop-view {
-  padding: 8px 9px 10px;
-  gap: 6px;
+  padding: 8px 9px 14px;
+  gap: 7px;
   background: radial-gradient(circle at top, #273549 0%, #1c2432 62%, #151c27 100%);
   justify-content: flex-start;
+  overflow-y: auto;
 }
 
 .idle-reward-card {
@@ -2855,6 +2856,578 @@ html, body {
   height: 26px;
   object-fit: contain;
   flex: 0 0 auto;
+}
+
+/* 每日商店（3x2常见直购商品） */
+.daily-shop-card {
+  border-radius: 13px;
+  border: 2.2px solid #0e131b;
+  background: linear-gradient(180deg, #323c58 0%, #252c42 100%);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 0 3px 0 #0c1017;
+  flex: 0 0 auto;
+}
+
+.daily-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.daily-item-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 10px;
+  border: 2px solid #161c2c;
+  background: linear-gradient(180deg, #d7e2f2 0%, #b7c8e3 100%);
+  overflow: hidden;
+  padding-top: 5px;
+  cursor: pointer;
+}
+
+.daily-item-card.rarity-purple {
+  background: linear-gradient(180deg, #e7d1ff 0%, #c79af7 100%);
+  border-color: #5b21b6;
+}
+
+.daily-item-card.rarity-blue {
+  background: linear-gradient(180deg, #dbeafe 0%, #9dc2f5 100%);
+  border-color: #1d4ed8;
+}
+
+.daily-item-card.sold {
+  opacity: 0.58;
+  filter: grayscale(0.45);
+  cursor: default;
+}
+
+.daily-item-name {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #1e293b;
+  text-align: center;
+  padding: 0 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.daily-item-discount {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  padding: 1px 5px 1px 4px;
+  border-radius: 0 6px 6px 0;
+  background: #dc2626;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 900;
+  z-index: 2;
+}
+
+.daily-item-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 1.5px solid #fff;
+}
+
+.daily-item-icon-box {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.daily-item-icon-box img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.daily-item-qty {
+  position: absolute;
+  right: 6px;
+  bottom: 2px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #111827;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.daily-item-price {
+  width: 100%;
+  padding: 4px 2px;
+  background: #9fb0cc;
+  border-top: 1.5px solid rgba(15, 23, 42, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.daily-item-price.is-free {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.daily-item-price img {
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+}
+
+.daily-shop-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.daily-shop-timer {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #dbe6f7;
+}
+
+.daily-refresh-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1.8px solid #0e131b;
+  background: #34d399;
+  color: #064e3b;
+  font-size: 10.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #0e131b;
+}
+
+.daily-refresh-btn:disabled {
+  background: #64748b;
+  color: #e2e8f0;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* 挂机奖励弹窗（对标蔚蓝挂机收益弹窗） */
+.idle-modal-box {
+  position: relative;
+  padding: 36px 14px 14px;
+  text-align: center;
+  overflow: visible;
+  background: #f5ebd4;
+}
+
+.idle-modal-hero {
+  position: absolute;
+  left: 50%;
+  top: -34px;
+  transform: translateX(-50%);
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #bae6fd 0%, #7dd3fc 65%, #0284c7 100%);
+  border: 3px solid var(--journal-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 0 rgba(59, 40, 24, 0.4);
+}
+
+.idle-modal-mascot {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.idle-modal-banner {
+  display: inline-block;
+  padding: 3px 22px;
+  border-radius: 999px;
+  background: #2e607b;
+  border: 2px solid var(--journal-ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  margin-bottom: 5px;
+}
+
+.idle-modal-stage {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--journal-ink);
+  margin-bottom: 6px;
+}
+
+.idle-rate-pills {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.idle-rate-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e4d6b7;
+  border: 1.5px solid var(--journal-ink);
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--journal-ink);
+}
+
+.idle-rate-pill img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.idle-time-box {
+  background: #e9dec4;
+  border: 2px solid #c9b995;
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.idle-elapsed-status {
+  font-size: 12px;
+  font-weight: 900;
+  color: #15803d;
+}
+
+.idle-max-note {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #6b5239;
+  margin: 2px 0 7px;
+}
+
+.idle-loot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  min-height: 54px;
+}
+
+.idle-loot-tile {
+  position: relative;
+  height: 54px;
+  border-radius: 10px;
+  border: 2px solid #2b4c7e;
+  background: linear-gradient(180deg, #9cc7eb 0%, #6b9dc9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.idle-loot-tile.rarity-gold {
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+  border-color: #92400e;
+}
+
+.idle-loot-tile.rarity-purple {
+  background: linear-gradient(180deg, #e9d5ff 0%, #a855f7 100%);
+  border-color: #581c87;
+}
+
+.idle-loot-tile img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.idle-loot-qty {
+  position: absolute;
+  right: 4px;
+  bottom: 1px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+
+.idle-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.idle-sweep-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 2.2px solid var(--journal-ink);
+  background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+  color: #082f49;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--journal-ink);
+}
+
+.idle-sweep-btn small {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.idle-sweep-badge {
+  position: absolute;
+  top: -7px;
+  left: -5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+  border: 1.5px solid var(--journal-ink);
+  color: #3b2818;
+  font-size: 9.5px;
+  font-weight: 900;
+}
+
+.idle-collect-btn {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 2.2px solid var(--journal-ink);
+  background: linear-gradient(180deg, #ffe27c 0%, #f5b63b 100%);
+  color: var(--journal-ink);
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--journal-ink);
+}
+
+.idle-collect-btn:disabled,
+.idle-sweep-btn:disabled {
+  background: #d1d5db;
+  color: #6b7280;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.idle-modal-close {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--journal-ink);
+  background: #fffaf0;
+  color: var(--journal-ink);
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+/* 招募/开箱视觉揭晓舞台（对标蔚蓝深挖宝藏表现画面） */
+.reveal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: rgba(8, 12, 22, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 10px;
+  cursor: pointer;
+}
+
+.reveal-stage-inner {
+  width: min(352px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: default;
+}
+
+.reveal-loot-stage {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  min-height: 86px;
+}
+
+.reveal-card {
+  position: relative;
+  width: 66px;
+  border-radius: 12px;
+  border: 2.5px solid #3b82f6;
+  background: linear-gradient(180deg, #dbeafe 0%, #60a5fa 100%);
+  padding: 6px 4px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 16px rgba(96, 165, 250, 0.55);
+  animation: revealPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-card.is-single {
+  width: 96px;
+  height: 96px;
+  padding: 8px 6px 20px;
+  border-width: 3px;
+}
+
+.reveal-card.rarity-purple {
+  background: linear-gradient(180deg, #f3e8ff 0%, #a855f7 100%);
+  border-color: #e9d5ff;
+  box-shadow: 0 0 22px rgba(168, 85, 247, 0.72);
+}
+
+.reveal-card.rarity-orange {
+  background: linear-gradient(180deg, #fef08a 0%, #f97316 100%);
+  border-color: #fde047;
+  box-shadow: 0 0 26px rgba(251, 146, 60, 0.85);
+}
+
+.reveal-card.rarity-green {
+  background: linear-gradient(180deg, #dcfce7 0%, #4ade80 100%);
+  border-color: #86efac;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.55);
+}
+
+@keyframes revealPop {
+  0% { transform: scale(0.4) translateY(22px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.reveal-card img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.reveal-card.is-single img {
+  width: 64px;
+  height: 64px;
+}
+
+.reveal-qty-pill {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #111827;
+  border: 1.5px solid #ffd166;
+  color: #ffd166;
+  font-size: 9.5px;
+  font-weight: 900;
+}
+
+.reveal-up-tag {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: #dc2626;
+  border: 1.5px solid #fff;
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 900;
+}
+
+.reveal-name {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  right: 2px;
+  text-align: center;
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reveal-card.is-single .reveal-name {
+  font-size: 10px;
+}
+
+.reveal-status-line {
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff4d2;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  text-align: center;
+}
+
+.reveal-chamber-box {
+  position: relative;
+  width: 100%;
+  height: 178px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2.5px solid #f5b63b;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
+}
+
+.reveal-chamber-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reveal-chamber-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 226, 130, 0.16) 0%, rgba(8, 12, 22, 0.35) 100%);
+  pointer-events: none;
+}
+
+.reveal-again-btn {
+  min-width: 176px;
+  min-height: 44px;
+  padding: 6px 18px;
+  border-radius: 14px;
+  border: 2.5px solid #2b1a0e;
+  background: linear-gradient(180deg, #ffe27c 0%, #f5b63b 100%);
+  color: #2b1a0e;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #2b1a0e;
+}
+
+.reveal-again-btn:disabled {
+  background: #64748b;
+  color: #e2e8f0;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.reveal-tap-hint {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .lobby-nav {
