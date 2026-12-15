@@ -1526,40 +1526,23 @@ html, body {
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: linear-gradient(180deg, #0b5d6c 0%, #0f8b99 42%, #0e7688 76%, #095264 100%);
+  background: #146a8e;
 }
 
-.sea-glow {
+.campaign-ocean-img {
   position: absolute;
-  left: 50%;
-  top: 40%;
-  width: 340px;
-  height: 340px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(132, 245, 232, 0.38) 0%, rgba(45, 196, 198, 0.14) 55%, rgba(11, 93, 108, 0) 76%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
 }
 
-.sea-wave-band {
+.sea-bottom-vignette {
   position: absolute;
-  left: -15%;
-  width: 130%;
-  border-radius: 50%;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 48, 72, 0.04) 0%, rgba(12, 42, 68, 0) 58%, rgba(8, 24, 46, 0.36) 100%);
   pointer-events: none;
-}
-
-.sea-wave-band.wave-top {
-  top: 12%;
-  height: 150px;
-  border-top: 2px solid rgba(190, 252, 246, 0.18);
-  background: radial-gradient(ellipse at center, rgba(164, 249, 240, 0.12) 0%, transparent 65%);
-}
-
-.sea-wave-band.wave-mid {
-  bottom: 16%;
-  height: 180px;
-  border-top: 2px solid rgba(190, 252, 246, 0.15);
-  background: radial-gradient(ellipse at center, rgba(164, 249, 240, 0.1) 0%, transparent 68%);
 }
 
 .campaign-diorama-zone {
@@ -1738,8 +1721,9 @@ html, body {
 }
 
 .milestone-chests {
+  width: 100%;
   display: flex;
-  gap: 16px;
+  gap: 18px;
   align-items: center;
   justify-content: center;
 }
@@ -1778,8 +1762,13 @@ html, body {
   box-shadow: 0 3px 0 #7f1d1d;
 }
 
+@keyframes chestReadyPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
 .ms-chest-btn.ready {
-  animation: bossPulse 0.8s ease-in-out infinite alternate;
+  animation: chestReadyPulse 0.8s ease-in-out infinite alternate;
 }
 
 .ms-chest-btn.claimed {
@@ -1918,6 +1907,18 @@ html, body {
   background: #ffd166;
 }
 
+.preset-pills.tiny {
+  gap: 4px;
+}
+
+.preset-pills.tiny .preset-pill {
+  min-width: 36px;
+  height: 22px;
+  padding: 0 4px;
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
 .heroes-buff-bar {
   width: 100%;
   text-align: center;
@@ -2035,7 +2036,7 @@ html, body {
 }
 
 .lord-left-col {
-  flex: 0 0 116px;
+  flex: 0 0 124px;
   display: flex;
   flex-direction: column;
   align-items: center;

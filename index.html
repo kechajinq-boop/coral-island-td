@@ -247,9 +247,8 @@
           <!-- 1) 战斗首页（晴空海域 + 迷你小岛与首领合景 + 三色星级宝箱 + 开始战斗） -->
           <div id="lobby-view-campaign" class="lobby-view campaign-view">
             <div class="campaign-sea-bg" aria-hidden="true">
-              <div class="sea-glow"></div>
-              <div class="sea-wave-band wave-top"></div>
-              <div class="sea-wave-band wave-mid"></div>
+              <img src="assets/scenes/home_ocean_bg.jpg" alt="" class="campaign-ocean-img" />
+              <div class="sea-bottom-vignette"></div>
             </div>
 
             <div class="campaign-diorama-zone">
@@ -271,10 +270,6 @@
             </div>
 
             <div class="campaign-bottom-dock">
-              <div class="power-ribbon">
-                <span class="power-sword">战力</span>
-                <strong id="campaign-power-val">120</strong>
-              </div>
               <div id="campaign-milestone-chests" class="milestone-chests" data-testid="campaign-milestone-chests"></div>
               <button id="btn-campaign-start" class="campaign-start-btn" data-testid="btn-campaign-start" type="button">
                 开始战斗
@@ -320,7 +315,7 @@
               <div class="lord-bag-tabs">
                 <button id="btn-bag-totems" class="bag-tab active" data-testid="btn-bag-totems" type="button">图腾</button>
                 <button id="btn-bag-gear" class="bag-tab" data-testid="btn-bag-gear" type="button">装备</button>
-                <button id="btn-totem-merge" class="bag-merge-btn" data-testid="btn-totem-merge" type="button">3合1合成</button>
+                <button id="btn-totem-merge" class="bag-merge-btn" data-testid="btn-totem-merge" type="button">一键合成</button>
               </div>
               <div id="lord-bag-grid" class="lord-bag-grid" data-testid="lord-bag-grid"></div>
             </div>

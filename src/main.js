@@ -415,6 +415,7 @@ async function preloadAllAssets() {
     ["bg_island", "assets/scenes/island_bg.jpg"],
     ["bg_shipwreck", "assets/scenes/shipwreck_bg.jpg"],
     ["bg_volcano", "assets/scenes/volcano_bg.jpg"],
+    ["home_ocean_bg", "assets/scenes/home_ocean_bg.jpg"],
     ["gacha_stage", "assets/scenes/gacha_stage.jpg"],
     ["mini_island_1", "assets/scenes/mini_island_1.png"],
     ["mini_island_2", "assets/scenes/mini_island_2.png"],
@@ -1741,7 +1742,7 @@ function renderLobby() {
     }
     DOM.campaignStageTitle.textContent = `第 ${lvl.level_id} 关 · ${lvl.name}`;
     DOM.campaignStageBoss.textContent = `${wavesCnt}波 · 首领 ${lvl.boss_name}`;
-    DOM.campaignPowerVal.textContent = String(power);
+    if (DOM.campaignPowerVal) DOM.campaignPowerVal.textContent = String(power);
 
     const chestStyleMap = {
       1: { cls: "ms-purple", closedImg: "assets/shared/chest_purple_closed.png", openImg: "assets/shared/chest_purple.png", label: "1星紫宝箱" },
@@ -1852,7 +1853,7 @@ function renderLobby() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `preset-pill ${(saveData.active_lord_preset || 0) === pIdx ? "active" : ""}`;
-      btn.textContent = `案${pIdx + 1}`;
+      btn.textContent = `方案${pIdx + 1}`;
       btn.addEventListener("click", () => {
         saveData.active_lord_preset = pIdx;
         persistSave();
@@ -4778,23 +4779,31 @@ function setupInputHandlers() {
   });
   DOM.btnTotemMerge.addEventListener("click", () => {
     sound.unlock();
-    const rar = canMergeAnyTotems();
-    if (!rar) return;
-    const nextRar = RARITY_ORDER[RARITY_ORDER.indexOf(rar) + 1];
-    if (!nextRar) return;
-    let removed = 0;
-    saveData.totem_bag = saveData.totem_bag.filter((t) => {
-      if (removed < 3 && t.rarity === rar && !getEquippedTotemSlot(t.uid)) {
-        removed += 1;
-        return false;
-      }
-      return true;
-    });
     const tpls = config.meta?.totem_templates || [];
-    const tpl = tpls[Math.floor(rand() * tpls.length)];
-    saveData.totem_bag.push({ uid: saveData.next_totem_uid++, kind: tpl.kind, rarity: nextRar });
+    const createdDrops = [];
+    for (let ri = 0; ri < RARITY_ORDER.length - 1; ri++) {
+      const rar = RARITY_ORDER[ri];
+      const nextRar = RARITY_ORDER[ri + 1];
+      while (true) {
+        const avail = saveData.totem_bag.filter((t) => t.rarity === rar && !getEquippedTotemSlot(t.uid));
+        if (avail.length < 3) break;
+        const dropIds = new Set(avail.slice(0, 3).map((t) => t.uid));
+        saveData.totem_bag = saveData.totem_bag.filter((t) => !dropIds.has(t.uid));
+        const tpl = tpls[Math.floor(rand() * tpls.length)];
+        saveData.totem_bag.push({ uid: saveData.next_totem_uid++, kind: tpl.kind, rarity: nextRar });
+        createdDrops.push({
+          sprite: tpl.sprite,
+          qtyText: "x1",
+          label: `${RARITY_NAMES[nextRar]}·${tpl.name}`,
+          rarity: nextRar,
+          isUp: nextRar === "purple" || nextRar === "orange",
+        });
+      }
+    }
+    if (createdDrops.length === 0) return;
     persistSave();
     sound.playMerge();
+    openGachaRevealModal(`一键合成成功！共晋升 ${createdDrops.length} 枚图腾`, createdDrops, 0);
     renderLobby();
   });
 
