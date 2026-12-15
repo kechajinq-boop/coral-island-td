@@ -2270,99 +2270,591 @@ html, body {
   object-fit: contain;
 }
 
-/* 5) 补给页签（独立宝箱抽奖页面） */
-.supply-view {
-  gap: 10px;
+/* 5) 商城页签（顶部挂机奖励 + 章节礼包 + 限定英雄抽卡） */
+.shop-view {
+  padding: 8px 9px 10px;
+  gap: 6px;
+  background: radial-gradient(circle at top, #273549 0%, #1c2432 62%, #151c27 100%);
+  justify-content: flex-start;
+}
+
+.idle-reward-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 13px;
+  background: linear-gradient(90deg, #faf0d4 0%, #f1d396 100%);
+  border: 2.2px solid var(--journal-ink);
+  box-shadow: 0 3px 0 #11161f;
+  flex: 0 0 auto;
+}
+
+.idle-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.idle-chest-box {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  background: #fff9e8;
+  border: 2px solid var(--journal-ink);
+  display: flex;
+  align-items: center;
   justify-content: center;
 }
 
-.supply-hero-card {
+.idle-chest-box img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.idle-text-col {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
-  padding: 16px 14px;
+  gap: 2px;
+  min-width: 0;
 }
 
-.supply-chest-showcase {
+.idle-title-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.idle-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--journal-ink);
+}
+
+.idle-time-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #135a60;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+.idle-rewards-sub {
+  font-size: 10px;
+  font-weight: 800;
+  color: #5b432c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.idle-claim-btn {
+  flex: 0 0 auto;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 2px solid var(--journal-ink);
+  background: linear-gradient(180deg, #ffe27c 0%, #f5a623 100%);
+  color: var(--journal-ink);
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--journal-ink);
+}
+
+.idle-claim-btn:disabled {
+  background: #d8cdb8;
+  color: #6b5239;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.shop-sec-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #f6e3ba;
+  flex: 0 0 auto;
+}
+
+.shop-sec-divider::before,
+.shop-sec-divider::after {
+  content: "";
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(246, 227, 186, 0.38), transparent);
+}
+
+.chapter-pack-card {
   position: relative;
-  width: 112px;
-  height: 112px;
+  overflow: hidden;
+  border-radius: 13px;
+  border: 2.2px solid #0e131b;
+  background: linear-gradient(135deg, #c1324b 0%, #8b1c37 62%, #591126 100%);
+  padding: 7px 9px 8px;
+  box-shadow: 0 3px 0 #0c1017;
+  flex: 0 0 auto;
+}
+
+.pack-value-ribbon {
+  position: absolute;
+  top: 7px;
+  right: -25px;
+  width: 92px;
+  text-align: center;
+  transform: rotate(34deg);
+  background: linear-gradient(180deg, #ffe66d 0%, #f59e0b 100%);
+  color: var(--journal-ink);
+  border: 1.5px solid var(--journal-ink);
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 0;
+  pointer-events: none;
+}
+
+.pack-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  padding-right: 18px;
+}
+
+.pack-nav-arrow {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--journal-ink);
+  background: rgba(255, 240, 204, 0.92);
+  color: var(--journal-ink);
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.pack-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #fff6df;
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.45);
+}
+
+.pack-body {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pack-boss-stage {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.supply-halo {
+.pack-boss-glow {
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 209, 102, 0.65) 0%, rgba(255, 209, 102, 0) 70%);
+  background: radial-gradient(circle, rgba(255, 226, 140, 0.42) 0%, transparent 72%);
 }
 
-.supply-showcase-img {
+.pack-boss-img {
   position: relative;
   z-index: 1;
-  width: 88px;
-  height: 88px;
+  width: 68px;
+  height: 68px;
   object-fit: contain;
-  filter: drop-shadow(0 6px 10px rgba(59, 40, 24, 0.35));
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
 }
 
-.supply-view-title {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 900;
-}
-
-.supply-view-sub {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 800;
-  color: #5b432c;
-}
-
-.supply-pull-cta {
-  width: 78%;
-  min-height: 44px;
-  font-size: 15px;
-}
-
-.supply-odds-card {
+.pack-right-col {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 12px;
+  min-width: 0;
 }
 
-.supply-odds-title {
-  font-size: 12px;
-  font-weight: 900;
+.pack-items-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
 }
 
-.supply-odds-row {
+.pack-slot {
+  position: relative;
+  height: 44px;
+  border-radius: 8px;
+  border: 1.8px solid #ffe49c;
+  background: linear-gradient(180deg, #b88a44 0%, #865a22 100%);
+  padding: 3px 2px 11px;
   display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
 }
 
-.odds-pill {
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-size: 10.5px;
+.pack-slot.purple {
+  background: linear-gradient(180deg, #a855f7 0%, #6b21a8 100%);
+  border-color: #e9d5ff;
+}
+
+.pack-slot.blue {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  border-color: #bfdbfe;
+}
+
+.pack-slot img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.pack-qty {
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 8.5px;
   font-weight: 900;
-  border: 1.5px solid var(--journal-ink);
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
 }
 
-.odds-pill.green { background: #dcfce7; color: #166534; }
-.odds-pill.blue { background: #dbeafe; color: #1d4ed8; }
-.odds-pill.purple { background: #f3e8ff; color: #6b21a8; }
+.pack-buy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
 
-.supply-odds-note {
+.pack-cond-text {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #ffe5b4;
+}
+
+.pack-buy-btn {
+  padding: 4px 12px;
+  border-radius: 8px;
+  border: 2px solid #2b1a0e;
+  background: linear-gradient(180deg, #ffe27c 0%, #f5b63b 100%);
+  color: #2b1a0e;
   font-size: 11px;
-  font-weight: 700;
-  color: #6b5239;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #2b1a0e;
+  white-space: nowrap;
+}
+
+.pack-buy-btn:disabled {
+  background: #9ca3af;
+  color: #1f2937;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.gacha-pity-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 11px;
+  background: #141a24;
+  border: 1.5px solid #394860;
+  flex: 0 0 auto;
+}
+
+.gacha-pity-text {
+  font-size: 10px;
+  font-weight: 800;
+  color: #dbe6f7;
+  text-align: center;
+}
+
+.gacha-pity-text strong {
+  color: #c084fc;
+}
+
+.gacha-pity-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.gacha-pity-track {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  border-radius: 999px;
+  background: #273245;
+  border: 1.5px solid #0b0f15;
+  overflow: hidden;
+}
+
+.gacha-pity-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #a855f7 0%, #f59e0b 100%);
+  transition: width 0.25s ease;
+}
+
+.gacha-pity-num {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  line-height: 12px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 1px #000;
+}
+
+.gacha-pity-chest {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.up-showcase-card {
+  border-radius: 12px;
+  border: 2px solid #0e131b;
+  background: linear-gradient(180deg, #98253a 0%, #d97736 52%, #ef9c3d 100%);
+  padding: 6px 7px 7px;
+  box-shadow: 0 3px 0 #0c1017;
+  flex: 0 0 auto;
+}
+
+.up-showcase-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.up-showcase-title {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #fff6df;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.shop-ticket-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(20, 26, 36, 0.85);
+  border: 1.5px solid #ffd166;
+  color: #ffd166;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.shop-ticket-pill img {
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+}
+
+.up-heroes-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.up-hero-card {
+  position: relative;
+  height: 49px;
+  border-radius: 8px;
+  border: 1.8px solid #581c87;
+  background: linear-gradient(180deg, #e9d5ff 0%, #c084fc 100%);
+  padding: 3px 2px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.up-hero-card.rarity-orange {
+  background: linear-gradient(180deg, #fef08a 0%, #fb923c 100%);
+  border-color: #9a3412;
+}
+
+.up-hero-card.rarity-blue {
+  background: linear-gradient(180deg, #dbeafe 0%, #60a5fa 100%);
+  border-color: #1e40af;
+}
+
+.up-hero-card img {
+  width: 29px;
+  height: 29px;
+  object-fit: contain;
+}
+
+.up-badge {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 7.5px;
+  font-weight: 900;
+}
+
+.up-hero-name {
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 7.5px;
+  font-weight: 900;
+  color: #1f140c;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.gacha-summon-card {
+  position: relative;
+  border-radius: 13px;
+  border: 2.2px solid #0e131b;
+  background: linear-gradient(135deg, #f39c4b 0%, #df5e38 100%);
+  padding: 7px 9px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 3px 0 #0c1017;
+  flex: 0 0 auto;
+}
+
+.gacha-up-tag {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #ffe14d;
+  color: #2b1a0e;
+  border: 1.5px solid #2b1a0e;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.gacha-summon-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gacha-chest-art {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+}
+
+.gacha-summon-info {
+  flex: 1;
+  min-width: 0;
+  padding-right: 26px;
+}
+
+.gacha-summon-name {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #fff8ea;
+  text-shadow: 0 1.5px 0 rgba(0, 0, 0, 0.45);
+}
+
+.gacha-summon-rule {
+  margin-top: 2px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  background: rgba(89, 24, 16, 0.52);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #ffe7c2;
+}
+
+.gacha-action-btns {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 7px;
+}
+
+.gacha-pull-btn {
+  min-height: 36px;
+  border-radius: 10px;
+  border: 2px solid #2b1a0e;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #2b1a0e;
+  cursor: pointer;
+  box-shadow: 0 2.5px 0 #2b1a0e;
+}
+
+.gacha-pull-btn.gacha-one {
+  background: #fff4d2;
+}
+
+.gacha-pull-btn.gacha-ten {
+  background: linear-gradient(180deg, #ffe27c 0%, #f5b63b 100%);
+}
+
+.gacha-pull-btn:disabled {
+  background: #d1d5db;
+  color: #4b5563;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.shop-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  max-height: 290px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+
+.shop-drop-tile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #fff7df;
+  border: 2px solid var(--journal-ink);
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--journal-ink);
+}
+
+.shop-drop-tile.is-up {
+  background: #ffedd5;
+  border-color: #ea580c;
+}
+
+.shop-drop-tile img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex: 0 0 auto;
 }
 
 .lobby-nav {

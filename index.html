@@ -348,27 +348,86 @@
               <span id="pin-codex-dot" class="nav-dot hidden"></span>
             </button>
           </div>
-          <!-- 5) 补给页签（珊瑚补给宝箱） -->
-          <div id="lobby-view-supply" class="lobby-view subpage-view supply-view hidden">
-            <div class="journal-card supply-hero-card">
-              <div class="supply-chest-showcase">
-                <div class="supply-halo"></div>
-                <img src="assets/shared/chest_red.png" alt="珊瑚补给宝箱" class="supply-showcase-img" />
+          <!-- 5) 商城页签（顶部挂机奖励 + 章节礼包 + 限定英雄抽卡） -->
+          <div id="lobby-view-supply" class="lobby-view subpage-view shop-view hidden">
+            <section class="idle-reward-card" data-testid="shop-idle-card">
+              <div class="idle-left">
+                <div class="idle-chest-box">
+                  <img src="assets/shared/chest_orange.png" alt="挂机宝箱" />
+                </div>
+                <div class="idle-text-col">
+                  <div class="idle-title-row">
+                    <span class="idle-title">挂机奖励</span>
+                    <span id="idle-timer-pill" class="idle-time-pill">已累计 00:00</span>
+                  </div>
+                  <div id="idle-reward-sub" class="idle-rewards-sub">每分 +3贝 · 满10分赠碎片</div>
+                </div>
               </div>
-              <h2 class="supply-view-title">珊瑚补给宝箱</h2>
-              <p id="supply-free-hint" class="supply-view-sub">每日首抽免费 · 开启必得 2 份随机英雄碎片 + 1 枚海洋图腾</p>
-              <div id="supply-result-box" class="supply-result-box hidden"></div>
-              <button id="btn-supply-pull" class="campaign-start-btn supply-pull-cta" data-testid="btn-supply-pull" type="button">开启 (35贝)</button>
-            </div>
-            <div class="journal-card supply-odds-card">
-              <div class="supply-odds-title">宝箱掉落预览</div>
-              <div class="supply-odds-row">
-                <span class="odds-pill green">绿品图腾 60%</span>
-                <span class="odds-pill blue">蓝品图腾 30%</span>
-                <span class="odds-pill purple">紫品图腾 10%</span>
+              <button id="btn-idle-claim" class="idle-claim-btn" data-testid="btn-idle-claim" type="button">领取</button>
+            </section>
+
+            <div class="shop-sec-divider"><span>章节礼包</span></div>
+
+            <section class="chapter-pack-card" data-testid="chapter-pack-card">
+              <div id="pack-value-ribbon" class="pack-value-ribbon">超值 x8</div>
+              <div class="pack-header-row">
+                <button id="btn-pack-prev" class="pack-nav-arrow" data-testid="btn-pack-prev" type="button">&lt;</button>
+                <div id="pack-title" class="pack-title">第 1 章 · 珊瑚海湾礼包</div>
+                <button id="btn-pack-next" class="pack-nav-arrow" data-testid="btn-pack-next" type="button">&gt;</button>
               </div>
-              <div class="supply-odds-note">碎片可用于「英雄」页签升阶全军战力；多余图腾可在「领主」页签 3 合 1 升品。</div>
-            </div>
+              <div class="pack-body">
+                <div class="pack-boss-stage">
+                  <div class="pack-boss-glow"></div>
+                  <img id="pack-boss-img" src="assets/items/enemy_boss.png" alt="章节首领" class="pack-boss-img" />
+                </div>
+                <div class="pack-right-col">
+                  <div id="pack-items-row" class="pack-items-row" data-testid="pack-items-row"></div>
+                  <div class="pack-buy-row">
+                    <span id="pack-cond-text" class="pack-cond-text">每章限购 1 次</span>
+                    <button id="btn-pack-buy" class="pack-buy-btn" data-testid="btn-pack-buy" type="button">45 贝壳购</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="shop-sec-divider"><span>限定英雄抽卡</span></div>
+
+            <section class="gacha-pity-card" data-testid="gacha-pity-card">
+              <div class="gacha-pity-text">每 <strong>30</strong> 抽必得 1 位本期 <strong>UP 英雄</strong>（+25碎片）</div>
+              <div class="gacha-pity-row">
+                <div class="gacha-pity-track">
+                  <div id="gacha-pity-fill" class="gacha-pity-fill"></div>
+                  <span id="gacha-pity-text" class="gacha-pity-num">0 / 30</span>
+                </div>
+                <img src="assets/shared/chest_purple.png" alt="保底宝箱" class="gacha-pity-chest" />
+              </div>
+            </section>
+
+            <section class="up-showcase-card" data-testid="up-showcase-card">
+              <div class="up-showcase-top">
+                <span class="up-showcase-title">本期 UP 英雄池</span>
+                <span id="shop-tickets-pill" class="shop-ticket-pill" data-testid="shop-tickets-pill">
+                  <img src="assets/shared-kit/icons/key.png" alt="抽奖券" />
+                  <span id="shop-tickets-val">0</span>
+                </span>
+              </div>
+              <div id="up-heroes-grid" class="up-heroes-grid" data-testid="up-heroes-grid"></div>
+            </section>
+
+            <section class="gacha-summon-card" data-testid="gacha-summon-card">
+              <span class="gacha-up-tag">UP</span>
+              <div class="gacha-summon-top">
+                <img src="assets/shared/chest_red.png" alt="珊瑚秘藏" class="gacha-chest-art" />
+                <div class="gacha-summon-info">
+                  <div class="gacha-summon-name">珊瑚秘藏招募</div>
+                  <div class="gacha-summon-rule">每次必得英雄碎片 + 概率掉图腾 · 10连必出紫/橙</div>
+                </div>
+              </div>
+              <div class="gacha-action-btns">
+                <button id="btn-gacha-one" class="gacha-pull-btn gacha-one" data-testid="btn-gacha-one" type="button">单抽 · 每日免费</button>
+                <button id="btn-gacha-ten" class="gacha-pull-btn gacha-ten" data-testid="btn-gacha-ten" type="button">十连抽 · 315贝</button>
+              </div>
+            </section>
           </div>
         </div>
 
@@ -387,6 +446,19 @@
             <div id="territory-drawer-body"></div>
             <div class="modal-actions">
               <button id="btn-territory-close" class="secondary-btn" data-testid="btn-territory-close" type="button">关闭</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 局外弹窗：商城领取/购买/抽卡结果 -->
+        <div id="shop-result-modal" class="modal-backdrop hidden" data-testid="shop-result-modal">
+          <div class="journal-modal compact-modal">
+            <div class="journal-tape"></div>
+            <h2 id="shop-result-title" class="modal-title">获得奖励</h2>
+            <p id="shop-result-sub" class="modal-subtitle"></p>
+            <div id="shop-result-grid" class="shop-result-grid" data-testid="shop-result-grid"></div>
+            <div class="modal-actions">
+              <button id="btn-shop-result-close" class="primary-btn" data-testid="btn-shop-result-close" type="button">收下奖励</button>
             </div>
           </div>
         </div>
@@ -413,8 +485,8 @@
             <span id="nav-dot-territory" class="nav-dot hidden"></span>
           </button>
           <button id="lobby-tab-supply" class="lobby-nav-btn" data-testid="lobby-tab-supply" type="button">
-            <img src="assets/shared/chest_orange.png" alt="" class="nav-tab-ico" />
-            <span>补给</span>
+            <img src="assets/shared-kit/icons/gift.png" alt="" class="nav-tab-ico" />
+            <span>商城</span>
             <span id="nav-dot-supply" class="nav-dot hidden"></span>
           </button>
         </nav>

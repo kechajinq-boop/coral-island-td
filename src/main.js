@@ -120,9 +120,28 @@ const DOM = {
   pinCodexDot: document.getElementById("pin-codex-dot"),
   heroDetailModal: document.getElementById("hero-detail-modal"),
   heroDetailBody: document.getElementById("hero-detail-body"),
-  supplyFreeHint: document.getElementById("supply-free-hint"),
-  supplyResultBox: document.getElementById("supply-result-box"),
-  btnSupplyPull: document.getElementById("btn-supply-pull"),
+  idleTimerPill: document.getElementById("idle-timer-pill"),
+  idleRewardSub: document.getElementById("idle-reward-sub"),
+  btnIdleClaim: document.getElementById("btn-idle-claim"),
+  packValueRibbon: document.getElementById("pack-value-ribbon"),
+  btnPackPrev: document.getElementById("btn-pack-prev"),
+  btnPackNext: document.getElementById("btn-pack-next"),
+  packTitle: document.getElementById("pack-title"),
+  packBossImg: document.getElementById("pack-boss-img"),
+  packItemsRow: document.getElementById("pack-items-row"),
+  packCondText: document.getElementById("pack-cond-text"),
+  btnPackBuy: document.getElementById("btn-pack-buy"),
+  gachaPityFill: document.getElementById("gacha-pity-fill"),
+  gachaPityText: document.getElementById("gacha-pity-text"),
+  shopTicketsVal: document.getElementById("shop-tickets-val"),
+  upHeroesGrid: document.getElementById("up-heroes-grid"),
+  btnGachaOne: document.getElementById("btn-gacha-one"),
+  btnGachaTen: document.getElementById("btn-gacha-ten"),
+  shopResultModal: document.getElementById("shop-result-modal"),
+  shopResultTitle: document.getElementById("shop-result-title"),
+  shopResultSub: document.getElementById("shop-result-sub"),
+  shopResultGrid: document.getElementById("shop-result-grid"),
+  btnShopResultClose: document.getElementById("btn-shop-result-close"),
   territoryDrawer: document.getElementById("territory-drawer"),
   territoryDrawerBody: document.getElementById("territory-drawer-body"),
   btnTerritoryClose: document.getElementById("btn-territory-close"),
@@ -184,6 +203,8 @@ const state = {
   lobbyTab: "campaign",
   lordBagMode: "totems",
   selectedGearSlot: "amulet",
+  shopPackIndex: 0,
+  idleClockAccum: 0,
   waveIndex: 0,
   stageElapsedSec: 0,
   prepTimer: 1.6,
@@ -262,8 +283,11 @@ function loadSave() {
     ],
     totem_presets: [emptySocketPreset(), emptySocketPreset(), emptySocketPreset()],
     next_totem_uid: 10,
-    mine_last_ts: Date.now() - 6 * 60 * 1000,
+    mine_last_ts: Date.now() - 10 * 60 * 1000,
     supply_free_day: "",
+    gacha_tickets: 0,
+    gacha_pity: 0,
+    packs_bought: {},
     bestiary_kills: {},
     bestiary_claimed: {},
   };
@@ -275,6 +299,7 @@ function loadSave() {
       stars_by_level: Object.assign({ 1: 0, 2: 0, 3: 0 }, parsed.stars_by_level || {}),
       best_time_by_level: Object.assign({ 1: 0, 2: 0, 3: 0 }, parsed.best_time_by_level || {}),
       milestone_claimed: Object.assign({}, parsed.milestone_claimed || {}),
+      packs_bought: Object.assign({}, parsed.packs_bought || {}),
       meta_upgrades: Object.assign({ wall_hp: 0, start_gold: 0, two_star_luck: 0, lord_might: 0 }, parsed.meta_upgrades || {}),
       hero_levels: Object.assign({}, defaults.hero_levels, parsed.hero_levels || {}),
       hero_shards: Object.assign({}, defaults.hero_shards, parsed.hero_shards || {}),
@@ -376,6 +401,8 @@ async function preloadAllAssets() {
     ["chest_purple", "assets/shared/chest_purple.png"],
     ["chest_orange", "assets/shared/chest_orange.png"],
     ["chest_red", "assets/shared/chest_red.png"],
+    ["icon_key", "assets/shared-kit/icons/key.png"],
+    ["icon_gift", "assets/shared-kit/icons/gift.png"],
     ["tower_arrow", "assets/items/tower_arrow.png"],
     ["tower_cannon", "assets/items/tower_cannon.png"],
     ["tower_frost", "assets/items/tower_frost.png"],
@@ -994,6 +1021,7 @@ function closeAllModals() {
   DOM.defeatModal.classList.add("hidden");
   DOM.figuresOverlay.classList.add("hidden");
   if (DOM.heroDetailModal) DOM.heroDetailModal.classList.add("hidden");
+  if (DOM.shopResultModal) DOM.shopResultModal.classList.add("hidden");
   if (DOM.territoryDrawer) DOM.territoryDrawer.classList.add("hidden");
   if (DOM.lobbyScreen) DOM.lobbyScreen.classList.add("hidden");
 }
@@ -1097,11 +1125,182 @@ function getUnclaimedBestiaryCount() {
   return cnt;
 }
 
+function getIdleRewardInfo() {
+  const rate = config?.meta?.idle_shells_per_min || config?.meta?.mine_rate_per_min || 3;
+  const cap = config?.meta?.idle_max_cap || config?.meta?.mine_max_cap || 120;
+  const shardEvery = config?.meta?.idle_shard_every_min || 10;
+  const totemEvery = config?.meta?.idle_totem_every_min || 30;
+  const elapsedSec = Math.max(0, Math.floor((Date.now() - (saveData.mine_last_ts || Date.now())) / 1000));
+  const elapsedMin = elapsedSec / 60;
+  const shells = Math.min(cap, Math.floor(elapsedMin * rate));
+  const shardPacks = Math.min(3, Math.floor(elapsedMin / shardEvery));
+  const totemCount = Math.min(1, Math.floor(elapsedMin / totemEvery));
+  const mins = Math.min(99, Math.floor(elapsedSec / 60));
+  const secs = elapsedSec % 60;
+  return {
+    elapsedSec,
+    elapsedText: `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`,
+    shells,
+    shardPacks,
+    totemCount,
+  };
+}
+
 function getMinePendingShells() {
-  const rate = config?.meta?.mine_rate_per_min || 3;
-  const cap = config?.meta?.mine_max_cap || 60;
-  const elapsedMin = Math.max(0, (Date.now() - (saveData.mine_last_ts || Date.now())) / 60000);
-  return Math.min(cap, Math.floor(elapsedMin * rate));
+  return getIdleRewardInfo().shells;
+}
+
+function isChapterPackUnlocked(pack) {
+  if (!pack || pack.chapter <= 1) return true;
+  return (saveData.stars_by_level?.[pack.chapter - 1] || 0) >= 1;
+}
+
+function openShopResultModal(title, subtitle, drops) {
+  if (!DOM.shopResultModal) return;
+  DOM.shopResultTitle.textContent = title;
+  DOM.shopResultSub.textContent = subtitle || "";
+  DOM.shopResultGrid.innerHTML = "";
+  for (const d of drops) {
+    const tile = document.createElement("div");
+    tile.className = `shop-drop-tile ${d.isUp ? "is-up" : ""}`;
+    tile.innerHTML = `<img src="${d.sprite}?v=${ASSET_VER}" alt="" /><span>${d.label}</span>`;
+    DOM.shopResultGrid.appendChild(tile);
+  }
+  DOM.shopResultModal.classList.remove("hidden");
+}
+
+function claimIdleRewards() {
+  const info = getIdleRewardInfo();
+  if (info.shells <= 0 && info.shardPacks <= 0 && info.totemCount <= 0) return false;
+  const drops = [];
+  if (info.shells > 0) {
+    saveData.shells = (saveData.shells || 0) + info.shells;
+    drops.push({ sprite: "assets/shared/coin.png", label: `珊瑚贝壳 +${info.shells}` });
+  }
+  for (let i = 0; i < info.shardPacks; i++) {
+    const hid = ALL_TOWER_IDS[Math.floor(rand() * ALL_TOWER_IDS.length)];
+    const def = getTowerDef(hid);
+    const amt = 5 + Math.floor(rand() * 3);
+    saveData.hero_shards[hid] = (saveData.hero_shards[hid] || 0) + amt;
+    drops.push({ sprite: def.sprite, label: `${def.name}碎片 +${amt}` });
+  }
+  if (info.totemCount > 0) {
+    const tpls = config?.meta?.totem_templates || [];
+    const tpl = tpls[Math.floor(rand() * tpls.length)];
+    const rar = rand() < 0.35 ? "blue" : "green";
+    saveData.totem_bag.push({ uid: saveData.next_totem_uid++, kind: tpl.kind, rarity: rar });
+    drops.push({ sprite: tpl.sprite, label: `${RARITY_NAMES[rar]} · ${tpl.name}` });
+  }
+  saveData.mine_last_ts = Date.now();
+  persistSave();
+  sound.playCoin();
+  openShopResultModal("挂机收获", `本次累计时长 ${info.elapsedText}`, drops);
+  renderLobby();
+  return true;
+}
+
+function syncIdleTimerDisplay() {
+  if (!DOM.idleTimerPill || !DOM.btnIdleClaim) return;
+  const info = getIdleRewardInfo();
+  DOM.idleTimerPill.textContent = `已累计 ${info.elapsedText}`;
+  const bonusParts = [`待领 +${info.shells} 贝壳`];
+  if (info.shardPacks > 0) bonusParts.push(`碎片x${info.shardPacks}`);
+  if (info.totemCount > 0) bonusParts.push(`图腾x${info.totemCount}`);
+  else bonusParts.push("每10分赠碎片");
+  if (DOM.idleRewardSub) DOM.idleRewardSub.textContent = bonusParts.join(" · ");
+  DOM.btnIdleClaim.textContent = info.shells > 0 ? `领取 +${info.shells}贝` : "累计中";
+  DOM.btnIdleClaim.disabled = info.shells <= 0 && info.shardPacks <= 0 && info.totemCount <= 0;
+}
+
+function performHeroGacha(pullCount) {
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const singleCost = config.meta?.gacha_single_cost || 35;
+  const tenCost = config.meta?.gacha_ten_cost || 315;
+  const pityMax = config.meta?.gacha_pity_max || 30;
+  const upIds = config.meta?.gacha_up_heroes || ["tower_lightning", "tower_blade"];
+  const isFree = pullCount === 1 && saveData.supply_free_day !== todayStr;
+
+  if (pullCount === 1) {
+    if (isFree) {
+      saveData.supply_free_day = todayStr;
+    } else if ((saveData.gacha_tickets || 0) >= 1) {
+      saveData.gacha_tickets -= 1;
+    } else if ((saveData.shells || 0) >= singleCost) {
+      saveData.shells -= singleCost;
+    } else {
+      return;
+    }
+  } else {
+    if ((saveData.gacha_tickets || 0) >= 10) {
+      saveData.gacha_tickets -= 10;
+    } else if ((saveData.shells || 0) >= tenCost) {
+      saveData.shells -= tenCost;
+    } else {
+      return;
+    }
+  }
+
+  const drops = [];
+  let hasHighRarity = false;
+  let hasTotem = false;
+
+  for (let i = 0; i < pullCount; i++) {
+    saveData.gacha_pity = (saveData.gacha_pity || 0) + 1;
+    const hitPity = saveData.gacha_pity >= pityMax;
+    let heroId;
+    let shardAmt;
+    let isUp = false;
+
+    if (hitPity) {
+      saveData.gacha_pity = 0;
+      heroId = upIds[Math.floor(rand() * upIds.length)];
+      shardAmt = 25;
+      isUp = true;
+      hasHighRarity = true;
+    } else {
+      const forceHigh = pullCount === 10 && i === pullCount - 1 && !hasHighRarity;
+      const rollUp = rand() < 0.36 || forceHigh;
+      if (rollUp) {
+        const hiPool = (config.towers || []).filter((t) => t.rarity === "orange" || t.rarity === "purple").map((t) => t.tower_id);
+        heroId = rand() < 0.6 ? upIds[Math.floor(rand() * upIds.length)] : hiPool[Math.floor(rand() * hiPool.length)];
+        shardAmt = forceHigh ? 12 + Math.floor(rand() * 4) : 8 + Math.floor(rand() * 5);
+        isUp = upIds.includes(heroId);
+        hasHighRarity = true;
+      } else {
+        heroId = ALL_TOWER_IDS[Math.floor(rand() * ALL_TOWER_IDS.length)];
+        shardAmt = 5 + Math.floor(rand() * 4);
+        isUp = upIds.includes(heroId);
+      }
+    }
+
+    saveData.hero_shards[heroId] = (saveData.hero_shards[heroId] || 0) + shardAmt;
+    const def = getTowerDef(heroId);
+    drops.push({
+      sprite: def.sprite,
+      label: hitPity ? `${def.name}整卡 +${shardAmt}` : `${def.name}碎片 +${shardAmt}`,
+      isUp,
+    });
+
+    const forceTotem = pullCount === 10 && i === pullCount - 1 && !hasTotem;
+    if (forceTotem || rand() < (pullCount === 1 ? 0.45 : 0.25)) {
+      const tpls = config.meta?.totem_templates || [];
+      const tpl = tpls[Math.floor(rand() * tpls.length)];
+      const rRoll = rand();
+      const rar = rRoll < 0.12 ? "purple" : rRoll < 0.45 ? "blue" : "green";
+      saveData.totem_bag.push({ uid: saveData.next_totem_uid++, kind: tpl.kind, rarity: rar });
+      drops.push({ sprite: tpl.sprite, label: `${RARITY_NAMES[rar]} · ${tpl.name}`, isUp: rar === "purple" });
+      hasTotem = true;
+    }
+  }
+
+  persistSave();
+  sound.playUltimate();
+  openShopResultModal(
+    pullCount === 10 ? "十连招募收获" : "珊瑚招募收获",
+    `距离必出本期 UP 整卡还差 ${pityMax - (saveData.gacha_pity || 0)} 抽`,
+    drops
+  );
+  renderLobby();
 }
 
 function getHeroUpgradeReq(towerId) {
@@ -1298,8 +1497,17 @@ function renderLobby() {
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const hasFreeSupply = saveData.supply_free_day !== todayStr;
-  const supplyCost = config.meta?.supply_chest_cost || 35;
-  const supplyReady = hasFreeSupply || (saveData.shells || 0) >= supplyCost;
+  const singleCost = config.meta?.gacha_single_cost || 35;
+  const tenCost = config.meta?.gacha_ten_cost || 315;
+  const idleInfo = getIdleRewardInfo();
+  const packs = config.meta?.chapter_packs || [];
+  const hasBuyablePack = packs.some((pk) => !saveData.packs_bought?.[pk.pack_id] && isChapterPackUnlocked(pk) && (saveData.shells || 0) >= pk.cost_shells);
+  const supplyReady =
+    hasFreeSupply ||
+    (saveData.gacha_tickets || 0) >= 1 ||
+    idleInfo.shells >= 5 ||
+    hasBuyablePack ||
+    (saveData.shells || 0) >= singleCost;
 
   DOM.navDotCampaign.classList.toggle("hidden", !msReady);
   DOM.navDotHeroes.classList.toggle("hidden", !heroReady);
@@ -1540,14 +1748,83 @@ function renderLobby() {
     DOM.pinCodexSub.textContent = `${seenCnt}/${(config.enemies || []).length}收录`;
     DOM.pinCodexDot.classList.toggle("hidden", unclaimedEnemies === 0);
   } else if (state.lobbyTab === "supply") {
-    if (DOM.btnSupplyPull) {
-      DOM.btnSupplyPull.textContent = hasFreeSupply ? "每日免费开启" : `开启 (${supplyCost}贝)`;
-      DOM.btnSupplyPull.disabled = !hasFreeSupply && (saveData.shells || 0) < supplyCost;
+    syncIdleTimerDisplay();
+
+    if (packs.length > 0) {
+      if (state.shopPackIndex < 0 || state.shopPackIndex >= packs.length) {
+        state.shopPackIndex = 0;
+      }
+      const pk = packs[state.shopPackIndex];
+      const bought = Boolean(saveData.packs_bought?.[pk.pack_id]);
+      const unlocked = isChapterPackUnlocked(pk);
+      const canBuy = !bought && unlocked && (saveData.shells || 0) >= pk.cost_shells;
+
+      if (DOM.packValueRibbon) DOM.packValueRibbon.textContent = pk.value_tag || "超值";
+      if (DOM.packTitle) DOM.packTitle.textContent = pk.title;
+      if (DOM.packBossImg) DOM.packBossImg.src = `${pk.boss_sprite}?v=${ASSET_VER}`;
+
+      if (DOM.packItemsRow) {
+        const heroDef = getTowerDef(pk.hero_id);
+        const totemTpl = (config.meta?.totem_templates || []).find((t) => t.kind === pk.totem_kind) || config.meta?.totem_templates?.[0];
+        const slots = [
+          { cls: "", img: "assets/shared-kit/icons/key.png", qty: `券x${pk.tickets}` },
+          { cls: "purple", img: heroDef.sprite, qty: `碎片x${pk.hero_shards}` },
+          { cls: "blue", img: totemTpl?.sprite || "assets/shared/totem_blue.png", qty: `${RARITY_NAMES[pk.totem_rarity] || "蓝"}图腾` },
+          { cls: "", img: "assets/shared/coin.png", qty: `返${pk.bonus_shells}贝` },
+        ];
+        DOM.packItemsRow.innerHTML = slots
+          .map((s) => `<div class="pack-slot ${s.cls}"><img src="${s.img}?v=${ASSET_VER}" alt="" /><span class="pack-qty">${s.qty}</span></div>`)
+          .join("");
+      }
+
+      if (DOM.packCondText) {
+        DOM.packCondText.textContent = bought
+          ? `第 ${pk.chapter} 章已购`
+          : !unlocked
+          ? `通关第 ${pk.chapter - 1} 关解锁`
+          : `第 ${pk.chapter} 章特惠 · 限购 1 次`;
+      }
+      if (DOM.btnPackBuy) {
+        DOM.btnPackBuy.textContent = bought ? "已售罄" : !unlocked ? "未解锁" : `${pk.cost_shells} 贝壳购`;
+        DOM.btnPackBuy.disabled = !canBuy;
+      }
     }
-    if (DOM.supplyFreeHint) {
-      DOM.supplyFreeHint.textContent = hasFreeSupply
-        ? "今日免费补给已就绪 · 必得 2 份随机英雄碎片 + 1 枚海洋图腾"
-        : "开启必得 2 份随机英雄碎片 + 1 枚海洋图腾";
+
+    const pityMax = config.meta?.gacha_pity_max || 30;
+    const pityCur = Math.min(pityMax, saveData.gacha_pity || 0);
+    if (DOM.gachaPityFill) DOM.gachaPityFill.style.width = `${Math.round((pityCur / pityMax) * 100)}%`;
+    if (DOM.gachaPityText) DOM.gachaPityText.textContent = `${pityCur} / ${pityMax}`;
+    if (DOM.shopTicketsVal) DOM.shopTicketsVal.textContent = String(saveData.gacha_tickets || 0);
+
+    if (DOM.upHeroesGrid) {
+      const upIds = config.meta?.gacha_up_heroes || ["tower_lightning", "tower_blade"];
+      const ordered = [...(config.towers || [])].sort((a, b) => {
+        const aUp = upIds.includes(a.tower_id) ? 0 : 1;
+        const bUp = upIds.includes(b.tower_id) ? 0 : 1;
+        return aUp - bUp;
+      });
+      DOM.upHeroesGrid.innerHTML = "";
+      for (const tw of ordered) {
+        const isUp = upIds.includes(tw.tower_id);
+        const card = document.createElement("div");
+        card.className = `up-hero-card rarity-${tw.rarity || "blue"}`;
+        card.innerHTML = `${isUp ? `<span class="up-badge">UP</span>` : ""}<img src="${tw.sprite}?v=${ASSET_VER}" alt="${tw.name}" /><span class="up-hero-name">${tw.name}</span>`;
+        card.addEventListener("click", () => {
+          sound.unlock();
+          openHeroDetailModal(tw.tower_id);
+        });
+        DOM.upHeroesGrid.appendChild(card);
+      }
+    }
+
+    const tickets = saveData.gacha_tickets || 0;
+    if (DOM.btnGachaOne) {
+      DOM.btnGachaOne.textContent = hasFreeSupply ? "单抽 · 每日免费" : tickets >= 1 ? "单抽 · 消耗1券" : `单抽 · ${singleCost}贝`;
+      DOM.btnGachaOne.disabled = !hasFreeSupply && tickets < 1 && (saveData.shells || 0) < singleCost;
+    }
+    if (DOM.btnGachaTen) {
+      DOM.btnGachaTen.textContent = tickets >= 10 ? "十连抽 · 10券" : `十连抽 · ${tenCost}贝`;
+      DOM.btnGachaTen.disabled = tickets < 10 && (saveData.shells || 0) < tenCost;
     }
   }
 }
@@ -4069,7 +4346,9 @@ function setupInputHandlers() {
     DOM.lobbyTabSupply.addEventListener("click", () => {
       sound.unlock();
       state.lobbyTab = "supply";
-      DOM.supplyResultBox.classList.add("hidden");
+      const packs = config?.meta?.chapter_packs || [];
+      const firstIdx = packs.findIndex((pk) => !saveData.packs_bought?.[pk.pack_id] && isChapterPackUnlocked(pk));
+      if (firstIdx >= 0) state.shopPackIndex = firstIdx;
       renderLobby();
     });
   }
@@ -4089,44 +4368,80 @@ function setupInputHandlers() {
     resetGame({ levelId: state.currentLevelId });
   });
 
-  DOM.btnSupplyPull.addEventListener("click", () => {
-    sound.unlock();
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const isFree = saveData.supply_free_day !== todayStr;
-    const cost = config.meta?.supply_chest_cost || 35;
-    if (!isFree && (saveData.shells || 0) < cost) return;
-    if (isFree) saveData.supply_free_day = todayStr;
-    else saveData.shells -= cost;
+  if (DOM.btnIdleClaim) {
+    DOM.btnIdleClaim.addEventListener("click", () => {
+      sound.unlock();
+      claimIdleRewards();
+    });
+  }
+  if (DOM.btnPackPrev) {
+    DOM.btnPackPrev.addEventListener("click", () => {
+      sound.unlock();
+      const packs = config?.meta?.chapter_packs || [];
+      if (packs.length > 0) {
+        state.shopPackIndex = (state.shopPackIndex - 1 + packs.length) % packs.length;
+        renderLobby();
+      }
+    });
+  }
+  if (DOM.btnPackNext) {
+    DOM.btnPackNext.addEventListener("click", () => {
+      sound.unlock();
+      const packs = config?.meta?.chapter_packs || [];
+      if (packs.length > 0) {
+        state.shopPackIndex = (state.shopPackIndex + 1) % packs.length;
+        renderLobby();
+      }
+    });
+  }
+  if (DOM.btnPackBuy) {
+    DOM.btnPackBuy.addEventListener("click", () => {
+      sound.unlock();
+      const packs = config?.meta?.chapter_packs || [];
+      const pk = packs[state.shopPackIndex];
+      if (!pk || saveData.packs_bought?.[pk.pack_id] || !isChapterPackUnlocked(pk)) return;
+      if ((saveData.shells || 0) < pk.cost_shells) return;
+      saveData.shells -= pk.cost_shells;
+      saveData.packs_bought[pk.pack_id] = true;
+      saveData.gacha_tickets = (saveData.gacha_tickets || 0) + pk.tickets;
+      saveData.hero_shards[pk.hero_id] = (saveData.hero_shards[pk.hero_id] || 0) + pk.hero_shards;
+      saveData.shells += pk.bonus_shells;
 
-    const h1 = ALL_TOWER_IDS[Math.floor(rand() * ALL_TOWER_IDS.length)];
-    const h2 = ALL_TOWER_IDS[Math.floor(rand() * ALL_TOWER_IDS.length)];
-    const s1 = 6 + Math.floor(rand() * 4);
-    const s2 = 5 + Math.floor(rand() * 4);
-    saveData.hero_shards[h1] = (saveData.hero_shards[h1] || 0) + s1;
-    saveData.hero_shards[h2] = (saveData.hero_shards[h2] || 0) + s2;
-
-    const tpls = config.meta?.totem_templates || [];
-    const tpl = tpls[Math.floor(rand() * tpls.length)];
-    const rarRoll = rand();
-    const rarity = rarRoll < 0.1 ? "purple" : rarRoll < 0.4 ? "blue" : "green";
-    const tObj = { uid: saveData.next_totem_uid++, kind: tpl.kind, rarity };
-    saveData.totem_bag.push(tObj);
-    persistSave();
-    sound.playUltimate();
-
-    const d1 = getTowerDef(h1);
-    const d2 = getTowerDef(h2);
-    DOM.supplyResultBox.innerHTML = `
-      <div class="supply-drop-row"><img src="${d1.sprite}?v=${ASSET_VER}" /><span>${d1.name}碎片 +${s1}</span></div>
-      <div class="supply-drop-row"><img src="${d2.sprite}?v=${ASSET_VER}" /><span>${d2.name}碎片 +${s2}</span></div>
-      <div class="supply-drop-row"><img src="${tpl.sprite}?v=${ASSET_VER}" /><span>${RARITY_NAMES[rarity]} · ${tpl.name}</span></div>
-    `;
-    DOM.supplyResultBox.classList.remove("hidden");
-    const stillFree = saveData.supply_free_day !== todayStr;
-    DOM.btnSupplyPull.textContent = stillFree ? "免费开启" : `开启 (${cost}贝)`;
-    DOM.btnSupplyPull.disabled = !stillFree && saveData.shells < cost;
-    renderLobby();
-  });
+      const tpl = (config.meta?.totem_templates || []).find((t) => t.kind === pk.totem_kind) || config.meta?.totem_templates?.[0];
+      if (tpl) {
+        saveData.totem_bag.push({ uid: saveData.next_totem_uid++, kind: tpl.kind, rarity: pk.totem_rarity || "blue" });
+      }
+      persistSave();
+      sound.playUltimate();
+      const heroDef = getTowerDef(pk.hero_id);
+      openShopResultModal(pk.title, "礼包内容已发放至背包与英雄池", [
+        { sprite: "assets/shared-kit/icons/key.png", label: `抽奖券 +${pk.tickets}`, isUp: true },
+        { sprite: heroDef.sprite, label: `${heroDef.name}碎片 +${pk.hero_shards}`, isUp: true },
+        { sprite: tpl?.sprite || "assets/shared/totem_blue.png", label: `${RARITY_NAMES[pk.totem_rarity] || "蓝"} · ${tpl?.name || "海洋图腾"}` },
+        { sprite: "assets/shared/coin.png", label: `返还贝壳 +${pk.bonus_shells}` },
+      ]);
+      const nextIdx = packs.findIndex((p) => !saveData.packs_bought?.[p.pack_id]);
+      if (nextIdx >= 0) state.shopPackIndex = nextIdx;
+      renderLobby();
+    });
+  }
+  if (DOM.btnGachaOne) {
+    DOM.btnGachaOne.addEventListener("click", () => {
+      sound.unlock();
+      performHeroGacha(1);
+    });
+  }
+  if (DOM.btnGachaTen) {
+    DOM.btnGachaTen.addEventListener("click", () => {
+      sound.unlock();
+      performHeroGacha(10);
+    });
+  }
+  if (DOM.btnShopResultClose) {
+    DOM.btnShopResultClose.addEventListener("click", () => {
+      DOM.shopResultModal.classList.add("hidden");
+    });
+  }
 
   DOM.btnGearUpgradeAll.addEventListener("click", () => {
     sound.unlock();
@@ -4177,13 +4492,7 @@ function setupInputHandlers() {
   DOM.pinCodex.addEventListener("click", () => openTerritoryDrawer("codex"));
   DOM.pinMine.addEventListener("click", () => {
     sound.unlock();
-    const pending = getMinePendingShells();
-    if (pending <= 0) return;
-    saveData.shells = (saveData.shells || 0) + pending;
-    saveData.mine_last_ts = Date.now();
-    persistSave();
-    sound.playCoin();
-    renderLobby();
+    claimIdleRewards();
   });
   DOM.btnTerritoryClose.addEventListener("click", () => {
     DOM.territoryDrawer.classList.add("hidden");
@@ -4339,6 +4648,12 @@ function loop(now) {
     }
     syncHud();
     renderToasts();
+  } else if (state.scene === "lobby" && state.lobbyTab === "supply") {
+    state.idleClockAccum += rawDt;
+    if (state.idleClockAccum >= 1.0) {
+      state.idleClockAccum = 0;
+      syncIdleTimerDisplay();
+    }
   }
   render();
   requestAnimationFrame(loop);
