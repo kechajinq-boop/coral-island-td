@@ -32,8 +32,11 @@ const DOM = {
   surgeText: document.getElementById("surge-text"),
   bossHpWrap: document.getElementById("boss-hp-wrap"),
   bossTitleText: document.getElementById("boss-title-text"),
+  bossCastChip: document.getElementById("boss-cast-chip"),
   bossHpNum: document.getElementById("boss-hp-num"),
   bossHpFill: document.getElementById("boss-hp-fill"),
+  bossCastTrack: document.getElementById("boss-cast-track"),
+  bossCastFill: document.getElementById("boss-cast-fill"),
   toastStack: document.getElementById("toast-stack"),
   spotPopover: document.getElementById("spot-popover"),
   lordPickModal: document.getElementById("lord-pick-modal"),
@@ -47,6 +50,7 @@ const DOM = {
   victoryTitle: document.getElementById("victory-title"),
   victorySummary: document.getElementById("victory-summary"),
   victoryShellReward: document.getElementById("victory-shell-reward"),
+  victoryAdviceBox: document.getElementById("victory-advice-box"),
   mvpBanner: document.getElementById("mvp-banner"),
   bestiaryGrid: document.getElementById("bestiary-grid"),
   btnVictoryNext: document.getElementById("btn-victory-next"),
@@ -55,6 +59,7 @@ const DOM = {
   defeatModal: document.getElementById("defeat-modal"),
   defeatSummary: document.getElementById("defeat-summary"),
   defeatShellReward: document.getElementById("defeat-shell-reward"),
+  defeatAdviceBox: document.getElementById("defeat-advice-box"),
   btnDefeatReplay: document.getElementById("btn-defeat-replay"),
   btnDefeatLobby: document.getElementById("btn-defeat-lobby"),
   figuresOverlay: document.getElementById("figures-overlay"),
@@ -279,7 +284,7 @@ function loadSave() {
   ];
   const emptySocketPreset = () => ({ amulet: null, ring: null, crown: null, horn: null, boots: null, armor: null });
   const defaults = {
-    schema_version: 10,
+    schema_version: 11,
     shells: 60,
     best_stars: 0,
     stars_by_level: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
@@ -318,7 +323,7 @@ function loadSave() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw);
-    return Object.assign({}, defaults, parsed, {
+    const merged = Object.assign({}, defaults, parsed, {
       stars_by_level: Object.assign({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, parsed.stars_by_level || {}),
       best_time_by_level: Object.assign({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, parsed.best_time_by_level || {}),
       milestone_claimed: Object.assign({}, parsed.milestone_claimed || {}),
@@ -334,6 +339,19 @@ function loadSave() {
       bestiary_kills: Object.assign({}, parsed.bestiary_kills || {}),
       bestiary_claimed: Object.assign({}, parsed.bestiary_claimed || {}),
     });
+    // V2 存档迁移：保留历史星级与最快纪录，独立重做后的新身份首领与新精英重置图鉴收录
+    if ((parsed.schema_version || 10) < 11) {
+      const resetIds = ["enemy_boss_tidal", "enemy_boss_volcano", "enemy_boss_abyss", "enemy_boss_leviathan", "enemy_siren_guard", "enemy_leviathan_eel"];
+      for (const rid of resetIds) {
+        delete merged.bestiary_kills[rid];
+        delete merged.bestiary_claimed[rid];
+      }
+      merged.schema_version = 11;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(merged));
+      } catch (_) {}
+    }
+    return merged;
   } catch (_) {
     return defaults;
   }
@@ -731,14 +749,21 @@ function getLordBuffNumbers() {
   };
 }
 
-function computeBackpackContext() {
+function computeBackpackContext(unitsOverride = null) {
+  const unitList = unitsOverride || state.placedUnits;
   const counts = { arrow: 0, fire: 0, frost: 0, shield: 0, lightning: 0, blade: 0 };
   const starModsByUid = new Map();
   const starPins = [];
+  const linkDetails = [];
+  const unitByUid = new Map(unitList.map((u) => [u.uid, u]));
+  const cellOcc = new Map();
 
-  for (const u of state.placedUnits) {
+  for (const u of unitList) {
     const def = getTowerDef(u.tower_id);
     if (def) counts[def.faction] = (counts[def.faction] || 0) + 1;
+    for (const c of getUnitCells(u)) {
+      cellOcc.set(`${c.r}_${c.c}`, u.uid);
+    }
     starModsByUid.set(u.uid, {
       dmgBonus: 0,
       spdBonus: 0,
@@ -756,19 +781,29 @@ function computeBackpackContext() {
   let shieldArrowLinkCount = 0;
   let shockLinkCount = 0;
   let blazeLinkCount = 0;
+  const linkTitleMap = {
+    melt: "冰火淬炼",
+    shieldArrow: "铁壁护射",
+    shock: "感电超导",
+    blaze: "炽刃破甲",
+  };
 
-  for (const u of state.placedUnits) {
+  for (const u of unitList) {
     const defA = getTowerDef(u.tower_id);
     const cellsA = getUnitCells(u);
     const neighbors = new Map();
+    const centerA = getUnitCenterGrid(u);
 
     for (const ca of cellsA) {
       const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
       for (const [dr, dc] of dirs) {
-        const nbCell = getCell(ca.r + dr, ca.c + dc);
-        if (!nbCell || !nbCell.unitUid || nbCell.unitUid === u.uid) continue;
-        if (!neighbors.has(nbCell.unitUid)) {
-          neighbors.set(nbCell.unitUid, { x: (ca.x + nbCell.x) * 0.5, y: (ca.y + nbCell.y) * 0.5 });
+        const nr = ca.r + dr;
+        const nc = ca.c + dc;
+        const nbUid = cellOcc.get(`${nr}_${nc}`);
+        const nbCell = getCell(nr, nc);
+        if (!nbCell || !nbUid || nbUid === u.uid) continue;
+        if (!neighbors.has(nbUid)) {
+          neighbors.set(nbUid, { x: (ca.x + nbCell.x) * 0.5, y: (ca.y + nbCell.y) * 0.5 });
         }
       }
     }
@@ -783,7 +818,7 @@ function computeBackpackContext() {
     let hasLv4ShieldNb = false;
 
     for (const [nbUid, midPt] of neighbors.entries()) {
-      const nb = findPlacedUnitByUid(nbUid);
+      const nb = unitByUid.get(nbUid);
       if (!nb) continue;
       const defB = getTowerDef(nb.tower_id);
       if (!defB) continue;
@@ -815,6 +850,18 @@ function computeBackpackContext() {
         if (!seenPairs.has(pairKey)) {
           seenPairs.add(pairKey);
           starPins.push({ x: midPt.x, y: midPt.y, kind: specialPair });
+          const centerB = getUnitCenterGrid(nb);
+          linkDetails.push({
+            pairKey: `${specialPair}:${pairKey}`,
+            uidA: u.uid,
+            uidB: nb.uid,
+            kind: specialPair,
+            label: linkTitleMap[specialPair] || specialPair,
+            x1: centerA.x,
+            y1: centerA.y,
+            x2: centerB.x,
+            y2: centerB.y,
+          });
           if (specialPair === "melt") meltLinkCount += 1;
           else if (specialPair === "shieldArrow") shieldArrowLinkCount += 1;
           else if (specialPair === "shock") shockLinkCount += 1;
@@ -878,6 +925,7 @@ function computeBackpackContext() {
     chips,
     starModsByUid,
     starPins,
+    linkDetails,
     arrowPair: counts.arrow >= 2,
     arrowTri: counts.arrow >= 3,
     firePair: counts.fire >= 2,
@@ -996,6 +1044,10 @@ function resetGame(opts = {}) {
   state.lordBuffId = "buff_arrow_wind";
   state.waveIndex = 0;
   state.stageElapsedSec = 0;
+  state.waitingFirstUnit = state.currentLevelId === 1;
+  state.bossStatusText = "";
+  state.bossStatusKind = "";
+  state.bossStatusTimer = 0;
   state.prepTimer = getTuningVal("wave_prep_sec", config.economy.wave_prep_sec);
   state.clearingTimer = 0;
   state.waveElapsed = 0;
@@ -1006,6 +1058,7 @@ function resetGame(opts = {}) {
   state.lastReelShown = [null, null, null];
   state.drawTray = [null, null, null, null];
   state.selectedDrawIdx = null;
+  state.hoverCell = null;
   state.placedUnits = [];
   state.selectedUnitUid = null;
 
@@ -1135,6 +1188,7 @@ function pickOpeningLordBuff(idx) {
   }
   DOM.lordPickModal.classList.add("hidden");
   state.phase = "PREP";
+  state.waitingFirstUnit = state.currentLevelId === 1;
   state.prepTimer = getTuningVal("wave_prep_sec", config.economy.wave_prep_sec);
   sound.playPerk();
   syncHud();
@@ -2590,6 +2644,7 @@ function deployDrawToCell(drawIdx, hitR, hitC) {
   syncCellOccupancy();
   state.drawTray[drawIdx] = null;
   state.selectedDrawIdx = null;
+  state.waitingFirstUnit = false;
   sound.playPlace();
   markOnboardingProgress();
   syncHud();
@@ -2726,10 +2781,25 @@ function markOnboardingProgress() {
   state.onboardingDone = true;
 }
 
-function pushPopText(gx, gy, text, color) {
-  if (state.popTexts.length >= 14) state.popTexts.shift();
+function pushPopText(gx, gy, text, color, priority = 1) {
+  if (state.popTexts.length >= 12) {
+    let evictIdx = -1;
+    let lowestPrio = Infinity;
+    for (let i = 0; i < state.popTexts.length; i++) {
+      const pr = state.popTexts[i].priority || 1;
+      if (pr < lowestPrio) {
+        lowestPrio = pr;
+        evictIdx = i;
+      }
+    }
+    if (evictIdx >= 0 && priority >= lowestPrio) {
+      state.popTexts.splice(evictIdx, 1);
+    } else if (priority < lowestPrio) {
+      return;
+    }
+  }
   const jitter = (rand() - 0.5) * 0.4;
-  state.popTexts.push({ x: gx + jitter, y: gy, text, color, life: 0.85, maxLife: 0.85 });
+  state.popTexts.push({ x: gx + jitter, y: gy, text, color, priority, life: 0.85, maxLife: 0.85 });
 }
 
 function spawnBurstParticles(gx, gy, color, count = 6, kind = "spark") {
@@ -2870,11 +2940,12 @@ function spawnEnemy(enemyId) {
       : lanes[Math.floor(rand() * lanes.length)] + (rand() - 0.5) * 0.65;
 
   const waveHpScale =
-    (1 + state.waveIndex * 0.36 + state.waveIndex * state.waveIndex * 0.08) *
-    (lvl.hp_growth || 1.0);
+    def.role === "boss"
+      ? (1 + state.waveIndex * 0.36) * (lvl.hp_growth || 1.0)
+      : (1 + state.waveIndex * 0.36 + state.waveIndex * state.waveIndex * 0.08) * (lvl.hp_growth || 1.0);
   const roleMult =
     def.role === "boss"
-      ? 1.45 + state.currentLevelId * 0.15
+      ? 1.25 + state.currentLevelId * 0.12
       : def.role === "elite"
       ? 1.25
       : 1.0;
@@ -2939,9 +3010,11 @@ function spawnEnemy(enemyId) {
 
 function stepFixed(dt) {
   state.animClock += dt;
-  if (state.phase === "PREP" || state.phase === "SPAWNING" || state.phase === "CLEARING") {
+  const waitingPause = state.phase === "PREP" && state.waitingFirstUnit && state.placedUnits.length === 0;
+  if ((state.phase === "PREP" && !waitingPause) || state.phase === "SPAWNING" || state.phase === "CLEARING") {
     state.stageElapsedSec += dt;
   }
+  if (state.bossStatusTimer > 0) state.bossStatusTimer = Math.max(0, state.bossStatusTimer - dt);
   if (state.slotSpin) advanceSlotSpin(dt);
   if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
   if (state.surgeBannerTimer > 0) {
@@ -3006,6 +3079,7 @@ function stepFixed(dt) {
   }
 
   if (state.phase === "PREP") {
+    if (state.waitingFirstUnit && state.placedUnits.length === 0) return;
     state.prepTimer -= dt;
     if (state.prepTimer <= 0) startWave(false);
     return;
@@ -3097,9 +3171,19 @@ function stepFixed(dt) {
               state.fxRings.push({ x: e.x, y: e.y, maxR: 2.6, color: "#ef4444", life: 0.5, maxLife: 0.5 });
               pushPopText(e.x, e.y - 0.55, "巨螯砸地!", "#ef4444");
             } else if (e.enemy_id === "enemy_boss_tidal") {
-              e.skillTimer = 6.5;
-              const healAmt = Math.round((e.maxHp - e.hp) * 0.04 + e.maxHp * 0.015);
-              e.hp = Math.min(e.maxHp, e.hp + healAmt);
+              e.skillTimer = 7.2;
+              const healsUsed = e.healCount || 0;
+              if (healsUsed < 4 && e.hp < e.maxHp) {
+                const healAmt = Math.max(120, Math.round(e.maxHp * 0.032 * Math.pow(0.7, healsUsed)));
+                e.hp = Math.min(e.maxHp, e.hp + healAmt);
+                e.healCount = healsUsed + 1;
+                pushPopText(e.x, e.y - 0.55, `幽灵号角 回血+${healAmt}`, "#22d3ee", 3);
+                state.bossStatusText = `回血 +${healAmt} (${4 - e.healCount}次)`;
+                state.bossStatusKind = "heal";
+                state.bossStatusTimer = 2.4;
+              } else {
+                pushPopText(e.x, e.y - 0.55, "幽灵冲锋号!", "#06b6d4", 3);
+              }
               for (const ally of state.enemies) {
                 if (ally.uid !== e.uid && Math.hypot(ally.x - e.x, ally.y - e.y) <= 3.5) {
                   ally.hasteTimer = 2.6;
@@ -3107,7 +3191,6 @@ function stepFixed(dt) {
                 }
               }
               state.fxRings.push({ x: e.x, y: e.y, maxR: 3.0, color: "#22d3ee", life: 0.5, maxLife: 0.5 });
-              pushPopText(e.x, e.y - 0.55, "幽灵冲锋号!", "#06b6d4");
             } else if (e.enemy_id === "enemy_boss_volcano") {
               e.skillTimer = 7.0;
               e.moltenArmorTimer = 3.2;
@@ -3161,10 +3244,10 @@ function stepFixed(dt) {
               enemy_boss_abyss: "魔音吟唱",
               enemy_boss_leviathan: "海皇威压",
             };
-            e.castMax = 1.0;
+            e.castMax = e.role === "boss" ? 1.25 : 1.0;
             e.castTimer = e.castMax;
             e.castSkillName = labelMap[e.enemy_id] || "大招蓄力";
-            pushPopText(e.x, e.y - 0.6, `${e.castSkillName}...`, "#fde047");
+            pushPopText(e.x, e.y - 0.6, `${e.castSkillName}...`, "#fde047", 3);
           }
         }
       }
@@ -3211,10 +3294,18 @@ function stepFixed(dt) {
       if (e.y >= wallY) {
         if (state.wallShield > 0) {
           state.wallShield -= 1;
-          e.y = Math.max(1.2, wallY - 1.15);
-          e.stunTimer = Math.max(e.stunTimer, 0.7);
-          state.fxRings.push({ x: e.x, y: wallY, maxR: 1.5, color: "#38bdf8", life: 0.35, maxLife: 0.35 });
-          pushPopText(e.x, wallY - 0.4, "护盾抵挡!", "#0ea5e9");
+          e.wallShieldBounces = (e.wallShieldBounces || 0) + 1;
+          if (e.role === "boss" && e.wallShieldBounces >= 3) {
+            e.y = Math.max(1.2, wallY - 0.55);
+            e.ccImmuneTimer = Math.max(e.ccImmuneTimer || 0, 4.0);
+            state.fxRings.push({ x: e.x, y: wallY, maxR: 1.7, color: "#f97316", life: 0.35, maxLife: 0.35 });
+            pushPopText(e.x, wallY - 0.4, "碎盾强冲!", "#fb923c", 3);
+          } else {
+            e.y = Math.max(1.2, wallY - 1.15);
+            e.stunTimer = Math.max(e.stunTimer, 0.7);
+            state.fxRings.push({ x: e.x, y: wallY, maxR: 1.5, color: "#38bdf8", life: 0.35, maxLife: 0.35 });
+            pushPopText(e.x, wallY - 0.4, "护盾抵挡!", "#0ea5e9", 2);
+          }
           continue;
         }
 
@@ -3340,9 +3431,14 @@ function stepFixed(dt) {
             let bonusMult = 1.35;
             if ((targetE.castTimer || 0) > 0) {
               targetE.castTimer = 0;
-              targetE.skillTimer = 5.0;
+              targetE.skillTimer = targetE.role === "boss" ? 10.5 : 8.5;
               bonusMult = 1.65;
-              pushPopText(targetE.x, targetE.y - 0.65, "雷霆打断!", "#facc15");
+              pushPopText(targetE.x, targetE.y - 0.65, "雷霆打断!", "#facc15", 3);
+              if (targetE.role === "boss") {
+                state.bossStatusText = "蓄力被打断!";
+                state.bossStatusKind = "interrupted";
+                state.bossStatusTimer = 2.2;
+              }
             }
             if ((targetE.ccImmuneTimer || 0) <= 0) {
               const stunDur = targetE.role === "boss" ? 0.5 : 0.9;
@@ -3719,6 +3815,36 @@ function formatDuration(sec) {
   return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
 }
 
+function buildEndAdviceHtml(isVictory, stars, waves) {
+  const boss = state.enemies.find((e) => e.role === "boss");
+  const goalText = `三星需城墙满血 (${state.maxLives}/${state.maxLives}) 并守住全 ${waves.length} 波`;
+  let actualText = "";
+  let tipText = "";
+
+  if (isVictory && stars >= 3) {
+    actualText = `城墙满血 ${state.lives}/${state.maxLives} · 耗时 ${formatDuration(state.stageElapsedSec)}`;
+    tipText = "防线无懈可击！可直推下一海域关卡，或回「战斗」页领星级里程碑宝箱。";
+  } else if (isVictory) {
+    const gap = Math.max(1, state.maxLives - state.lives);
+    actualText = `城墙剩余 ${state.lives}/${state.maxLives}（差 ${gap} 点满血）· 耗时 ${formatDuration(state.stageElapsedSec)}`;
+    tipText = "漏怪扣血：建议把盾卫（1×2）顶前排贴紧游侠触发「盾+箭」击退，或在领地加固城墙。";
+  } else {
+    const bossPct = boss ? ` · 首领【${boss.name}】余血 ${Math.max(1, Math.ceil((boss.hp / Math.max(1, boss.maxHp)) * 100))}%` : "";
+    actualText = `止步第 ${state.waveIndex + 1}/${waves.length} 波 · 城墙失守${bossPct}`;
+    if (boss && boss.hp > boss.maxHp * 0.45) {
+      tipText = "对首领压制不足：建议多凑「冰+火」「电+冰」爆伤，并留电鳗大招打断首领读条与回血。";
+    } else {
+      tipText = "前排抗压吃紧：建议注意 1×2 盾卫卡位，并在英雄页升阶常用主力或调整上阵阵容。";
+    }
+  }
+
+  return `
+    <div class="advice-row"><span class="advice-tag">目标</span><span>${goalText}</span></div>
+    <div class="advice-row"><span class="advice-tag is-gap">结果</span><span>${actualText}</span></div>
+    <div class="advice-row"><span class="advice-tag is-tip">建议</span><span>${tipText}</span></div>
+  `;
+}
+
 // --- 胜负结算 ---
 function triggerVictory() {
   state.phase = "VICTORY";
@@ -3761,6 +3887,7 @@ function triggerVictory() {
   }
   DOM.victorySummary.textContent = `城墙 ${state.lives}/${state.maxLives} · 领主 Lv.${state.lordLevel} · 击退 ${state.killsTotal} · 耗时 ${formatDuration(state.stageElapsedSec)}`;
   if (DOM.victoryShellReward) DOM.victoryShellReward.textContent = `+${shellReward} 珊瑚贝壳`;
+  if (DOM.victoryAdviceBox) DOM.victoryAdviceBox.innerHTML = buildEndAdviceHtml(true, stars, waves);
 
   let mvp = null;
   for (const u of state.placedUnits) {
@@ -3809,6 +3936,7 @@ function triggerDefeat() {
   persistSave();
   DOM.defeatSummary.textContent = `第 ${state.currentLevelId} 关 · 第 ${state.waveIndex + 1}/${waves.length} 波 · 耗时 ${formatDuration(state.stageElapsedSec)} · 击退 ${state.killsTotal}`;
   if (DOM.defeatShellReward) DOM.defeatShellReward.textContent = `+${shellReward} 珊瑚贝壳`;
+  if (DOM.defeatAdviceBox) DOM.defeatAdviceBox.innerHTML = buildEndAdviceHtml(false, 0, waves);
   DOM.defeatModal.classList.remove("hidden");
   sound.playDefeat();
   syncHud();
@@ -3845,7 +3973,7 @@ function syncHud() {
   const unlockedCount = state.spots.filter((s) => s.unlocked).length;
   const xpNeed = getXpNeededForLevel(state.lordLevel);
   DOM.xpFill.style.width = `${Math.min(100, (state.xp / Math.max(1, xpNeed)) * 100)}%`;
-  DOM.boardCountText.textContent = `${unlockedCount}/18`;
+  DOM.boardCountText.textContent = `已解锁 ${unlockedCount}/18`;
 
   const bpCtx = computeBackpackContext();
   DOM.synergyBar.innerHTML = "";
@@ -3881,7 +4009,9 @@ function syncHud() {
 
   if (state.phase === "PREP") {
     DOM.waveBanner.classList.remove("hidden");
-    DOM.prepText.textContent = `${Math.max(0, state.prepTimer).toFixed(1)}s`;
+    DOM.prepText.textContent = state.waitingFirstUnit && state.placedUnits.length === 0
+      ? "上阵1兵开战"
+      : `${Math.max(0, state.prepTimer).toFixed(1)}s`;
     DOM.earlyBonusVal.textContent = String(getTuningVal("early_call_bonus_gold", config.economy.early_call_bonus_gold));
   } else {
     DOM.waveBanner.classList.add("hidden");
@@ -3893,6 +4023,22 @@ function syncHud() {
     DOM.bossTitleText.textContent = boss.name || lvl.boss_name || "巨螯蟹王";
     DOM.bossHpNum.textContent = `${Math.max(0, Math.round(boss.hp))}/${boss.maxHp}`;
     DOM.bossHpFill.style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+    if (DOM.bossCastChip && DOM.bossCastTrack && DOM.bossCastFill) {
+      if ((boss.castTimer || 0) > 0 && (boss.castMax || 0) > 0) {
+        const castPct = Math.max(0, Math.min(100, (1 - boss.castTimer / boss.castMax) * 100));
+        DOM.bossCastChip.textContent = `蓄力【${boss.castSkillName || "大招"}】· 可打断`;
+        DOM.bossCastChip.className = "boss-cast-chip";
+        DOM.bossCastTrack.classList.remove("hidden");
+        DOM.bossCastFill.style.width = `${castPct}%`;
+      } else if (state.bossStatusTimer > 0 && state.bossStatusText) {
+        DOM.bossCastChip.textContent = state.bossStatusText;
+        DOM.bossCastChip.className = `boss-cast-chip ${state.bossStatusKind === "heal" ? "is-heal" : "is-interrupted"}`;
+        DOM.bossCastTrack.classList.add("hidden");
+      } else {
+        DOM.bossCastChip.classList.add("hidden");
+        DOM.bossCastTrack.classList.add("hidden");
+      }
+    }
   } else {
     DOM.bossHpWrap.classList.add("hidden");
   }
@@ -4281,32 +4427,116 @@ function render() {
     }
   }
 
-  if (state.drag && state.drag.active) {
-    const hoverCell = state.drag.hoverCell;
-    const u = state.drag.unit;
-    if (hoverCell) {
-      const ignoreUid = state.drag.source === "board" ? state.drag.unitUid : null;
-      const snap = smartAnchorForDrop(u.w, u.h, hoverCell.r, hoverCell.c, ignoreUid);
-      const anchorCell = getCell(snap.r, snap.c);
-      if (anchorCell) {
-        const aPt = gridToScreen(anchorCell.x, anchorCell.y);
-        const bw = cellW + (u.w - 1) * stepX;
-        const bh = cellH + (u.h - 1) * stepY;
-        const cx = aPt.x + ((u.w - 1) * stepX) / 2;
-        const cy = aPt.y + ((u.h - 1) * stepY) / 2;
-        ctx.save();
-        ctx.fillStyle = snap.valid ? "rgba(34, 197, 94, 0.25)" : "rgba(239, 68, 68, 0.25)";
-        ctx.strokeStyle = snap.valid ? "#16a34a" : "#dc2626";
-        ctx.setLineDash([5, 3]);
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 9);
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
+  const previewHover = (state.drag && state.drag.active && state.drag.hoverCell)
+    ? { unit: state.drag.unit, source: state.drag.source, unitUid: state.drag.unitUid, hoverCell: state.drag.hoverCell }
+    : (selDrawUnit && state.hoverCell ? { unit: selDrawUnit, source: "draw", unitUid: null, hoverCell: state.hoverCell } : null);
+
+  if (previewHover) {
+    const hoverCell = previewHover.hoverCell;
+    const u = previewHover.unit;
+    const ignoreUid = previewHover.source === "board" ? previewHover.unitUid : null;
+    const targetUnit = findPlacedUnitAtRC(hoverCell.r, hoverCell.c);
+    const snap = targetUnit && targetUnit.uid !== ignoreUid && previewHover.source === "draw"
+      ? smartAnchorForDrop(u.w, u.h, targetUnit.anchorR, targetUnit.anchorC, targetUnit.uid)
+      : targetUnit && targetUnit.uid !== ignoreUid && previewHover.source === "board" && targetUnit.w === u.w && targetUnit.h === u.h
+      ? { r: targetUnit.anchorR, c: targetUnit.anchorC, valid: true }
+      : smartAnchorForDrop(u.w, u.h, hoverCell.r, hoverCell.c, ignoreUid);
+
+    const anchorCell = getCell(snap.r, snap.c);
+    if (anchorCell) {
+      // 完整占地每格高亮（1x1 / 2x1 / 1x2 一目了然）
+      for (let dr = 0; dr < u.h; dr++) {
+        for (let dc = 0; dc < u.w; dc++) {
+          const fc = getCell(snap.r + dr, snap.c + dc);
+          if (!fc) continue;
+          const fPt = gridToScreen(fc.x, fc.y);
+          ctx.save();
+          ctx.fillStyle = snap.valid ? "rgba(34, 197, 94, 0.28)" : "rgba(239, 68, 68, 0.28)";
+          ctx.strokeStyle = snap.valid ? "#16a34a" : "#dc2626";
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.roundRect(fPt.x - cellW / 2, fPt.y - cellH / 2, cellW, cellH, 7);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 实时预览即将接通或断开的相邻星标连线
+      if (snap.valid) {
+        const simUnits = state.placedUnits.map((it) => Object.assign({}, it));
+        if (previewHover.source === "board") {
+          const moved = simUnits.find((it) => it.uid === previewHover.unitUid);
+          const swapTgt = targetUnit && targetUnit.uid !== previewHover.unitUid ? simUnits.find((it) => it.uid === targetUnit.uid) : null;
+          if (moved && swapTgt && swapTgt.w === moved.w && swapTgt.h === moved.h) {
+            swapTgt.anchorR = moved.anchorR;
+            swapTgt.anchorC = moved.anchorC;
+            moved.anchorR = snap.r;
+            moved.anchorC = snap.c;
+          } else if (moved && !swapTgt) {
+            moved.anchorR = snap.r;
+            moved.anchorC = snap.c;
+          }
+        } else {
+          const filtered = targetUnit ? simUnits.filter((it) => it.uid !== targetUnit.uid) : simUnits;
+          filtered.push({ uid: u.uid || 999999, tower_id: u.tower_id, level: u.level, w: u.w, h: u.h, anchorR: snap.r, anchorC: snap.c });
+          simUnits.splice(0, simUnits.length, ...filtered);
+        }
+        const simCtx = computeBackpackContext(simUnits);
+        const oldMap = new Map(bpCtx.linkDetails.map((l) => [l.pairKey, l]));
+        const newMap = new Map(simCtx.linkDetails.map((l) => [l.pairKey, l]));
+        const previewNotes = [];
+
+        for (const [k, lnk] of newMap.entries()) {
+          if (!oldMap.has(k)) {
+            const p1 = gridToScreen(lnk.x1, lnk.y1);
+            const p2 = gridToScreen(lnk.x2, lnk.y2);
+            ctx.save();
+            ctx.strokeStyle = "#22c55e";
+            ctx.lineWidth = 3.2;
+            ctx.setLineDash([5, 3]);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+            ctx.restore();
+            previewNotes.push({ x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5 - 10, text: `+接通 ${lnk.label}`, fill: "#16a34a" });
+          }
+        }
+        for (const [k, lnk] of oldMap.entries()) {
+          if (!newMap.has(k)) {
+            const p1 = gridToScreen(lnk.x1, lnk.y1);
+            const p2 = gridToScreen(lnk.x2, lnk.y2);
+            ctx.save();
+            ctx.strokeStyle = "#ef4444";
+            ctx.lineWidth = 2.6;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+            ctx.restore();
+            previewNotes.push({ x: (p1.x + p2.x) * 0.5, y: (p1.y + p2.y) * 0.5 + 12, text: `-断开 ${lnk.label}`, fill: "#dc2626" });
+          }
+        }
+        for (const note of previewNotes.slice(0, 2)) {
+          ctx.save();
+          ctx.font = "900 10px 'PingFang SC', sans-serif";
+          const tw = ctx.measureText(note.text).width + 10;
+          ctx.fillStyle = note.fill;
+          ctx.beginPath();
+          ctx.roundRect(note.x - tw / 2, note.y - 9, tw, 17, 6);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(note.text, note.x, note.y);
+          ctx.restore();
+        }
       }
     }
-    if (state.drag.localY < state.layout.height) {
+    if (state.drag && state.drag.active && state.drag.localY < state.layout.height) {
       const rPx = rangeToPx(getTowerStats(u, bpCtx).range);
       ctx.save();
       ctx.fillStyle = "rgba(255, 209, 102, 0.12)";
@@ -4810,6 +5040,9 @@ function setupInputHandlers() {
   });
 
   window.addEventListener("pointermove", (ev) => {
+    if (!state.drag && state.selectedDrawIdx !== null) {
+      state.hoverCell = findCellAtClient(ev.clientX, ev.clientY);
+    }
     if (!state.drag) return;
     const dist = Math.hypot(ev.clientX - state.drag.startX, ev.clientY - state.drag.startY);
     if (!state.drag.active && dist >= dragThresh()) {

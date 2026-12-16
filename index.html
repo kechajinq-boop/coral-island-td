@@ -75,10 +75,14 @@
         <div id="boss-hp-wrap" class="boss-hp-wrap hidden" data-testid="boss-hp-wrap">
           <div class="boss-hp-head">
             <span id="boss-title-text">巨螯蟹王</span>
+            <span id="boss-cast-chip" class="boss-cast-chip hidden" data-testid="boss-cast-chip">蓄力中</span>
             <span id="boss-hp-num">4200/4200</span>
           </div>
           <div class="boss-hp-track">
             <div id="boss-hp-fill" class="boss-hp-fill" style="width: 100%"></div>
+          </div>
+          <div id="boss-cast-track" class="boss-cast-track hidden">
+            <div id="boss-cast-fill" class="boss-cast-fill" style="width: 0%"></div>
           </div>
         </div>
 
@@ -127,6 +131,7 @@
             <h2 id="victory-title" class="modal-title">第 1 关通关</h2>
             <p id="victory-summary" class="modal-subtitle"></p>
             <div id="victory-shell-reward" class="shell-reward-pill" data-testid="victory-shell-reward">+0 珊瑚贝壳</div>
+            <div id="victory-advice-box" class="end-advice-box" data-testid="victory-advice-box"></div>
             <div class="mvp-banner" id="mvp-banner"></div>
             <div id="bestiary-grid" class="bestiary-grid"></div>
             <div class="modal-actions">
@@ -145,6 +150,7 @@
             <h2 class="modal-title">防线失守</h2>
             <p id="defeat-summary" class="modal-subtitle"></p>
             <div id="defeat-shell-reward" class="shell-reward-pill" data-testid="defeat-shell-reward">+0 珊瑚贝壳</div>
+            <div id="defeat-advice-box" class="end-advice-box" data-testid="defeat-advice-box"></div>
             <div class="modal-actions">
               <button id="btn-defeat-replay" class="primary-btn" data-testid="btn-defeat-replay" type="button">重新挑战</button>
               <button id="btn-defeat-lobby" class="secondary-btn lobby-back-btn" data-testid="btn-defeat-lobby" type="button">回大厅</button>

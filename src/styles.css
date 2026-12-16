@@ -381,10 +381,32 @@ html, body {
 
 .boss-hp-head {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 6px;
   font-size: 11px;
   font-weight: 900;
   margin-bottom: 3px;
+}
+
+.boss-cast-chip {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fde047;
+  color: #451a03;
+  font-size: 9.5px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.boss-cast-chip.is-heal {
+  background: #67e8f9;
+  color: #083344;
+}
+
+.boss-cast-chip.is-interrupted {
+  background: #a7f3d0;
+  color: #064e3b;
 }
 
 .boss-hp-track {
@@ -399,6 +421,21 @@ html, body {
   height: 100%;
   background: linear-gradient(90deg, #f97316, #ef4444);
   transition: width 0.12s ease;
+}
+
+.boss-cast-track {
+  width: 100%;
+  height: 4px;
+  margin-top: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.boss-cast-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #facc15, #c084fc);
+  transition: width 0.08s linear;
 }
 
 /* 首屏轻量提示（放在海堤上方空沙滩，绝不遮挡 6x3 背包） */
@@ -1500,6 +1537,47 @@ html, body {
   color: #92400e;
   font-size: 11.5px;
   font-weight: 900;
+}
+
+.end-advice-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 0 8px;
+  padding: 7px 9px;
+  background: #fff9eb;
+  border: 1.8px solid #d4b078;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.38;
+}
+
+.advice-row {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+}
+
+.advice-tag {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 9.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  background: #efe1c4;
+  color: #5b3a17;
+}
+
+.advice-tag.is-gap {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.advice-tag.is-tip {
+  background: #dcfce7;
+  color: #166534;
 }
 
 .lobby-back-btn {
