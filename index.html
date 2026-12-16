@@ -88,11 +88,11 @@
         <!-- 点击背包兵种的详情、放回与回收浮层 -->
         <div id="spot-popover" class="spot-popover hidden" role="dialog" aria-label="兵种详情"></div>
 
-        <!-- 仅开局弹一次：切换海域关卡 + 选择本局领主随身 Buff -->
+        <!-- 仅开局弹一次：展示当前关卡并选择本局领主随身 Buff -->
         <div id="lord-pick-modal" class="modal-backdrop hidden" data-testid="lord-pick-modal">
           <div class="journal-modal perk-card-modal">
             <div class="journal-tape"></div>
-            <div id="stage-tabs" class="stage-tabs" data-testid="stage-tabs"></div>
+            <div id="lord-pick-stage-badge" class="lord-pick-stage-badge" data-testid="lord-pick-stage-badge">第 1 关 · 珊瑚海湾</div>
             <div class="lord-pick-head">
               <img src="assets/items/lord_guardian.png" alt="领主" class="lord-pick-avatar" />
               <h2 class="modal-title" style="text-align:left;margin:0;flex:1;">选择领主天赋</h2>
@@ -284,6 +284,7 @@
               <div id="heroes-top-pedestals" class="heroes-top-pedestals"></div>
               <div class="heroes-preset-row">
                 <div class="preset-pills" id="hero-preset-pills"></div>
+                <button id="btn-hero-edit-lineup" class="hero-edit-btn" data-testid="btn-hero-edit-lineup" type="button">上阵编辑</button>
                 <div class="power-ribbon compact">
                   <span class="power-sword">战力</span>
                   <strong id="heroes-power-val">120</strong>

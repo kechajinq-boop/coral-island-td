@@ -37,7 +37,7 @@ const DOM = {
   toastStack: document.getElementById("toast-stack"),
   spotPopover: document.getElementById("spot-popover"),
   lordPickModal: document.getElementById("lord-pick-modal"),
-  stageTabs: document.getElementById("stage-tabs"),
+  lordPickStageBadge: document.getElementById("lord-pick-stage-badge"),
   btnRerollBuffs: document.getElementById("btn-reroll-buffs"),
   lordPickList: document.getElementById("lord-pick-list"),
   helpModal: document.getElementById("help-modal"),
@@ -98,6 +98,7 @@ const DOM = {
   btnCampaignStart: document.getElementById("btn-campaign-start"),
   heroesTopPedestals: document.getElementById("heroes-top-pedestals"),
   heroPresetPills: document.getElementById("hero-preset-pills"),
+  btnHeroEditLineup: document.getElementById("btn-hero-edit-lineup"),
   heroesPowerVal: document.getElementById("heroes-power-val"),
   heroesBuffBar: document.getElementById("heroes-buff-bar"),
   heroesGrid: document.getElementById("heroes-grid"),
@@ -217,6 +218,8 @@ const state = {
   offeredBuffIds: [],
   buffRerollLeft: 1,
   lobbyTab: "campaign",
+  heroLineupEditing: false,
+  heroEditSlot: 0,
   lordBagMode: "totems",
   selectedGearSlot: "amulet",
   shopPackIndex: 0,
@@ -1112,26 +1115,11 @@ function renderLordPickCards(choices) {
 
 function openOpeningLordPicker() {
   DOM.lobbyScreen.classList.add("hidden");
-  const levels = config.levels || [];
-  DOM.stageTabs.innerHTML = "";
-  DOM.stageTabs.classList.toggle("count-5", levels.length === 5);
-  levels.forEach((lv) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `stage-tab ${lv.level_id === state.currentLevelId ? "active" : ""}`;
-    btn.dataset.testid = `stage-tab-${lv.level_id}`;
-    const earned = saveData.stars_by_level?.[lv.level_id] || 0;
-    const waveCnt = (lv.waves && lv.waves.length) || config.waves.length;
-    const starLabel = earned > 0 ? `${earned}星` : "待挑战";
-    btn.innerHTML = `<span>${lv.level_id}关·${lv.name}</span><span class="stage-tab-meta">${waveCnt}波 · ${starLabel}</span>`;
-    btn.addEventListener("click", () => {
-      sound.unlock();
-      if (lv.level_id !== state.currentLevelId) {
-        resetGame({ levelId: lv.level_id });
-      }
-    });
-    DOM.stageTabs.appendChild(btn);
-  });
+  const lvl = getActiveLevelDef();
+  const waveCnt = (lvl.waves && lvl.waves.length) || config.waves.length;
+  if (DOM.lordPickStageBadge) {
+    DOM.lordPickStageBadge.textContent = `第 ${lvl.level_id} 关 · ${lvl.name}（${waveCnt}波）`;
+  }
 
   renderLordPickCards(rollOpeningBuffChoices(state.currentLevelId));
   DOM.lordPickModal.classList.remove("hidden");
@@ -1829,16 +1817,40 @@ function renderLobby() {
   } else if (state.lobbyTab === "heroes") {
     DOM.heroesPowerVal.textContent = String(power);
     const meta = computeMetaBonuses();
-    DOM.heroesBuffBar.textContent = `全军伤害 +${meta.allDmgPct}% · 暴击 +${meta.critPct}% · 攻速 +${meta.spdPct}%`;
+    const editing = Boolean(state.heroLineupEditing);
+    const editSlot = Math.max(0, Math.min(3, state.heroEditSlot || 0));
+    const slotHeroDef = getTowerDef(squad[editSlot]);
+    if (DOM.btnHeroEditLineup) {
+      DOM.btnHeroEditLineup.classList.toggle("active", editing);
+      DOM.btnHeroEditLineup.textContent = editing ? "完成" : "上阵编辑";
+    }
+    DOM.heroesBuffBar.classList.toggle("is-editing", editing);
+    DOM.heroesBuffBar.textContent = editing
+      ? `正在替换 ${editSlot + 1}号位【${slotHeroDef?.name || ""}】，点下方备战英雄即可上阵`
+      : `全军伤害 +${meta.allDmgPct}% · 暴击 +${meta.critPct}% · 攻速 +${meta.spdPct}%`;
 
     DOM.heroesTopPedestals.innerHTML = "";
-    squad.forEach((tid) => {
+    squad.forEach((tid, sIdx) => {
       const def = getTowerDef(tid);
       const lv = saveData.hero_levels?.[tid] || 1;
       const card = document.createElement("div");
-      card.className = "pedestal-card";
-      card.innerHTML = `<div class="pedestal-stage"><div class="pedestal-ring"></div><img src="${def.sprite}?v=${ASSET_VER}" alt="${def.name}" /></div><span class="pedestal-name">${def.name} Lv.${lv}</span>`;
-      card.addEventListener("click", () => openHeroDetailModal(tid));
+      card.className = `pedestal-card${editing ? " is-editing" : ""}${editing && sIdx === editSlot ? " is-target" : ""}`;
+      card.dataset.testid = `hero-pedestal-${sIdx}`;
+      card.innerHTML = `
+        ${editing ? `<span class="pedestal-slot-tag">${sIdx === editSlot ? "替换中" : `${sIdx + 1}号位`}</span>` : ""}
+        <div class="pedestal-stage"><div class="pedestal-ring"></div><img src="${def.sprite}?v=${ASSET_VER}" alt="${def.name}" /></div>
+        <span class="pedestal-name">${def.name} Lv.${lv}</span>
+      `;
+      card.addEventListener("click", () => {
+        sound.unlock();
+        if (editing) {
+          state.heroEditSlot = sIdx;
+          sound.playPlace();
+          renderLobby();
+        } else {
+          openHeroDetailModal(tid);
+        }
+      });
       DOM.heroesTopPedestals.appendChild(card);
     });
 
@@ -1863,13 +1875,21 @@ function renderLobby() {
       const shards = saveData.hero_shards?.[tw.tower_id] || 0;
       const pct = Math.min(100, Math.round((shards / Math.max(1, req.shardsNeed)) * 100));
       const canUp = shards >= req.shardsNeed && (saveData.shells || 0) >= req.shellsNeed;
-      const deployed = squad.includes(tw.tower_id);
+      const deployedIdx = squad.indexOf(tw.tower_id);
+      const deployed = deployedIdx >= 0;
       const card = document.createElement("div");
-      card.className = `hero-card rarity-${tw.rarity || "blue"}${canUp ? " can-upgrade" : ""}`;
+      card.className = `hero-card rarity-${tw.rarity || "blue"}${canUp ? " can-upgrade" : ""}${editing && !deployed ? " can-swap-in" : ""}`;
       card.dataset.testid = `hero-card-${tw.tower_id}`;
+      const badgeHtml = editing
+        ? deployed
+          ? `<span class="hero-deploy-tag">${deployedIdx + 1}号位</span>`
+          : `<span class="hero-swap-tag">点击上阵</span>`
+        : deployed
+        ? `<span class="hero-deploy-tag">出战中</span>`
+        : "";
       card.innerHTML = `
         <span class="hero-shape-tag">${tw.shape_label}</span>
-        ${deployed ? `<span class="hero-deploy-tag">出战中</span>` : ""}
+        ${badgeHtml}
         <img src="${tw.sprite}?v=${ASSET_VER}" alt="${tw.name}" />
         <div class="hero-card-name">${tw.name} Lv.${req.lv}</div>
         <div class="hero-shard-track">
@@ -1877,7 +1897,33 @@ function renderLobby() {
           <span class="hero-shard-text">${shards}/${req.shardsNeed}</span>
         </div>
       `;
-      card.addEventListener("click", () => openHeroDetailModal(tw.tower_id));
+      card.addEventListener("click", () => {
+        sound.unlock();
+        if (editing) {
+          const pIdx = saveData.active_hero_preset || 0;
+          if (!Array.isArray(saveData.hero_presets?.[pIdx])) return;
+          if (deployed) {
+            if (deployedIdx !== editSlot) {
+              const tmp = saveData.hero_presets[pIdx][editSlot];
+              saveData.hero_presets[pIdx][editSlot] = tw.tower_id;
+              saveData.hero_presets[pIdx][deployedIdx] = tmp;
+              persistSave();
+              sound.playPlace();
+              renderLobby();
+            } else {
+              state.heroEditSlot = deployedIdx;
+              renderLobby();
+            }
+          } else {
+            saveData.hero_presets[pIdx][editSlot] = tw.tower_id;
+            persistSave();
+            sound.playPlace();
+            renderLobby();
+          }
+        } else {
+          openHeroDetailModal(tw.tower_id);
+        }
+      });
       DOM.heroesGrid.appendChild(card);
     });
   } else if (state.lobbyTab === "lord") {
@@ -4874,6 +4920,15 @@ function setupInputHandlers() {
     state.lobbyTab = "heroes";
     renderLobby();
   });
+  if (DOM.btnHeroEditLineup) {
+    DOM.btnHeroEditLineup.addEventListener("click", () => {
+      sound.unlock();
+      state.heroLineupEditing = !state.heroLineupEditing;
+      if (state.heroLineupEditing) state.heroEditSlot = Math.max(0, Math.min(3, state.heroEditSlot || 0));
+      sound.playPlace();
+      renderLobby();
+    });
+  }
   DOM.lobbyTabLord.addEventListener("click", () => {
     sound.unlock();
     state.lobbyTab = "lord";

@@ -73,7 +73,7 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 3px;
-  padding: calc(5px + var(--safe-top)) 6px 5px;
+  padding: calc(5px + var(--safe-top)) 4px 5px;
   background: linear-gradient(180deg, #f7e6bf 0%, #e7cb93 100%);
   border-bottom: 3px solid var(--journal-ink);
   box-shadow: inset 0 -2px 0 rgba(191, 143, 76, 0.55);
@@ -83,29 +83,31 @@ html, body {
 .hud-stats {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
   flex: 1 1 auto;
+  overflow: hidden;
 }
 
 .stat-pill {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px 4px;
+  padding: 2px 3.5px;
   background: #fff9ed;
-  border: 1.8px solid var(--journal-ink);
-  border-radius: 8px;
-  font-size: 10px;
+  border: 1.5px solid var(--journal-ink);
+  border-radius: 7px;
+  font-size: 9.5px;
   font-weight: 800;
   line-height: 1.1;
   white-space: nowrap;
+  flex-shrink: 0;
   box-shadow: 0 2px 0 rgba(59, 40, 24, 0.22);
 }
 
 .stat-icon {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   object-fit: contain;
 }
 
@@ -123,9 +125,9 @@ html, body {
 .wall-shield-badge {
   background: #0ea5e9;
   color: #ffffff;
-  border-radius: 6px;
-  padding: 1px 4px;
-  font-size: 9px;
+  border-radius: 5px;
+  padding: 1px 3px;
+  font-size: 8.5px;
   font-weight: 900;
   line-height: 1;
 }
@@ -133,19 +135,19 @@ html, body {
 .hud-actions {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   flex: 0 0 auto;
 }
 
 .journal-btn {
-  border: 1.8px solid var(--journal-ink);
+  border: 1.6px solid var(--journal-ink);
   background: var(--journal-paper-deep);
   color: var(--journal-ink);
-  border-radius: 8px;
-  padding: 3px 5px;
-  min-height: 30px;
-  min-width: 26px;
-  font-size: 10.5px;
+  border-radius: 7px;
+  padding: 2px 4px;
+  min-height: 27px;
+  min-width: 24px;
+  font-size: 10px;
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
@@ -157,7 +159,7 @@ html, body {
 }
 
 #btn-pause {
-  min-width: 36px;
+  min-width: 31px;
 }
 
 .journal-btn:active {
@@ -173,13 +175,16 @@ html, body {
 }
 
 .journal-btn.icon-only {
-  padding: 4px 6px;
+  width: 25px;
+  height: 27px;
+  padding: 2px;
 }
 
 .btn-icon {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   object-fit: contain;
+  display: block;
 }
 
 /* 主战场 */
@@ -1245,6 +1250,18 @@ html, body {
   margin-top: 10px;
 }
 
+.lord-pick-stage-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #efe1c4;
+  border: 1.8px solid var(--journal-ink);
+  color: #5b3a17;
+  font-size: 11px;
+  font-weight: 900;
+}
+
 .stage-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2193,6 +2210,85 @@ html, body {
   height: 50px;
   object-fit: contain;
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+}
+
+.hero-edit-btn {
+  border: 2px solid #2b1a0e;
+  border-radius: 999px;
+  padding: 3px 10px;
+  height: 26px;
+  background: linear-gradient(180deg, #faf0d4 0%, #dec491 100%);
+  color: #2b1a0e;
+  font-size: 10.5px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 0 #2b1a0e;
+}
+
+.hero-edit-btn.active {
+  background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
+  color: #052e16;
+}
+
+.heroes-buff-bar.is-editing {
+  background: rgba(20, 83, 45, 0.92);
+  border-color: #4ade80;
+  color: #fef9c3;
+}
+
+.pedestal-card.is-editing {
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 2px;
+  outline: 2px dashed rgba(253, 224, 71, 0.6);
+}
+
+.pedestal-card.is-target {
+  outline: 2.5px solid #4ade80;
+  background: rgba(34, 197, 94, 0.22);
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.6);
+}
+
+.pedestal-slot-tag {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #111827;
+  border: 1.4px solid #fde047;
+  color: #fde047;
+  font-size: 8.5px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.pedestal-card.is-target .pedestal-slot-tag {
+  background: #16a34a;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.hero-card.can-swap-in {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 0 #14532d, 0 0 12px rgba(74, 222, 128, 0.72);
+}
+
+.hero-swap-tag {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  border: 1.4px solid #052e16;
+  color: #ffffff;
+  font-size: 8.5px;
+  font-weight: 900;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
 }
 
 .hero-deploy-tag {
@@ -3581,21 +3677,24 @@ html, body {
   cursor: pointer;
 }
 
-/* 招募/开箱视觉揭晓舞台（对标蔚蓝深挖宝藏表现画面） */
+/* 招募/开箱视觉揭晓舞台（严格约束在手机框内） */
 .reveal-backdrop {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 65;
   background: rgba(8, 12, 22, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 10px;
+  padding: 14px 16px;
+  box-sizing: border-box;
   cursor: pointer;
 }
 
 .reveal-stage-inner {
-  width: min(352px, 100%);
+  width: min(312px, 100%);
+  max-width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -3722,7 +3821,9 @@ html, body {
 .reveal-chamber-box {
   position: relative;
   width: 100%;
-  height: 178px;
+  max-width: 100%;
+  box-sizing: border-box;
+  height: 168px;
   border-radius: 14px;
   overflow: hidden;
   border: 2.5px solid #f5b63b;
