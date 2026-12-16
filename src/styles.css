@@ -1252,19 +1252,39 @@ html, body {
   margin-bottom: 10px;
 }
 
+.stage-tabs.count-5 {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.stage-tabs.count-5 .stage-tab:nth-child(-n+3) {
+  grid-column: span 2;
+}
+
+.stage-tabs.count-5 .stage-tab:nth-child(n+4) {
+  grid-column: span 3;
+}
+
 .stage-tab {
   border: 2px solid var(--journal-ink);
   background: #efe1c4;
   color: var(--journal-ink);
   border-radius: 10px;
   padding: 5px 4px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 900;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
+  min-width: 0;
+}
+
+.stage-tab > span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .stage-tab.active {
@@ -1276,6 +1296,67 @@ html, body {
   font-size: 9px;
   color: #78552b;
   font-weight: 800;
+}
+
+/* 领地战绩与海怪图鉴卡片 */
+.codex-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: #fff9ea;
+  border: 2px solid #d4b98d;
+  border-radius: 10px;
+}
+
+.codex-card img {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  background: #f5ead2;
+  border: 1.5px solid #3b2818;
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.codex-card-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.codex-card-title {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--journal-ink);
+}
+
+.codex-card-sub {
+  font-size: 10px;
+  font-weight: 700;
+  color: #6b4e2b;
+  line-height: 1.35;
+}
+
+.codex-action-btn {
+  flex: 0 0 auto;
+  border: 1.8px solid var(--journal-ink);
+  background: #ffd166;
+  color: var(--journal-ink);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 10.5px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.codex-action-btn.claimed,
+.codex-action-btn:disabled {
+  background: #e5dcc5;
+  color: #8a7356;
+  border-color: #b79f7d;
+  cursor: default;
 }
 
 .primary-btn,

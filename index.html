@@ -111,7 +111,7 @@
               <p>1. <strong>6x3 背包与形状拼图</strong>：不同兵种占用不同格子（<strong>箭/冰 1x1</strong> 灵活填缝、<strong>火 2x1</strong> 横炮、<strong>盾 1x2</strong> 竖壁必须顶前排）。点开背包兵种可随时「拿回暂存」重排。</p>
               <p>2. <strong>稀有相邻星标联动</strong>：只有特定配对才亮星标——<strong>「冰+火 · 冰火淬炼」</strong>（火炮暴涨范围与破甲、冰法缩冷却）与<strong>「盾+箭 · 铁壁护射」</strong>（射手暴击连射弹射、盾卫快速叠盾）。</p>
               <p>3. <strong>暂存直接替换 + 同种同星随机 2 合 1</strong>：拖暂存兵种落到合适大小的阵地单位上会直接互换位置，原单位自动回暂存位；同种同星 2 合 1 必变成高一星的<strong>随机兵种</strong>（若变大放不下会自动入空位或暂存位）。</p>
-              <p>4. <strong>领主成长与闯关</strong>：击败海怪提升领主等级，逐步解锁全部 18 格背包并提高直接抽中 2 星的概率；全 3 关守卫成功即可解锁完整航海图鉴。</p>
+              <p>4. <strong>领主成长与闯关</strong>：击败海怪提升领主等级，逐步解锁全部 18 格背包并提高直接抽中 2 星的概率；全 5 关守卫成功即可解锁完整航海图鉴。</p>
             </div>
             <div class="modal-actions">
               <button id="btn-help-close" class="primary-btn" data-testid="btn-help-close" type="button">知道了</button>
@@ -344,14 +344,14 @@
               <img src="assets/shared/star.png" alt="" class="pin-ico" />
               <div class="pin-text">
                 <span class="pin-title">战绩殿堂</span>
-                <span id="pin-records-sub" class="pin-sub">0/9星</span>
+                <span id="pin-records-sub" class="pin-sub">0/15星</span>
               </div>
             </button>
             <button id="pin-codex" class="land-pin pin-codex" data-testid="pin-codex" type="button">
               <img src="assets/shared/sparkle_star.png" alt="" class="pin-ico" />
               <div class="pin-text">
                 <span class="pin-title">图鉴馆</span>
-                <span id="pin-codex-sub" class="pin-sub">0/9收录</span>
+                <span id="pin-codex-sub" class="pin-sub">0/13收录</span>
               </div>
               <span id="pin-codex-dot" class="nav-dot hidden"></span>
             </button>
@@ -457,7 +457,7 @@
           </div>
         </div>
 
-        <!-- 局外弹窗：领地建筑详情（城墙 / 战绩 / 9怪物图鉴） -->
+        <!-- 局外弹窗：领地建筑详情（城墙 / 战绩 / 13怪物图鉴） -->
         <div id="territory-drawer" class="modal-backdrop hidden" data-testid="territory-drawer">
           <div class="journal-modal compact-modal">
             <div class="journal-tape"></div>
@@ -554,8 +554,6 @@
       </section>
     </div>
   </div>
-
-  <!-- 开发者测试桥、调参面板与试玩随手记（打包发布时自动剥离） -->
   <script type="module" src="src/main.js"></script>
 </body>
 </html>

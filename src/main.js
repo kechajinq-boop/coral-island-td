@@ -279,8 +279,8 @@ function loadSave() {
     schema_version: 10,
     shells: 60,
     best_stars: 0,
-    stars_by_level: { 1: 0, 2: 0, 3: 0 },
-    best_time_by_level: { 1: 0, 2: 0, 3: 0 },
+    stars_by_level: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+    best_time_by_level: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
     milestone_claimed: {},
     highest_wave: 0,
     total_wins: 0,
@@ -316,8 +316,8 @@ function loadSave() {
     if (!raw) return defaults;
     const parsed = JSON.parse(raw);
     return Object.assign({}, defaults, parsed, {
-      stars_by_level: Object.assign({ 1: 0, 2: 0, 3: 0 }, parsed.stars_by_level || {}),
-      best_time_by_level: Object.assign({ 1: 0, 2: 0, 3: 0 }, parsed.best_time_by_level || {}),
+      stars_by_level: Object.assign({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, parsed.stars_by_level || {}),
+      best_time_by_level: Object.assign({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, parsed.best_time_by_level || {}),
       milestone_claimed: Object.assign({}, parsed.milestone_claimed || {}),
       packs_bought: Object.assign({}, parsed.packs_bought || {}),
       daily_shop_slots: Array.isArray(parsed.daily_shop_slots) ? parsed.daily_shop_slots : [],
@@ -416,6 +416,8 @@ async function preloadAllAssets() {
     ["bg_island", "assets/scenes/island_bg.jpg"],
     ["bg_shipwreck", "assets/scenes/shipwreck_bg.jpg"],
     ["bg_volcano", "assets/scenes/volcano_bg.jpg"],
+    ["bg_abyss", "assets/scenes/abyss_bg.jpg"],
+    ["bg_leviathan", "assets/scenes/leviathan_bg.jpg"],
     ["home_ocean_bg", "assets/scenes/home_ocean_bg.jpg"],
     ["sanctuary_stage_bg", "assets/scenes/sanctuary_stage_bg.jpg"],
     ["gacha_stage", "assets/scenes/gacha_stage.jpg"],
@@ -428,6 +430,8 @@ async function preloadAllAssets() {
     ["mini_island_1", "assets/scenes/mini_island_1.png"],
     ["mini_island_2", "assets/scenes/mini_island_2.png"],
     ["mini_island_3", "assets/scenes/mini_island_3.png"],
+    ["mini_island_4", "assets/scenes/mini_island_4.png"],
+    ["mini_island_5", "assets/scenes/mini_island_5.png"],
     ["chest_purple", "assets/shared/chest_purple.png"],
     ["chest_orange", "assets/shared/chest_orange.png"],
     ["chest_red", "assets/shared/chest_red.png"],
@@ -450,9 +454,13 @@ async function preloadAllAssets() {
     ["enemy_squid", "assets/items/enemy_squid.png"],
     ["enemy_lava", "assets/items/enemy_lava.png"],
     ["enemy_elite", "assets/items/enemy_elite.png"],
+    ["enemy_siren_guard", "assets/items/enemy_siren_guard.png"],
+    ["enemy_leviathan_eel", "assets/items/enemy_leviathan_eel.png"],
     ["enemy_boss", "assets/items/enemy_boss.png"],
     ["enemy_boss_tidal", "assets/items/enemy_boss_tidal.png"],
     ["enemy_boss_volcano", "assets/items/enemy_boss_volcano.png"],
+    ["enemy_boss_abyss", "assets/items/enemy_boss_abyss.png"],
+    ["enemy_boss_leviathan", "assets/items/enemy_boss_leviathan.png"],
     ["coin", "assets/shared/coin.png"],
     ["heart", "assets/shared/heart.png"],
     ["star", "assets/shared/star.png"],
@@ -917,6 +925,11 @@ function getTowerStats(unit, bpCtx = null) {
     spdMult += b.shieldCdrPct / 100;
   }
 
+  const cdArr = def.ultimate_cd_levels || [8.5, 7.8, 7.0, 6.2];
+  let ultMaxCd = cdArr[Math.min(unit.level - 1, cdArr.length - 1)] || 8.0;
+  const cdrFactor = Math.max(0.65, 1 - starMod.spdBonus * 0.5 - ((def.faction === "shield" && b.shieldCdrPct) ? b.shieldCdrPct / 200 : 0));
+  ultMaxCd = Math.max(3.5, Math.round(ultMaxCd * cdrFactor * 10) / 10);
+
   return {
     faction: def.faction,
     factionLabel: def.faction_label,
@@ -927,6 +940,7 @@ function getTowerStats(unit, bpCtx = null) {
     starBuffDesc: def.star_buff_desc || "",
     ultimateName: def.ultimate_name || "",
     ultimateDesc: def.ultimate_desc || "",
+    ultMaxCd,
     armorPierce: Boolean(def.armor_pierce) || Boolean(b.superPierce),
     damage: Math.round(lvlDef.damage * dmgMult),
     fireRate: lvlDef.fire_rate * spdMult,
@@ -958,7 +972,7 @@ function resetGame(opts = {}) {
     window.__GAME_TEST__.setSeed(opts.seed);
   }
   if (opts.levelId !== undefined) {
-    state.currentLevelId = Math.max(1, Math.min(3, Number(opts.levelId) || 1));
+    state.currentLevelId = Math.max(1, Math.min(config?.levels?.length || 1, Number(opts.levelId) || 1));
   }
   const lvl = getActiveLevelDef();
   state.scene = "gameplay";
@@ -1100,6 +1114,7 @@ function openOpeningLordPicker() {
   DOM.lobbyScreen.classList.add("hidden");
   const levels = config.levels || [];
   DOM.stageTabs.innerHTML = "";
+  DOM.stageTabs.classList.toggle("count-5", levels.length === 5);
   levels.forEach((lv) => {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -1161,8 +1176,11 @@ function getUnclaimedBestiaryCount() {
 }
 
 function getIdleRewardInfo() {
-  const rate = config?.meta?.idle_shells_per_min || config?.meta?.mine_rate_per_min || 3;
-  const cap = config?.meta?.idle_max_cap || config?.meta?.mine_max_cap || 120;
+  const cleared4 = (saveData?.stars_by_level?.[4] || 0) > 0 || state.currentLevelId >= 5;
+  const cleared3 = (saveData?.stars_by_level?.[3] || 0) > 0 || state.currentLevelId >= 4;
+  const baseRate = config?.meta?.idle_shells_per_min || config?.meta?.mine_rate_per_min || 3;
+  const rate = cleared4 ? Math.max(baseRate, 4.83) : cleared3 ? Math.max(baseRate, 4.0) : baseRate;
+  const cap = cleared4 ? 220 : cleared3 ? 170 : (config?.meta?.idle_max_cap || config?.meta?.mine_max_cap || 120);
   const shardEvery = config?.meta?.idle_shard_every_min || 10;
   const totemEvery = config?.meta?.idle_totem_every_min || 30;
   const elapsedSec = Math.max(0, Math.floor((Date.now() - (saveData.mine_last_ts || Date.now())) / 1000));
@@ -1683,9 +1701,12 @@ function openTerritoryDrawer(kind) {
 
 function renderLobby() {
   if (!config) return;
-  const totalStars = [1, 2, 3].reduce((acc, id) => acc + (saveData.stars_by_level?.[id] || 0), 0);
+  const levelIds = (config.levels || []).map((l) => l.level_id);
+  const maxStageId = Math.max(5, levelIds.length || 5);
+  const maxTotalStars = maxStageId * 3;
+  const totalStars = levelIds.reduce((acc, id) => acc + (saveData.stars_by_level?.[id] || 0), 0);
   const power = computeTotalPower();
-  DOM.lobbyStarsVal.textContent = `${totalStars}/9`;
+  DOM.lobbyStarsVal.textContent = `${totalStars}/${maxTotalStars}`;
   DOM.lobbyShellsVal.textContent = String(saveData.shells || 0);
   DOM.lobbyRankSub.textContent = `总战力 ${power}`;
 
@@ -1693,7 +1714,7 @@ function renderLobby() {
   const mineReady = getMinePendingShells() >= 5;
   const heroReady = countAnyUpgradeableHeroes() > 0;
   const mergeReady = Boolean(canMergeAnyTotems());
-  const msReady = [1, 2, 3].some((lid) => [1, 2, 3].some((sr) => getMilestoneStatus(lid, sr).ready));
+  const msReady = levelIds.some((lid) => [1, 2, 3].some((sr) => getMilestoneStatus(lid, sr).ready));
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const hasFreeSupply = saveData.supply_free_day !== todayStr;
@@ -1736,11 +1757,15 @@ function renderLobby() {
       1: "assets/scenes/mini_island_1.png",
       2: "assets/scenes/mini_island_2.png",
       3: "assets/scenes/mini_island_3.png",
+      4: "assets/scenes/mini_island_4.png",
+      5: "assets/scenes/mini_island_5.png",
     };
     const bossSpriteMap = {
       1: "assets/items/enemy_boss.png",
       2: "assets/items/enemy_boss_tidal.png",
       3: "assets/items/enemy_boss_volcano.png",
+      4: "assets/items/enemy_boss_abyss.png",
+      5: "assets/items/enemy_boss_leviathan.png",
     };
     if (DOM.dioramaIslandImg) {
       DOM.dioramaIslandImg.src = `${miniIslandMap[lvl.level_id] || miniIslandMap[1]}?v=${ASSET_VER}`;
@@ -1956,7 +1981,8 @@ function renderLobby() {
     DOM.pinWallSub.textContent = `耐久 ${(config.lord.fixed_wall_hp || 20) + m.wallHp}`;
     DOM.pinMineSub.textContent = pendingMine > 0 ? `可领 +${pendingMine}贝` : "采集中...";
     DOM.pinMineDot.classList.toggle("hidden", pendingMine < 5);
-    DOM.pinRecordsSub.textContent = `${totalStars}/9星`;
+    const totalMaxStars = ((config.levels || []).length || 5) * 3;
+    DOM.pinRecordsSub.textContent = `${totalStars}/${totalMaxStars}星`;
     DOM.pinCodexSub.textContent = `${seenCnt}/${(config.enemies || []).length}收录`;
     DOM.pinCodexDot.classList.toggle("hidden", unclaimedEnemies === 0);
   } else if (state.lobbyTab === "supply") {
@@ -2129,7 +2155,7 @@ function gotoScene(name) {
     state.scene = "figures";
     state.paused = true;
     renderFiguresOverlay();
-  } else if (name === "level_1" || name === "level_2" || name === "level_3") {
+  } else if (/^level_[1-5]$/.test(name)) {
     const lid = Number(name.split("_")[1]) || 1;
     resetGame({ levelId: lid });
     pickOpeningLordBuff(0);
@@ -2405,6 +2431,9 @@ function resolveRandomEvolveOnBoard(targetUnit, consumedUnit, anchorR, anchorC, 
       anchorC: snap.c,
       invested: investedSum,
       cd: 0,
+      ultCd: Math.round(((getTowerDef(evolvedId)?.ultimate_cd_levels?.[newLevel - 1] || 8.0) * 0.45) * 10) / 10,
+      ultFreezeTimer: 0,
+      paralyzeTimer: 0,
       recoil: 1,
       attackCount: 0,
       damageDealt: (targetUnit.damageDealt || 0) + (consumedUnit?.damageDealt || 0),
@@ -2465,6 +2494,9 @@ function deployDrawToCell(drawIdx, hitR, hitC) {
         anchorC: swapSnap.c,
         invested: unit.invested,
         cd: 0,
+        ultCd: Math.round(((getTowerDef(unit.tower_id)?.ultimate_cd_levels?.[unit.level - 1] || 8.0) * 0.45) * 10) / 10,
+        ultFreezeTimer: 0,
+        paralyzeTimer: 0,
         recoil: 1,
         attackCount: 0,
         damageDealt: 0,
@@ -2500,6 +2532,9 @@ function deployDrawToCell(drawIdx, hitR, hitC) {
     anchorC: snap.c,
     invested: unit.invested,
     cd: 0,
+    ultCd: Math.round(((getTowerDef(unit.tower_id)?.ultimate_cd_levels?.[unit.level - 1] || 8.0) * 0.45) * 10) / 10,
+    ultFreezeTimer: 0,
+    paralyzeTimer: 0,
     recoil: 1,
     attackCount: 0,
     damageDealt: 0,
@@ -2829,7 +2864,15 @@ function spawnEnemy(enemyId) {
     windTowerUid: 0,
     hitFlash: 0,
     wallThornHit: false,
-    skillTimer: def.role === "boss" ? 6.0 : 0,
+    shellIntact: def.enemy_id === "enemy_runner",
+    whiteShield: 0,
+    ccImmuneTimer: 0,
+    skillTimer: def.role === "boss" ? 5.2 : def.role === "elite" ? 5.8 : 0,
+    castTimer: 0,
+    castMax: 0,
+    castSkillName: "",
+    phaseShiftPct: 0.75,
+    bossStepCount: 0,
     moltenArmorTimer: 0,
     hasteTimer: 0,
   });
@@ -2956,35 +2999,126 @@ function stepFixed(dt) {
 
       if (e.moltenArmorTimer > 0) e.moltenArmorTimer = Math.max(0, e.moltenArmorTimer - dt);
       if (e.hasteTimer > 0) e.hasteTimer = Math.max(0, e.hasteTimer - dt);
+      if (e.ccImmuneTimer > 0) e.ccImmuneTimer = Math.max(0, e.ccImmuneTimer - dt);
 
-      if (e.role === "boss" && e.y >= 2.0) {
-        e.skillTimer -= dt;
-        if (e.skillTimer <= 0) {
-          if (e.enemy_id === "enemy_boss_tidal") {
-            e.skillTimer = 6.5;
-            const healAmt = Math.round((e.maxHp - e.hp) * 0.04 + e.maxHp * 0.015);
-            e.hp = Math.min(e.maxHp, e.hp + healAmt);
-            for (const ally of state.enemies) {
-              if (ally.uid !== e.uid && Math.hypot(ally.x - e.x, ally.y - e.y) <= 3.2) {
-                ally.hasteTimer = 2.6;
-                ally.slowPct = 0;
+      // 普通小怪只有平A无主动大招；精英怪与首领具备专属蓄力大招 CD（可被电鳗大招打断）
+      if ((e.role === "elite" || e.role === "boss") && e.y >= 2.0 && e.freezeTimer <= 0 && e.stunTimer <= 0) {
+        if (e.castTimer > 0) {
+          e.castTimer -= dt;
+          if (e.castTimer <= 0) {
+            e.castTimer = 0;
+            if (e.enemy_id === "enemy_elite") {
+              e.skillTimer = 8.0;
+              for (const ally of state.enemies) {
+                if (Math.hypot(ally.x - e.x, ally.y - e.y) <= 2.6) {
+                  ally.whiteShield = Math.max(ally.whiteShield || 0, 80);
+                  ally.hp = Math.min(ally.maxHp, ally.hp + Math.round(ally.maxHp * 0.06));
+                }
+              }
+              state.fxRings.push({ x: e.x, y: e.y, maxR: 2.5, color: "#facc15", life: 0.45, maxLife: 0.45 });
+              pushPopText(e.x, e.y - 0.55, "钳甲战吼!", "#eab308");
+            } else if (e.enemy_id === "enemy_siren_guard") {
+              e.skillTimer = 8.0;
+              for (const ally of state.enemies) {
+                if (Math.hypot(ally.x - e.x, ally.y - e.y) <= 2.5) {
+                  ally.slowPct = 0;
+                  ally.slowTimer = 0;
+                  ally.freezeTimer = 0;
+                  ally.hp = Math.min(ally.maxHp, ally.hp + Math.round(ally.maxHp * 0.12));
+                }
+              }
+              state.fxRings.push({ x: e.x, y: e.y, maxR: 2.5, color: "#a855f7", life: 0.5, maxLife: 0.5 });
+              pushPopText(e.x, e.y - 0.55, "净潮护幕!", "#c084fc");
+            } else if (e.enemy_id === "enemy_leviathan_eel") {
+              e.skillTimer = 7.5;
+              e.y = Math.min(wallY - 0.85, e.y + 1.2);
+              const hitUnit = state.placedUnits.find((u) => Math.abs(getUnitCenterGrid(u).x - e.x) <= 1.25);
+              if (hitUnit) hitUnit.paralyzeTimer = Math.max(hitUnit.paralyzeTimer || 0, 0.8);
+              state.fxRings.push({ x: e.x, y: e.y, maxR: 2.0, color: "#fde047", life: 0.4, maxLife: 0.4 });
+              pushPopText(e.x, e.y - 0.55, "闪电疾闪!", "#facc15");
+            } else if (e.enemy_id === "enemy_boss") {
+              e.skillTimer = 7.5;
+              e.moltenArmorTimer = 2.0;
+              e.slowPct = 0;
+              for (let k = 0; k < 3; k++) {
+                spawnEnemy("enemy_slime");
+                const spawned = state.enemies[state.enemies.length - 1];
+                if (spawned) {
+                  spawned.x = Math.max(1.5, Math.min(8.5, e.x + (k - 1) * 0.9));
+                  spawned.y = Math.max(1.0, e.y - 0.45);
+                }
+              }
+              state.fxRings.push({ x: e.x, y: e.y, maxR: 2.6, color: "#ef4444", life: 0.5, maxLife: 0.5 });
+              pushPopText(e.x, e.y - 0.55, "巨螯砸地!", "#ef4444");
+            } else if (e.enemy_id === "enemy_boss_tidal") {
+              e.skillTimer = 6.5;
+              const healAmt = Math.round((e.maxHp - e.hp) * 0.04 + e.maxHp * 0.015);
+              e.hp = Math.min(e.maxHp, e.hp + healAmt);
+              for (const ally of state.enemies) {
+                if (ally.uid !== e.uid && Math.hypot(ally.x - e.x, ally.y - e.y) <= 3.5) {
+                  ally.hasteTimer = 2.6;
+                  ally.slowPct = 0;
+                }
+              }
+              state.fxRings.push({ x: e.x, y: e.y, maxR: 3.0, color: "#22d3ee", life: 0.5, maxLife: 0.5 });
+              pushPopText(e.x, e.y - 0.55, "幽灵冲锋号!", "#06b6d4");
+            } else if (e.enemy_id === "enemy_boss_volcano") {
+              e.skillTimer = 7.0;
+              e.moltenArmorTimer = 3.2;
+              e.slowPct = 0;
+              e.slowTimer = 0;
+              e.freezeTimer = 0;
+              e.frostStacks = 0;
+              spawnEnemy("enemy_lava");
+              const spawned = state.enemies[state.enemies.length - 1];
+              if (spawned) spawned.y = Math.max(1.0, e.y - 0.5);
+              state.fxRings.push({ x: e.x, y: e.y, maxR: 2.8, color: "#f97316", life: 0.5, maxLife: 0.5 });
+              pushPopText(e.x, e.y - 0.55, "熔岩爆发!", "#ea580c");
+            } else if (e.enemy_id === "enemy_boss_abyss") {
+              e.skillTimer = 6.8;
+              e.whiteShield = Math.max(e.whiteShield || 0, 1200);
+              const frontUnits = [...state.placedUnits].sort((a, b) => a.anchorR - b.anchorR).slice(0, 2);
+              for (const fu of frontUnits) fu.ultFreezeTimer = Math.max(fu.ultFreezeTimer || 0, 1.8);
+              state.fxRings.push({ x: e.x, y: e.y, maxR: 3.0, color: "#c084fc", life: 0.55, maxLife: 0.55 });
+              pushPopText(e.x, e.y - 0.55, "塞壬魔音!", "#a855f7");
+            } else if (e.enemy_id === "enemy_boss_leviathan") {
+              e.skillTimer = 6.0;
+              e.bossStepCount = (e.bossStepCount || 0) + 1;
+              if (e.bossStepCount % 2 === 1) {
+                for (const ally of state.enemies) ally.hasteTimer = 2.4;
+                for (let k = 0; k < 2; k++) {
+                  spawnEnemy("enemy_runner");
+                  const sp = state.enemies[state.enemies.length - 1];
+                  if (sp) sp.y = Math.max(1.0, e.y - 0.4);
+                }
+                state.fxRings.push({ x: e.x, y: e.y, maxR: 3.4, color: "#38bdf8", life: 0.55, maxLife: 0.55 });
+                pushPopText(e.x, e.y - 0.55, "怒海狂涛!", "#0284c7");
+              } else if (state.placedUnits.length > 0) {
+                const pick = state.placedUnits[Math.floor(rand() * state.placedUnits.length)];
+                pick.paralyzeTimer = Math.max(pick.paralyzeTimer || 0, 1.5);
+                const cPt = getUnitCenterGrid(pick);
+                state.fxRings.push({ x: cPt.x, y: cPt.y, maxR: 1.8, color: "#facc15", life: 0.5, maxLife: 0.5 });
+                pushPopText(cPt.x, cPt.y - 0.4, "海神落雷!", "#eab308");
               }
             }
-            state.fxRings.push({ x: e.x, y: e.y, maxR: 2.8, color: "#22d3ee", life: 0.5, maxLife: 0.5 });
-            pushPopText(e.x, e.y - 0.55, "潮汐涌浪!", "#06b6d4");
-          } else if (e.enemy_id === "enemy_boss_volcano") {
-            e.skillTimer = 7.0;
-            e.moltenArmorTimer = 3.2;
-            e.slowPct = 0;
-            e.slowTimer = 0;
-            e.freezeTimer = 0;
-            e.frostStacks = 0;
-            state.fxRings.push({ x: e.x, y: e.y, maxR: 2.6, color: "#f97316", life: 0.5, maxLife: 0.5 });
-            pushPopText(e.x, e.y - 0.55, "熔火护甲!", "#ea580c");
-          } else {
-            e.skillTimer = 8.0;
-            e.slowPct = Math.max(0, e.slowPct * 0.4);
-            state.fxRings.push({ x: e.x, y: e.y, maxR: 2.0, color: "#ef4444", life: 0.42, maxLife: 0.42 });
+          }
+        } else {
+          e.skillTimer -= dt;
+          if (e.skillTimer <= 0) {
+            const labelMap = {
+              enemy_elite: "战吼蓄力",
+              enemy_siren_guard: "净潮吟唱",
+              enemy_leviathan_eel: "闪电跃迁",
+              enemy_boss: "巨螯蓄力",
+              enemy_boss_tidal: "号角蓄力",
+              enemy_boss_volcano: "熔岩蓄力",
+              enemy_boss_abyss: "魔音吟唱",
+              enemy_boss_leviathan: "海皇威压",
+            };
+            e.castMax = 1.0;
+            e.castTimer = e.castMax;
+            e.castSkillName = labelMap[e.enemy_id] || "大招蓄力";
+            pushPopText(e.x, e.y - 0.6, `${e.castSkillName}...`, "#fde047");
           }
         }
       }
@@ -3003,9 +3137,15 @@ function stepFixed(dt) {
 
       if (e.freezeTimer > 0) {
         e.freezeTimer = Math.max(0, e.freezeTimer - dt);
-        if (e.freezeTimer <= 0) e.frostStacks = 0;
+        if (e.freezeTimer <= 0) {
+          e.frostStacks = 0;
+          if (e.role === "elite" || e.role === "boss") e.ccImmuneTimer = Math.max(e.ccImmuneTimer || 0, 3.5);
+        }
       } else if (e.stunTimer > 0) {
         e.stunTimer = Math.max(0, e.stunTimer - dt);
+        if (e.stunTimer <= 0 && (e.role === "elite" || e.role === "boss")) {
+          e.ccImmuneTimer = Math.max(e.ccImmuneTimer || 0, 3.5);
+        }
       } else {
         if (e.slowTimer > 0) {
           e.slowTimer -= dt;
@@ -3014,8 +3154,9 @@ function stepFixed(dt) {
             e.frostStacks = 0;
           }
         }
-        const slowFactor = 1 - Math.min(0.68, e.slowPct);
-        const hasteFactor = e.hasteTimer > 0 ? 1.28 : 1.0;
+        const slowFactor = 1 - Math.min(0.62, e.slowPct);
+        const rageFactor = e.enemy_id === "enemy_boss_tidal" && e.hp < e.maxHp * 0.5 ? 1.18 : 1.0;
+        const hasteFactor = (e.hasteTimer > 0 ? 1.3 : 1.0) * rageFactor * (e.castTimer > 0 ? 0.25 : 1.0);
         e.y += e.speed * slowFactor * hasteFactor * dt;
       }
 
@@ -3057,6 +3198,15 @@ function stepFixed(dt) {
 
     for (const u of state.placedUnits) {
       if (u.recoil > 0) u.recoil = Math.max(0, u.recoil - dt * 4);
+      if (u.paralyzeTimer > 0) {
+        u.paralyzeTimer = Math.max(0, u.paralyzeTimer - dt);
+        continue;
+      }
+      if (u.ultFreezeTimer > 0) {
+        u.ultFreezeTimer = Math.max(0, u.ultFreezeTimer - dt);
+      } else if ((u.ultCd || 0) > 0) {
+        u.ultCd = Math.max(0, u.ultCd - dt);
+      }
       u.cd -= dt;
       if (u.cd > 0) continue;
 
@@ -3067,24 +3217,28 @@ function stepFixed(dt) {
         u.cd = 1 / Math.max(0.1, st.fireRate);
         u.recoil = 1;
         u.attackCount += 1;
+        const ultReady = (u.ultCd || 0) <= 0;
 
         const flashColor =
           u.tower_id === "tower_cannon" ? "#fb923c" : u.tower_id === "tower_frost" ? "#67e8f9" : u.tower_id === "tower_lightning" ? "#a5b4fc" : u.tower_id === "tower_blade" ? "#2dd4bf" : u.tower_id === "tower_shield" ? "#38bdf8" : "#86efac";
         state.fxFlashes.push({ x: center.x, y: center.y - 0.35, color: flashColor, life: 0.16, maxLife: 0.16, r: u.tower_id === "tower_cannon" ? 0.52 : 0.4 });
 
         if (u.tower_id === "tower_shield") {
-          executeShieldAttack(center, u, st, targets[0], bpCtx);
-        } else if (u.level >= 4 && u.tower_id === "tower_arrow" && u.attackCount % 3 === 0) {
-          pushPopText(center.x, center.y - 0.5, "飓风箭雨!", "#0ea5e9");
+          if (ultReady) u.ultCd = st.ultMaxCd;
+          executeShieldAttack(center, u, st, targets[0], bpCtx, ultReady);
+        } else if (ultReady && u.tower_id === "tower_arrow") {
+          u.ultCd = st.ultMaxCd;
+          pushPopText(center.x, center.y - 0.5, "飓风连射!", "#0ea5e9");
           sound.playUltimate();
-          for (let k = 0; k < 7; k++) {
+          const arrowCount = 5 + Math.min(2, Math.max(0, u.level - 1));
+          for (let k = 0; k < arrowCount; k++) {
             const tgt = state.enemies[k % state.enemies.length];
             state.projectiles.push({
               towerUid: u.uid,
               towerId: "tower_arrow",
               isUltArrow: true,
               ricochet: st.ricochet,
-              x: center.x + (k - 3) * 0.18,
+              x: center.x + (k - (arrowCount - 1) / 2) * 0.16,
               y: center.y - 0.35,
               vx: 0,
               vy: -1,
@@ -3092,8 +3246,8 @@ function stepFixed(dt) {
               targetUid: tgt.uid,
               lastX: tgt.x,
               lastY: tgt.y,
-              speed: 17.0,
-              damage: Math.round(st.damage * 1.2),
+              speed: 17.5,
+              damage: Math.round(st.damage * 1.18),
               armorPierce: true,
               splashRadius: 0,
               slowPct: 0,
@@ -3102,28 +3256,87 @@ function stepFixed(dt) {
               critMult: st.critMult,
             });
           }
-        } else if (u.level >= 4 && u.tower_id === "tower_frost" && u.attackCount % 3 === 0) {
+        } else if (ultReady && u.tower_id === "tower_frost") {
+          u.ultCd = st.ultMaxCd;
           const hitCenter = targets[0];
-          pushPopText(hitCenter.x, hitCenter.y - 0.5, "绝对零度!", "#06b6d4");
+          const isAwakened = u.level >= 4;
+          const ultR = st.splashRadius * (isAwakened ? 1.45 : 1.25);
+          pushPopText(hitCenter.x, hitCenter.y - 0.5, isAwakened ? "绝对零度!" : "极寒新星!", "#06b6d4");
           sound.playUltimate();
-          state.fxRings.push({ x: hitCenter.x, y: hitCenter.y, maxR: 2.8, color: "#67e8f9", life: 0.55, maxLife: 0.55, kind: "frost" });
+          state.fxRings.push({ x: hitCenter.x, y: hitCenter.y, maxR: ultR, color: "#67e8f9", life: 0.55, maxLife: 0.55, kind: "frost" });
           spawnBurstParticles(hitCenter.x, hitCenter.y, "#a5f3fc", 16, "shard");
           for (let j = state.enemies.length - 1; j >= 0; j--) {
             const e = state.enemies[j];
-            if (Math.hypot(e.x - hitCenter.x, e.y - hitCenter.y) <= 2.8) {
-              e.freezeTimer = Math.max(e.freezeTimer, 1.8);
-              e.frostStacks = 3;
-              applyDamageToEnemy(e, st.damage * 1.45, true, st.slowPct, st.slowSec, u, false, { x: e.x, y: e.y }, bpCtx);
+            if (Math.hypot(e.x - hitCenter.x, e.y - hitCenter.y) <= ultR) {
+              if ((e.ccImmuneTimer || 0) <= 0 && e.moltenArmorTimer <= 0) {
+                let frDur = isAwakened ? 1.8 : 1.5;
+                if (e.enemy_id === "enemy_lava") frDur *= 0.5;
+                else if (e.enemy_id === "enemy_boss_leviathan") frDur = 0.5;
+                else if (e.role === "boss") frDur = 0.7;
+                else if (e.role === "elite") frDur *= 0.65;
+                e.freezeTimer = Math.max(e.freezeTimer, frDur);
+                e.frostStacks = 3;
+              }
+              applyDamageToEnemy(e, st.damage * 1.45, true, 0.42, 2.6, u, false, { x: e.x, y: e.y }, bpCtx);
+            }
+          }
+        } else if (ultReady && u.tower_id === "tower_lightning") {
+          u.ultCd = st.ultMaxCd;
+          const hitCenter = targets[0];
+          pushPopText(center.x, center.y - 0.5, "万雷潮汐!", "#818cf8");
+          sound.playUltimate();
+          const chainList = state.enemies
+            .filter((e) => Math.hypot(e.x - hitCenter.x, e.y - hitCenter.y) <= st.splashRadius * 1.65)
+            .sort((a, b) => Math.hypot(a.x - hitCenter.x, a.y - hitCenter.y) - Math.hypot(b.x - hitCenter.x, b.y - hitCenter.y));
+          const maxChains = (bpCtx.shockPair ? 7 : 5) + (u.level >= 4 ? 2 : 0);
+          state.fxRings.push({ x: hitCenter.x, y: hitCenter.y, maxR: st.splashRadius * 1.3, color: "#818cf8", life: 0.45, maxLife: 0.45 });
+          for (const targetE of chainList.slice(0, maxChains)) {
+            let bonusMult = 1.35;
+            if ((targetE.castTimer || 0) > 0) {
+              targetE.castTimer = 0;
+              targetE.skillTimer = 5.0;
+              bonusMult = 1.65;
+              pushPopText(targetE.x, targetE.y - 0.65, "雷霆打断!", "#facc15");
+            }
+            if ((targetE.ccImmuneTimer || 0) <= 0) {
+              const stunDur = targetE.role === "boss" ? 0.5 : 0.9;
+              targetE.stunTimer = Math.max(targetE.stunTimer, stunDur);
+            }
+            state.fxSlashes.push({ x: targetE.x, y: targetE.y, color: "#fde047", angle: rand() * Math.PI, life: 0.24, maxLife: 0.24 });
+            applyDamageToEnemy(targetE, st.damage * bonusMult, true, 0, 0, u, false, { x: targetE.x, y: targetE.y }, bpCtx);
+          }
+        } else if (ultReady && u.tower_id === "tower_blade") {
+          u.ultCd = st.ultMaxCd;
+          const hitCenter = targets[0];
+          pushPopText(hitCenter.x, hitCenter.y - 0.5, "珊瑚旋风斩!", "#2dd4bf");
+          sound.playUltimate();
+          const spinR = st.splashRadius * 1.65;
+          state.fxRings.push({ x: hitCenter.x, y: hitCenter.y, maxR: spinR, color: bpCtx.blazePair ? "#fb923c" : "#2dd4bf", life: 0.42, maxLife: 0.42 });
+          spawnBurstParticles(hitCenter.x, hitCenter.y, bpCtx.blazePair ? "#fb923c" : "#5eead4", 12, "wind");
+          for (let j = state.enemies.length - 1; j >= 0; j--) {
+            const e = state.enemies[j];
+            if (Math.hypot(e.x - hitCenter.x, e.y - hitCenter.y) <= spinR) {
+              e.armorDebuff = Math.min(14, (e.armorDebuff || 0) + 6);
+              state.fxSlashes.push({ x: e.x, y: e.y, color: "#5eead4", angle: rand() * Math.PI, life: 0.22, maxLife: 0.22 });
+              applyDamageToEnemy(e, st.damage * 1.4, true, 0, 0, u, false, { x: e.x, y: e.y }, bpCtx);
             }
           }
         } else {
+          const isCannonUlt = ultReady && u.tower_id === "tower_cannon";
+          if (isCannonUlt) {
+            u.ultCd = st.ultMaxCd;
+            pushPopText(center.x, center.y - 0.5, "爆裂熔岩弹!", "#f97316");
+            sound.playUltimate();
+          }
           for (let m = 0; m < st.multishot; m++) {
             const tgt = targets[m % targets.length];
             const spreadX = (m - (st.multishot - 1) / 2) * 0.12;
             state.projectiles.push({
               towerUid: u.uid,
               towerId: u.tower_id,
-              isUltMagma: u.level >= 4 && u.tower_id === "tower_cannon",
+              isUltMagma: isCannonUlt,
+              isBasicFrost: u.tower_id === "tower_frost",
+              isBasicLightning: u.tower_id === "tower_lightning",
               ricochet: st.ricochet,
               x: center.x + spreadX,
               y: center.y - 0.3,
@@ -3134,9 +3347,9 @@ function stepFixed(dt) {
               lastX: tgt.x,
               lastY: tgt.y,
               speed: u.tower_id === "tower_cannon" ? 9.2 : 14.5,
-              damage: st.damage,
-              armorPierce: st.armorPierce,
-              splashRadius: st.splashRadius,
+              damage: isCannonUlt ? Math.round(st.damage * 1.3) : st.damage,
+              armorPierce: isCannonUlt ? true : st.armorPierce,
+              splashRadius: isCannonUlt ? st.splashRadius * 1.3 : st.splashRadius,
               slowPct: st.slowPct,
               slowSec: st.slowSec,
               critChance: st.critChance,
@@ -3204,13 +3417,11 @@ function stepFixed(dt) {
   }
 }
 
-function executeShieldAttack(center, unit, st, primaryTarget, bpCtx) {
-  const isUlt = unit.level >= 4 && unit.attackCount % 4 === 0;
-  const radius = isUlt ? st.splashRadius * 1.48 : st.splashRadius;
+function executeShieldAttack(center, unit, st, primaryTarget, bpCtx, isUlt = false) {
+  const radius = isUlt ? st.splashRadius * 1.48 : st.splashRadius * 0.88;
   const maxShieldCap = state.lordBuffId === "buff_tide_bastion" ? 3 : 2;
-  const knockDist = (bpCtx.shieldPair || st.fastShield ? 0.72 : 0.48) * (isUlt ? 1.4 : 1.0);
-  const stunDur = isUlt ? 0.95 : 0.6;
-  const shieldFreq = st.fastShield ? 3 : 4;
+  const knockDist = isUlt ? (bpCtx.shieldPair || st.fastShield ? 0.85 : 0.72) : 0.22;
+  const stunDur = isUlt ? 0.9 : 0.25;
 
   state.fxArcs.push({
     x: center.x,
@@ -3220,10 +3431,10 @@ function executeShieldAttack(center, unit, st, primaryTarget, bpCtx) {
     life: 0.38,
     maxLife: 0.38,
   });
-  spawnBurstParticles(primaryTarget.x, primaryTarget.y, isUlt ? "#38bdf8" : "#bae6fd", isUlt ? 16 : 9, "spark");
-  spawnBurstParticles(primaryTarget.x, primaryTarget.y, "#fde047", 5, "spark");
-  if (getTuningVal("screen_shake_enabled", true)) {
-    state.shakeTimer = Math.max(state.shakeTimer, isUlt ? 0.12 : 0.05);
+  spawnBurstParticles(primaryTarget.x, primaryTarget.y, isUlt ? "#38bdf8" : "#bae6fd", isUlt ? 16 : 7, "spark");
+  if (isUlt) spawnBurstParticles(primaryTarget.x, primaryTarget.y, "#fde047", 6, "spark");
+  if (isUlt && getTuningVal("screen_shake_enabled", true)) {
+    state.shakeTimer = Math.max(state.shakeTimer, 0.12);
   }
   sound.playShoot("tower_cannon");
 
@@ -3231,9 +3442,6 @@ function executeShieldAttack(center, unit, st, primaryTarget, bpCtx) {
     pushPopText(center.x, center.y - 0.5, "海皇圣盾!", "#0284c7");
     sound.playUltimate();
     if (state.wallShield < maxShieldCap) state.wallShield = Math.min(maxShieldCap, state.wallShield + 1);
-  } else if (unit.attackCount % shieldFreq === 0 && state.wallShield < maxShieldCap) {
-    state.wallShield += 1;
-    pushPopText(center.x, center.y - 0.45, "潮汐护盾 +1", "#0ea5e9");
   }
 
   const dmgBoost = isUlt ? 1.55 : 1.0;
@@ -3241,9 +3449,11 @@ function executeShieldAttack(center, unit, st, primaryTarget, bpCtx) {
     const e = state.enemies[i];
     if (Math.hypot(e.x - primaryTarget.x, e.y - primaryTarget.y) <= radius) {
       e.y = Math.max(1.1, e.y - knockDist);
-      e.stunTimer = Math.max(e.stunTimer, stunDur);
+      if (isUlt || e.role !== "boss") {
+        if ((e.ccImmuneTimer || 0) <= 0) e.stunTimer = Math.max(e.stunTimer, stunDur);
+      }
       state.fxSlashes.push({ x: e.x, y: e.y, color: "#fbbf24", angle: rand() * Math.PI, life: 0.22, maxLife: 0.22 });
-      applyDamageToEnemy(e, st.damage * dmgBoost, true, st.slowPct, st.slowSec, unit, false, { x: e.x, y: e.y }, bpCtx);
+      applyDamageToEnemy(e, st.damage * dmgBoost, true, isUlt ? 0.28 : 0, isUlt ? 1.5 : 0, unit, false, { x: e.x, y: e.y }, bpCtx);
     }
   }
 }
@@ -3302,37 +3512,24 @@ function resolveProjectileHit(p, hx, hy, directTarget, bpCtx) {
         applyDamageToEnemy(e, hitDmg, p.armorPierce, p.slowPct, p.slowSec, sourceUnit, isCrit, { x: e.x, y: e.y }, bpCtx);
       }
     }
-  } else if (p.towerId === "tower_frost") {
-    spawnBurstParticles(hx, hy, "#67e8f9", 10, "shard");
-    state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius, color: "#5ce1e6", life: 0.36, maxLife: 0.36, kind: "frost" });
-    const freezeNeed = bpCtx.frostPair ? 2 : 3;
-    for (let i = state.enemies.length - 1; i >= 0; i--) {
-      const e = state.enemies[i];
-      if (Math.hypot(e.x - hx, e.y - hy) <= p.splashRadius) {
-        e.frostStacks = Math.min(3, (e.frostStacks || 0) + 1);
-        if (e.frostStacks >= freezeNeed && e.freezeTimer <= 0) {
-          e.freezeTimer = 1.25;
-          e.frostStacks = 0;
-          pushPopText(e.x, e.y - 0.35, "冻结!", "#0891b2");
-        }
-        applyDamageToEnemy(e, p.damage * critMult, p.armorPierce, p.slowPct, p.slowSec, sourceUnit, isCrit, { x: e.x, y: e.y }, bpCtx);
-      }
-    }
+  } else if (p.towerId === "tower_frost" && directTarget && state.enemies.includes(directTarget)) {
+    // 寒霜平A改为单体轻寒冰晶（仅15%微弱减速，不再无限群体冻结）
+    spawnBurstParticles(hx, hy, "#67e8f9", 5, "shard");
+    state.fxRings.push({ x: hx, y: hy, maxR: 0.65, color: "#5ce1e6", life: 0.22, maxLife: 0.22, kind: "frost" });
+    applyDamageToEnemy(directTarget, p.damage * critMult, p.armorPierce, p.slowPct, p.slowSec, sourceUnit, isCrit, { x: directTarget.x, y: directTarget.y }, bpCtx);
   } else if (p.towerId === "tower_lightning") {
-    spawnBurstParticles(hx, hy, "#818cf8", 8, "spark");
-    state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius * 0.72, color: "#6366f1", life: 0.28, maxLife: 0.28 });
+    // 电鳗平A仅短距2跳电弧，无麻痹控场（大招【万雷潮汐】负责麻痹打断）
+    spawnBurstParticles(hx, hy, "#818cf8", 6, "spark");
+    state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius * 0.55, color: "#6366f1", life: 0.22, maxLife: 0.22 });
     const chainList = [];
     for (const e of state.enemies) {
       if (Math.hypot(e.x - hx, e.y - hy) <= p.splashRadius) chainList.push(e);
     }
     chainList.sort((a, b) => Math.hypot(a.x - hx, a.y - hy) - Math.hypot(b.x - hx, b.y - hy));
-    const maxBounces = bpCtx.shockPair ? 4 : 2;
+    const maxBounces = bpCtx.shockPair ? 3 : 2;
     for (const targetE of chainList.slice(0, maxBounces)) {
-      if (bpCtx.shockPair && (targetE.freezeTimer > 0 || targetE.slowTimer > 0)) {
-        targetE.stunTimer = Math.max(targetE.stunTimer, 0.45);
-      }
-      state.fxSlashes.push({ x: targetE.x, y: targetE.y, color: "#a5b4fc", angle: rand() * Math.PI, life: 0.16, maxLife: 0.16 });
-      applyDamageToEnemy(targetE, p.damage * critMult, p.armorPierce, p.slowPct, p.slowSec, sourceUnit, isCrit, { x: targetE.x, y: targetE.y }, bpCtx);
+      state.fxSlashes.push({ x: targetE.x, y: targetE.y, color: "#a5b4fc", angle: rand() * Math.PI, life: 0.14, maxLife: 0.14 });
+      applyDamageToEnemy(targetE, p.damage * critMult, p.armorPierce, 0, 0, sourceUnit, isCrit, { x: targetE.x, y: targetE.y }, bpCtx);
     }
   } else if (p.towerId === "tower_blade" && directTarget && state.enemies.includes(directTarget)) {
     spawnBurstParticles(hx, hy, "#2dd4bf", 7, "wind");
@@ -3393,6 +3590,10 @@ function resolveProjectileHit(p, hx, hy, directTarget, bpCtx) {
 
 function applyDamageToEnemy(enemy, rawDmg, armorPierce, slowPct, slowSec, sourceUnit, isCrit, pos, bpCtx = null) {
   const buffNums = getLordBuffNumbers();
+  if (enemy.enemy_id === "enemy_siren_guard" && !armorPierce && rand() < 0.15) {
+    pushPopText(pos.x, pos.y - 0.25, "闪避", "#c084fc");
+    return;
+  }
   const baseArmor = Math.max(0, enemy.armor - (enemy.armorDebuff || 0));
   const effArmor = armorPierce ? baseArmor * 0.45 : baseArmor;
 
@@ -3404,23 +3605,48 @@ function applyDamageToEnemy(enemy, rawDmg, armorPierce, slowPct, slowSec, source
     vulnMult *= buffNums.heavyBonusMult;
   }
   if (enemy.moltenArmorTimer > 0) {
-    vulnMult *= 0.6;
+    vulnMult *= enemy.enemy_id === "enemy_boss_abyss" ? 0.8 : 0.6;
+  }
+  if (enemy.enemy_id === "enemy_runner" && enemy.shellIntact && !armorPierce) {
+    enemy.shellIntact = false;
+    vulnMult *= 0.7;
   }
 
-  const actual = Math.max(1, Math.round(rawDmg * vulnMult - effArmor));
+  let actual = Math.max(1, Math.round(rawDmg * vulnMult - effArmor));
+  if ((enemy.whiteShield || 0) > 0) {
+    const absorbed = Math.min(enemy.whiteShield, actual);
+    enemy.whiteShield -= absorbed;
+    actual -= absorbed;
+  }
   enemy.hp -= actual;
+  if (enemy.enemy_id === "enemy_boss_abyss" && enemy.hp > 0 && enemy.hp / enemy.maxHp <= (enemy.phaseShiftPct || 0)) {
+    enemy.phaseShiftPct = Math.max(0, (enemy.phaseShiftPct || 0.75) - 0.25);
+    enemy.moltenArmorTimer = Math.max(enemy.moltenArmorTimer, 2.0);
+    pushPopText(enemy.x, enemy.y - 0.5, "深海幻雾!", "#c084fc");
+  }
   enemy.hitFlash = 0.14;
   enemy.ghostDelay = 0.5;
   if (slowPct > 0) {
-    enemy.slowPct = Math.max(enemy.slowPct, Math.min(0.68, slowPct));
-    enemy.slowTimer = Math.max(enemy.slowTimer, slowSec);
+    const immuneBasicSlow = (enemy.enemy_id === "enemy_lava" || enemy.enemy_id === "enemy_boss_volcano" || enemy.enemy_id === "enemy_leviathan_eel") && slowPct <= 0.22;
+    if (!immuneBasicSlow) {
+      const effSlow = enemy.enemy_id === "enemy_squid" ? Math.min(0.3, slowPct * 0.5) : slowPct;
+      enemy.slowPct = Math.max(enemy.slowPct, Math.min(0.62, effSlow));
+      enemy.slowTimer = Math.max(enemy.slowTimer, slowSec);
+    }
   }
   if (sourceUnit) sourceUnit.damageDealt += actual;
-  if (isCrit) pushPopText(pos.x, pos.y - 0.25, `暴击 ${actual}`, "#dc2626");
+  if (isCrit && actual > 0) pushPopText(pos.x, pos.y - 0.25, `暴击 ${actual}`, "#dc2626");
 
   if (enemy.hp <= 0) {
     const idx = state.enemies.indexOf(enemy);
     if (idx >= 0) state.enemies.splice(idx, 1);
+    if (enemy.enemy_id === "enemy_slime" && rand() < 0.25) {
+      for (const ally of state.enemies) {
+        if (Math.hypot(ally.x - pos.x, ally.y - pos.y) <= 1.6) {
+          ally.hp = Math.min(ally.maxHp, ally.hp + Math.round(ally.maxHp * 0.05));
+        }
+      }
+    }
     spawnBurstParticles(pos.x, pos.y, "#fff8e8", 7, "spark");
     spawnBurstParticles(pos.x, pos.y, "#67e8f9", 5, "spark");
     state.fxRings.push({ x: pos.x, y: pos.y, maxR: 0.9, color: "#fef08a", life: 0.26, maxLife: 0.26 });
@@ -3463,12 +3689,12 @@ function triggerVictory() {
   const shellReward = 40 + state.currentLevelId * 25 + stars * 12 + Math.floor(state.killsTotal / 8);
   const clearSec = Math.max(1, Math.round(state.stageElapsedSec));
   saveData.shells = (saveData.shells || 0) + shellReward;
-  saveData.stars_by_level = saveData.stars_by_level || { 1: 0, 2: 0, 3: 0 };
+  saveData.stars_by_level = saveData.stars_by_level || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   saveData.stars_by_level[state.currentLevelId] = Math.max(
     saveData.stars_by_level[state.currentLevelId] || 0,
     stars
   );
-  saveData.best_time_by_level = saveData.best_time_by_level || { 1: 0, 2: 0, 3: 0 };
+  saveData.best_time_by_level = saveData.best_time_by_level || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   const prevBest = saveData.best_time_by_level[state.currentLevelId] || 0;
   if (prevBest === 0 || clearSec < prevBest) {
     saveData.best_time_by_level[state.currentLevelId] = clearSec;
@@ -3516,7 +3742,8 @@ function triggerVictory() {
     DOM.bestiaryGrid.appendChild(card);
   }
 
-  DOM.btnVictoryNext.textContent = state.currentLevelId < 3 ? `挑战第 ${state.currentLevelId + 1} 关` : "重温第 1 关";
+  const maxStage = (config.levels || []).length || 5;
+  DOM.btnVictoryNext.textContent = state.currentLevelId < maxStage ? `挑战第 ${state.currentLevelId + 1} 关` : "重温第 1 关";
 
   DOM.victoryModal.classList.remove("hidden");
   sound.playVictory();
@@ -3745,7 +3972,7 @@ function render() {
   }
 
   // 海面动态海浪亮线与浪花反光
-  const waveRgb = activeLvl.boss_aura === "magma" ? "253, 186, 116" : activeLvl.boss_aura === "tidal" ? "165, 243, 252" : "255, 255, 255";
+  const waveRgb = activeLvl.boss_aura === "magma" ? "253, 186, 116" : activeLvl.boss_aura === "abyss" ? "216, 180, 254" : activeLvl.boss_aura === "leviathan" ? "254, 240, 138" : activeLvl.boss_aura === "tidal" ? "165, 243, 252" : "255, 255, 255";
   for (let w = 0; w < 3; w++) {
     const wy = 2.6 + w * 0.48 + Math.sin(state.animClock * 1.8 + w * 1.4) * 0.12;
     const wPt = gridToScreen(1.2, wy);
@@ -3933,7 +4160,7 @@ function render() {
     ctx.fillText(fMeta.label, x0 + 8.5, y0 + 10);
     ctx.restore();
 
-    // 星级展示
+    // 星级展示与底部金色大招 CD 充能条
     if (u.level >= 4) {
       drawSpriteCentered(sprites.max_crown, pt.x, y0 + 8, 15);
       drawSpriteCentered(sprites.sparkle_star, pt.x + 12, y0 + 10, 10);
@@ -3941,8 +4168,25 @@ function render() {
       const starW = 9;
       const sx = pt.x - ((u.level - 1) * starW) / 2;
       for (let s = 0; s < u.level; s++) {
-        drawSpriteCentered(sprites.star, sx + s * starW, y0 + boxH - 6, 9);
+        drawSpriteCentered(sprites.star, sx + s * starW, y0 + boxH - 8, 9);
       }
+    }
+    const maxCd = getTowerStats(u, bpCtx).ultMaxCd || 8.0;
+    const chargeRatio = Math.max(0, Math.min(1, 1 - (u.ultCd || 0) / maxCd));
+    ctx.save();
+    ctx.fillStyle = "rgba(18, 28, 38, 0.72)";
+    ctx.fillRect(x0 + 4, y0 + boxH - 4.5, boxW - 8, 3);
+    ctx.fillStyle = chargeRatio >= 0.99 ? "#fde047" : u.ultFreezeTimer > 0 ? "#a855f7" : "#f59e0b";
+    ctx.fillRect(x0 + 4, y0 + boxH - 4.5, (boxW - 8) * chargeRatio, 3);
+    ctx.restore();
+    if (u.paralyzeTimer > 0) {
+      ctx.save();
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.roundRect(x0 + 1, y0 + 1, boxW - 2, boxH - 2, 8);
+      ctx.stroke();
+      ctx.restore();
     }
 
     if (state.selectedUnitUid === u.uid) {
@@ -4093,12 +4337,19 @@ function render() {
       ctx.fill();
       ctx.stroke();
       ctx.restore();
-    } else if (e.role === "boss" && (activeLvl.boss_aura === "tidal" || activeLvl.boss_aura === "magma")) {
+    } else if (e.role === "boss" && (activeLvl.boss_aura === "tidal" || activeLvl.boss_aura === "magma" || activeLvl.boss_aura === "abyss" || activeLvl.boss_aura === "leviathan")) {
       const auraPulse = 0.88 + Math.sin(state.animClock * 7 + e.uid) * 0.12;
-      const isMagma = activeLvl.boss_aura === "magma";
+      const auraColor =
+        activeLvl.boss_aura === "magma"
+          ? { fill: "rgba(239, 68, 68, 0.24)", stroke: "#f97316" }
+          : activeLvl.boss_aura === "abyss"
+          ? { fill: "rgba(168, 85, 247, 0.24)", stroke: "#c084fc" }
+          : activeLvl.boss_aura === "leviathan"
+          ? { fill: "rgba(250, 204, 21, 0.22)", stroke: "#fde047" }
+          : { fill: "rgba(6, 182, 212, 0.24)", stroke: "#22d3ee" };
       ctx.save();
-      ctx.fillStyle = isMagma ? "rgba(239, 68, 68, 0.24)" : "rgba(6, 182, 212, 0.24)";
-      ctx.strokeStyle = isMagma ? "#f97316" : "#22d3ee";
+      ctx.fillStyle = auraColor.fill;
+      ctx.strokeStyle = auraColor.stroke;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.arc(pt.x, pt.y + 2, sz * 0.54 * auraPulse, 0, Math.PI * 2);
@@ -4171,6 +4422,18 @@ function render() {
     ctx.fillRect(bx, by, barW * Math.max(0, e.ghostHp / e.maxHp), barH);
     ctx.fillStyle = e.role === "boss" ? "#f97316" : "#ef4444";
     ctx.fillRect(bx, by, barW * Math.max(0, e.hp / e.maxHp), barH);
+    if ((e.whiteShield || 0) > 0) {
+      const shRatio = Math.min(1, e.whiteShield / Math.max(80, e.maxHp * 0.25));
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillRect(bx, by - 3, barW * shRatio, 2.5);
+    }
+    if ((e.castTimer || 0) > 0 && (e.castMax || 0) > 0) {
+      const castRatio = Math.max(0, Math.min(1, 1 - e.castTimer / e.castMax));
+      ctx.fillStyle = "rgba(18, 12, 30, 0.85)";
+      ctx.fillRect(bx, by - 7, barW, 3.5);
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(bx, by - 7, barW * castRatio, 3.5);
+    }
   }
 
   // 炮口/法杖施法闪光
@@ -4638,12 +4901,14 @@ function setupInputHandlers() {
 
   DOM.btnStagePrev.addEventListener("click", () => {
     sound.unlock();
-    state.currentLevelId = state.currentLevelId <= 1 ? 3 : state.currentLevelId - 1;
+    const maxStage = (config?.levels || []).length || 5;
+    state.currentLevelId = state.currentLevelId <= 1 ? maxStage : state.currentLevelId - 1;
     renderLobby();
   });
   DOM.btnStageNext.addEventListener("click", () => {
     sound.unlock();
-    state.currentLevelId = state.currentLevelId >= 3 ? 1 : state.currentLevelId + 1;
+    const maxStage = (config?.levels || []).length || 5;
+    state.currentLevelId = state.currentLevelId >= maxStage ? 1 : state.currentLevelId + 1;
     renderLobby();
   });
   DOM.btnCampaignStart.addEventListener("click", () => {
@@ -4904,7 +5169,8 @@ function setupInputHandlers() {
 
   DOM.btnVictoryNext.addEventListener("click", () => {
     sound.unlock();
-    const nextId = state.currentLevelId < 3 ? state.currentLevelId + 1 : 1;
+    const maxStage = (config?.levels || []).length || 5;
+    const nextId = state.currentLevelId < maxStage ? state.currentLevelId + 1 : 1;
     resetGame({ levelId: nextId });
   });
 
@@ -5029,14 +5295,16 @@ async function init() {
     },
   };
 
+  
 
   const urlParams = new URLSearchParams(window.location.search);
   const urlScene = window.__GAME_TEST__?.getUrlScene ? window.__GAME_TEST__.getUrlScene() : urlParams.get("scene");
   const urlLevel = Number(urlParams.get("level"));
+  const maxUrlLevel = (config?.levels || []).length || 5;
   const initOpts = {};
   if (urlScene) initOpts.scene = urlScene;
-  else if (!(urlLevel >= 1 && urlLevel <= 3)) initOpts.scene = "lobby";
-  if (urlLevel >= 1 && urlLevel <= 3) initOpts.levelId = urlLevel;
+  else if (!(urlLevel >= 1 && urlLevel <= maxUrlLevel)) initOpts.scene = "lobby";
+  if (urlLevel >= 1 && urlLevel <= maxUrlLevel) initOpts.levelId = urlLevel;
   resetGame(initOpts);
   requestAnimationFrame(loop);
 }
