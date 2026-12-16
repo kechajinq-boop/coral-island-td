@@ -247,6 +247,10 @@
               <span id="lobby-shells-val">60</span>
               <button id="btn-top-add-shells" class="hud-add-btn" type="button" aria-label="前往商城">+</button>
             </div>
+            <div class="lobby-cur-pill reefs" data-testid="lobby-reefs">
+              <img src="assets/shared-kit/icons/diamond.png" alt="礁石" class="hud-float-ico" />
+              <span id="lobby-reefs-val">15</span>
+            </div>
           </div>
         </header>
 
@@ -278,6 +282,7 @@
 
             <div class="campaign-bottom-dock">
               <div id="campaign-milestone-chests" class="milestone-chests" data-testid="campaign-milestone-chests"></div>
+              <button id="btn-campaign-wall" class="campaign-wall-pill" data-testid="btn-campaign-wall" type="button">当前城墙：冰墙 Lv.0 · 切换</button>
               <button id="btn-campaign-start" class="campaign-start-btn" data-testid="btn-campaign-start" type="button">
                 开始战斗
               </button>
@@ -336,14 +341,14 @@
               <img src="assets/shared/heart.png" alt="" class="pin-ico" />
               <div class="pin-text">
                 <span class="pin-title">海防城墙</span>
-                <span id="pin-wall-sub" class="pin-sub">耐久 20</span>
+                <span id="pin-wall-sub" class="pin-sub">冰墙 Lv.0</span>
               </div>
             </button>
             <button id="pin-mine" class="land-pin pin-mine" data-testid="pin-mine" type="button">
               <img src="assets/ui/shell_coin.png" alt="" class="pin-ico" />
               <div class="pin-text">
                 <span class="pin-title">贝壳矿洞</span>
-                <span id="pin-mine-sub" class="pin-sub">可领 +0</span>
+                <span id="pin-mine-sub" class="pin-sub">可派驻</span>
               </div>
               <span id="pin-mine-dot" class="nav-dot hidden"></span>
             </button>
@@ -351,14 +356,14 @@
               <img src="assets/shared/star.png" alt="" class="pin-ico" />
               <div class="pin-text">
                 <span class="pin-title">战绩殿堂</span>
-                <span id="pin-records-sub" class="pin-sub">0/15星</span>
+                <span id="pin-records-sub" class="pin-sub">缺 15 星</span>
               </div>
             </button>
             <button id="pin-codex" class="land-pin pin-codex" data-testid="pin-codex" type="button">
               <img src="assets/shared/sparkle_star.png" alt="" class="pin-ico" />
               <div class="pin-text">
                 <span class="pin-title">图鉴馆</span>
-                <span id="pin-codex-sub" class="pin-sub">0/13收录</span>
+                <span id="pin-codex-sub" class="pin-sub">0/13 已收</span>
               </div>
               <span id="pin-codex-dot" class="nav-dot hidden"></span>
             </button>
@@ -561,6 +566,8 @@
       </section>
     </div>
   </div>
+
+  <!-- 开发者测试桥、调参面板与试玩随手记（打包发布时自动剥离） -->
   <script type="module" src="src/main.js"></script>
 </body>
 </html>

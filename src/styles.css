@@ -1658,50 +1658,56 @@ html, body {
 }
 
 .lobby-title {
-  font-size: 16.5px;
+  font-size: 15px;
   font-weight: 900;
   line-height: 1.15;
   color: #fffaf0;
   paint-order: stroke fill;
-  -webkit-text-stroke: 3.2px #24160c;
+  -webkit-text-stroke: 3px #24160c;
   text-shadow: 0 2px 0 #1b1008;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
 }
 
 .lobby-currencies {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   padding-top: 6px;
-  padding-left: 6px;
+  padding-left: 4px;
   pointer-events: auto;
+  flex-shrink: 0;
 }
 
 .lobby-cur-pill {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 27px;
-  padding: 2px 9px 2px 17px;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 8px 2px 14px;
   border-radius: 999px;
   border: 2px solid #d8ac59;
-  background: rgba(14, 34, 52, 0.78);
+  background: rgba(14, 34, 52, 0.8);
   color: #fffaf0;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 900;
   box-shadow: 0 0 0 1.5px #22160c, 0 3px 6px rgba(0, 0, 0, 0.35);
   paint-order: stroke fill;
   -webkit-text-stroke: 2px #1c120a;
 }
 
+.lobby-cur-pill.reefs {
+  border-color: #38bdf8;
+}
+
 .hud-float-ico {
   position: absolute;
-  left: -10px;
+  left: -8px;
   top: 50%;
   transform: translateY(-50%);
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   object-fit: contain;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
 }
@@ -1937,7 +1943,7 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 11px;
+  gap: 8px;
 }
 
 .pedestal-card {
@@ -4073,4 +4079,269 @@ html, body {
   width: 68px;
   height: 68px;
   object-fit: contain;
+}
+
+/* 出战页城墙流派入口按钮 */
+.campaign-wall-pill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 2px solid #3b2818;
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0.94) 0%, rgba(235, 224, 198, 0.96) 100%);
+  color: #2b1a0e;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2.5px 0 #2b1a0e;
+}
+
+.campaign-wall-pill.is-frost {
+  border-color: #0e7490;
+  background: linear-gradient(180deg, #ecfeff 0%, #cffafe 100%);
+  color: #164e63;
+}
+
+.campaign-wall-pill.is-reef {
+  border-color: #b45309;
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  color: #78350f;
+}
+
+/* 领地：海防城墙 双墙对比卡片 */
+.wall-upgrade-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 2px solid var(--journal-ink);
+  background: #fffbeb;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--journal-ink);
+}
+
+.wall-up-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 2px solid var(--journal-ink);
+  background: linear-gradient(180deg, #67e8f9 0%, #0ea5e9 100%);
+  color: #082f49;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--journal-ink);
+  flex-shrink: 0;
+}
+
+.wall-up-btn:disabled {
+  background: #d1d5db;
+  color: #6b7280;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.wall-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.wall-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 2.2px solid #a8997c;
+  background: #fffaf0;
+  font-size: 10.5px;
+  color: #3b2818;
+}
+
+.wall-card.active.is-frost {
+  border-color: #0891b2;
+  background: linear-gradient(180deg, #ecfeff 0%, #e0f2fe 100%);
+  box-shadow: 0 0 0 1px #0891b2;
+}
+
+.wall-card.active.is-reef {
+  border-color: #d97706;
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  box-shadow: 0 0 0 1px #d97706;
+}
+
+.wall-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.wall-card-name {
+  font-size: 13px;
+  font-weight: 900;
+  color: #1f2937;
+}
+
+.wall-card-tag {
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.wall-card-row {
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.wall-card-row strong {
+  color: #111827;
+}
+
+.wall-card-switch {
+  margin-top: auto;
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: 1.8px solid var(--journal-ink);
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  color: #2b1a0e;
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.wall-card-switch.is-using {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #14532d;
+  cursor: default;
+}
+
+/* 领地：双线矿洞抽屉 */
+.mine-route-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.mine-route-tab {
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 2px solid #9ca3af;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.mine-route-tab.active.is-shells {
+  border-color: #b45309;
+  background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+  color: #78350f;
+}
+
+.mine-route-tab.active.is-reefs {
+  border-color: #0284c7;
+  background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+  color: #0c4a6e;
+}
+
+.mine-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 6px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 1.8px solid #d6c5a3;
+  background: #fffdf5;
+  text-align: center;
+}
+
+.mine-stat-cell strong {
+  display: block;
+  font-size: 12px;
+  color: #1f2937;
+}
+
+.mine-stat-cell span {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #6b7280;
+}
+
+.mine-garrison-slots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.mine-slot-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 10px;
+  border: 2px solid var(--journal-ink);
+  background: #fffaf0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.mine-slot-box.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.mine-slot-box img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.mine-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 9px;
+}
+
+.mine-hero-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 3px;
+  border-radius: 9px;
+  border: 1.8px solid #cbb791;
+  background: #ffffff;
+  font-size: 9.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mine-hero-chip.is-assigned {
+  border-color: #16a34a;
+  background: #dcfce7;
+}
+
+.mine-hero-chip img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.mine-delta-pos {
+  color: #15803d;
+}
+
+.mine-delta-neg {
+  color: #b91c1c;
 }

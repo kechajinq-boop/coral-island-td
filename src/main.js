@@ -86,6 +86,7 @@ const DOM = {
   lobbyRankSub: document.getElementById("lobby-rank-sub"),
   lobbyStarsVal: document.getElementById("lobby-stars-val"),
   lobbyShellsVal: document.getElementById("lobby-shells-val"),
+  lobbyReefsVal: document.getElementById("lobby-reefs-val"),
   btnTopAddShells: document.getElementById("btn-top-add-shells"),
   lobbyViewCampaign: document.getElementById("lobby-view-campaign"),
   lobbyViewHeroes: document.getElementById("lobby-view-heroes"),
@@ -100,6 +101,7 @@ const DOM = {
   campaignStageBoss: document.getElementById("campaign-stage-boss"),
   campaignPowerVal: document.getElementById("campaign-power-val"),
   campaignMilestoneChests: document.getElementById("campaign-milestone-chests"),
+  btnCampaignWall: document.getElementById("btn-campaign-wall"),
   btnCampaignStart: document.getElementById("btn-campaign-start"),
   heroesTopPedestals: document.getElementById("heroes-top-pedestals"),
   heroPresetPills: document.getElementById("hero-preset-pills"),
@@ -229,6 +231,9 @@ const state = {
   selectedGearSlot: "amulet",
   shopPackIndex: 0,
   idleClockAccum: 0,
+  mineSelectedSlot: 0,
+  frostStripTimer: 1.5,
+  frostStripActive: 1.5,
   waveIndex: 0,
   stageElapsedSec: 0,
   prepTimer: 1.6,
@@ -284,8 +289,13 @@ function loadSave() {
   ];
   const emptySocketPreset = () => ({ amulet: null, ring: null, crown: null, horn: null, boots: null, armor: null });
   const defaults = {
-    schema_version: 11,
+    schema_version: 12,
     shells: 60,
+    reefs: 15,
+    active_wall_id: "frost",
+    wall_common_lv: 0,
+    mine_route: "shells",
+    mine_garrison: ["tower_arrow", "tower_frost"],
     best_stars: 0,
     stars_by_level: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
     best_time_by_level: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
@@ -336,6 +346,7 @@ function loadSave() {
       hero_presets: Array.isArray(parsed.hero_presets) && parsed.hero_presets.length === 3 ? parsed.hero_presets : defaultPresets,
       totem_presets: Array.isArray(parsed.totem_presets) && parsed.totem_presets.length === 3 ? parsed.totem_presets : defaults.totem_presets,
       totem_bag: Array.isArray(parsed.totem_bag) ? parsed.totem_bag : defaults.totem_bag,
+      mine_garrison: Array.isArray(parsed.mine_garrison) && parsed.mine_garrison.length > 0 ? parsed.mine_garrison.slice(0, 2) : defaults.mine_garrison,
       bestiary_kills: Object.assign({}, parsed.bestiary_kills || {}),
       bestiary_claimed: Object.assign({}, parsed.bestiary_claimed || {}),
     });
@@ -346,7 +357,16 @@ function loadSave() {
         delete merged.bestiary_kills[rid];
         delete merged.bestiary_claimed[rid];
       }
-      merged.schema_version = 11;
+    }
+    if ((parsed.schema_version || 10) < 12) {
+      merged.wall_common_lv = Math.max(0, Number(parsed.wall_common_lv ?? (parsed.meta_upgrades?.wall_hp || 0)));
+      if (parsed.reefs === undefined) {
+        const prevStarsSum = Object.values(merged.stars_by_level || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+        merged.reefs = 12 + prevStarsSum * 4;
+      }
+      merged.active_wall_id = parsed.active_wall_id === "reef" ? "reef" : "frost";
+      merged.mine_route = parsed.mine_route === "reefs" ? "reefs" : "shells";
+      merged.schema_version = 12;
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify(merged));
       } catch (_) {}
@@ -607,7 +627,8 @@ function getXpNeededForLevel(lvl) {
 function computeMetaBonuses() {
   const out = { wallHp: 0, startGold: 0, twoStarPct: 0, allDmgPct: 0, spdPct: 0, critPct: 0 };
   const mu = saveData?.meta_upgrades || {};
-  out.wallHp += (mu.wall_hp || 0) * 2;
+  const wallLv = saveData?.wall_common_lv ?? (mu.wall_hp || 0);
+  out.wallHp += wallLv * 2;
   out.startGold += (mu.start_gold || 0) * 10;
   out.twoStarPct += (mu.two_star_luck || 0) * 3;
   out.allDmgPct += (mu.lord_might || 0) * 6;
@@ -648,6 +669,92 @@ function getTwoStarChance() {
   const metaBonus = computeMetaBonuses().twoStarPct / 100;
   const buffBonus = state.lordBuffId === "buff_star_master" ? 0.06 + (state.lordLevel - 1) * 0.01 : 0;
   return Math.min(0.85, base + metaBonus + buffBonus);
+}
+
+const WALL_UPGRADE_COSTS = [8, 12, 18, 26, 36];
+const WALL_DEFS = {
+  frost: {
+    id: "frost",
+    name: "冰墙",
+    tag: "控场 / 冰火",
+    baseDesc: "每3.5秒墙前铺设霜带，减速逼近海怪",
+    linkDesc: "寒霜祭司进前排连墙位：霜带加宽且大招冷却-12%",
+    heroName: "寒霜祭司 (1x1)",
+    targetTowerId: "tower_frost",
+  },
+  reef: {
+    id: "reef",
+    name: "礁岩墙",
+    tag: "护盾 / 盾箭",
+    baseDesc: "每波自动提供 +1 护盾，稳扛突发漏怪",
+    linkDesc: "潮汐铁卫进前排连墙位：破盾触发礁岩反震击退",
+    heroName: "潮汐铁卫 (1x2)",
+    targetTowerId: "tower_shield",
+  },
+};
+
+function getActiveWallId() {
+  return saveData?.active_wall_id === "reef" ? "reef" : "frost";
+}
+
+function getWallCommonLv() {
+  return Math.max(0, Number(saveData?.wall_common_lv ?? (saveData?.meta_upgrades?.wall_hp || 0)));
+}
+
+function getWallUpgradeCost(lv) {
+  if (lv >= WALL_UPGRADE_COSTS.length) return 0;
+  return WALL_UPGRADE_COSTS[lv];
+}
+
+function isWallLinkCell(r, c) {
+  return r === 0 && (c === 1 || c === 4);
+}
+
+function isUnitLinkedToWall(unit, wallId = getActiveWallId()) {
+  if (!unit) return false;
+  const targetId = WALL_DEFS[wallId]?.targetTowerId;
+  if (!targetId || unit.tower_id !== targetId) return false;
+  return unit.anchorR === 0 && (unit.anchorC === 1 || unit.anchorC === 4);
+}
+
+const MINE_SHELL_SPECS = new Set(["tower_arrow", "tower_lightning", "tower_blade"]);
+const MINE_REEF_SPECS = new Set(["tower_frost", "tower_shield", "tower_cannon"]);
+
+function isMineHeroSpecialty(heroId, route) {
+  return route === "reefs" ? MINE_REEF_SPECS.has(heroId) : MINE_SHELL_SPECS.has(heroId);
+}
+
+function getMineHeroHourly(heroId, route) {
+  const lv = saveData?.hero_levels?.[heroId] || 1;
+  const spec = isMineHeroSpecialty(heroId, route);
+  if (route === "reefs") {
+    return Math.round((3 + (lv - 1) * 0.8 + (spec ? 2.5 : 0)) * 10) / 10;
+  }
+  return Math.round(14 + (lv - 1) * 3 + (spec ? 8 : 0));
+}
+
+function getMineStats(routeOverride = null, garrisonOverride = null) {
+  const route = routeOverride || (saveData?.mine_route === "reefs" ? "reefs" : "shells");
+  const garrison = (garrisonOverride || saveData?.mine_garrison || ["tower_arrow", "tower_frost"]).filter(Boolean).slice(0, 2);
+  const baseRate = route === "reefs" ? 8 : 90;
+  const cap = route === "reefs" ? 48 : 220;
+  let heroBonus = 0;
+  const heroRates = garrison.map((hid) => {
+    const hr = getMineHeroHourly(hid, route);
+    heroBonus += hr;
+    return { heroId: hid, rate: hr, isSpec: isMineHeroSpecialty(hid, route) };
+  });
+  const hourlyRate = Math.round((baseRate + heroBonus) * 10) / 10;
+  const elapsedSec = Math.max(0, Math.floor((Date.now() - (saveData?.mine_last_ts || Date.now())) / 1000));
+  const elapsedHours = elapsedSec / 3600;
+  const rawAmt = Math.floor(elapsedHours * hourlyRate);
+  const pendingAmt = Math.min(cap, Math.max(0, rawAmt));
+  const shardPacks = Math.min(3, Math.floor(elapsedSec / 600));
+  const remSec = pendingAmt >= cap ? 0 : Math.ceil(((cap - pendingAmt) / Math.max(1, hourlyRate)) * 3600);
+  const fullH = Math.floor(remSec / 3600);
+  const fullM = Math.ceil((remSec % 3600) / 60);
+  const timeToFullText = pendingAmt >= cap ? "已满仓" : fullH > 0 ? `约 ${fullH}小时${fullM}分` : `约 ${fullM}分钟`;
+  return { route, garrison, cap, hourlyRate, elapsedSec, pendingAmt, shardPacks, timeToFullText, heroRates };
 }
 
 function getLordBuffNumbers() {
@@ -755,6 +862,9 @@ function computeBackpackContext(unitsOverride = null) {
   const starModsByUid = new Map();
   const starPins = [];
   const linkDetails = [];
+  const wallId = getActiveWallId();
+  const wallLinkedUids = new Set();
+  const wallLinks = [];
   const unitByUid = new Map(unitList.map((u) => [u.uid, u]));
   const cellOcc = new Map();
 
@@ -906,9 +1016,37 @@ function computeBackpackContext(unitsOverride = null) {
       modA.spdBonus += 0.2;
       modA.labels.push("海皇圣盾:+20%攻速");
     }
+    if (isUnitLinkedToWall(u, wallId)) {
+      wallLinkedUids.add(u.uid);
+      wallLinks.push({ uid: u.uid, x: centerA.x, y: centerA.y, wallY: (config?.map?.seawall_y || 9.65) - 0.1 });
+      linkDetails.push({
+        pairKey: `wall:${wallId}:${u.uid}`,
+        uidA: u.uid,
+        uidB: 0,
+        kind: wallId === "frost" ? "wallFrost" : "wallReef",
+        label: wallId === "frost" ? "冰墙霜带" : "礁岩反震",
+        x1: centerA.x,
+        y1: centerA.y,
+        x2: centerA.x,
+        y2: (config?.map?.seawall_y || 9.65) - 0.08,
+      });
+      if (wallId === "frost") {
+        modA.spdBonus += 0.12;
+        modA.labels.push("冰墙共鸣:广域霜带/冷却-12%");
+      } else {
+        modA.fastShield = true;
+        modA.labels.push("礁岩共鸣:破盾触发礁岩反震");
+      }
+    }
   }
 
   const chips = [];
+  chips.push({
+    cls: wallId === "frost" ? "frost" : "shield",
+    text: wallId === "frost"
+      ? (wallLinkedUids.size > 0 ? "冰墙·广域霜带" : "冰墙·基础霜带")
+      : (wallLinkedUids.size > 0 ? "礁岩·反震就绪" : "礁岩·每波+1盾"),
+  });
   if (meltLinkCount > 0) chips.push({ cls: "combo", text: `冰火淬炼 x${meltLinkCount}` });
   if (shieldArrowLinkCount > 0) chips.push({ cls: "shield", text: `铁壁护射 x${shieldArrowLinkCount}` });
   if (shockLinkCount > 0) chips.push({ cls: "frost", text: `感电超导 x${shockLinkCount}` });
@@ -926,6 +1064,10 @@ function computeBackpackContext(unitsOverride = null) {
     starModsByUid,
     starPins,
     linkDetails,
+    wallId,
+    wallLinkedUids,
+    wallLinkCount: wallLinkedUids.size,
+    wallLinks,
     arrowPair: counts.arrow >= 2,
     arrowTri: counts.arrow >= 3,
     firePair: counts.fire >= 2,
@@ -1036,7 +1178,9 @@ function resetGame(opts = {}) {
   state.gold = getTuningVal("start_gold", config.economy.start_gold) + meta.startGold;
   state.maxLives = getTuningVal("base_lives", config.lord.fixed_wall_hp) + meta.wallHp;
   state.lives = state.maxLives;
-  state.wallShield = 0;
+  state.wallShield = getActiveWallId() === "reef" ? 1 : 0;
+  state.frostStripTimer = 1.6;
+  state.frostStripActive = 1.6;
   state.lordLevel = 1;
   state.xp = 0;
   state.buffRerollLeft = 1;
@@ -1676,23 +1820,162 @@ function openHeroDetailModal(towerId) {
 function openTerritoryDrawer(kind) {
   const m = computeMetaBonuses();
   if (kind === "wall") {
-    const lv = saveData.meta_upgrades?.wall_hp || 0;
-    const upCfg = (config.meta?.lord_upgrades || []).find((u) => u.id === "wall_hp");
-    const isMax = lv >= (upCfg?.max_lv || 5);
-    const cost = isMax ? 0 : upCfg.costs[lv] || 100;
+    const lv = getWallCommonLv();
+    const maxLv = WALL_UPGRADE_COSTS.length;
+    const isMax = lv >= maxLv;
+    const cost = getWallUpgradeCost(lv);
+    const activeWall = getActiveWallId();
+    const curReefs = saveData.reefs || 0;
+    const renderWallCard = (wKey) => {
+      const wd = WALL_DEFS[wKey];
+      const isActive = activeWall === wKey;
+      const isFrost = wKey === "frost";
+      return `
+        <div class="wall-card ${isActive ? "active" : ""} ${isFrost ? "is-frost" : "is-reef"}" data-testid="wall-card-${wKey}">
+          <div class="wall-card-head">
+            <span class="wall-card-name">${wd.name}</span>
+            <span class="wall-card-tag">${wd.tag}</span>
+          </div>
+          <div class="wall-card-row"><strong>基础：</strong>${wd.baseDesc}</div>
+          <div class="wall-card-row"><strong>连墙：</strong>${wd.linkDesc}</div>
+          <div class="wall-card-row"><strong>支持兵种：</strong>${wd.heroName}</div>
+          <button class="wall-card-switch ${isActive ? "is-using" : ""}" data-select-wall="${wKey}" data-testid="btn-select-wall-${wKey}" type="button" ${isActive ? "disabled" : ""}>${isActive ? "出战中" : `切换${wd.name}`}</button>
+        </div>`;
+    };
     DOM.territoryDrawerBody.innerHTML = `
-      <h2 class="modal-title">海防城墙加固</h2>
-      <p class="modal-subtitle">当前总城墙耐久：${(config.lord.fixed_wall_hp || 20) + m.wallHp} 点（城墙加固 Lv.${lv}/5）</p>
-      <button id="btn-terr-wall-up" class="primary-btn" style="width:100%;" type="button" ${isMax || saveData.shells < cost ? "disabled" : ""}>${isMax ? "已满级" : `加固城墙 +2 血量 (${cost} 贝壳)`}</button>
+      <h2 class="modal-title">海防城墙</h2>
+      <div class="wall-upgrade-bar">
+        <span>通用耐久 <strong>${(config.lord.fixed_wall_hp || 20) + m.wallHp}</strong>（Lv.${lv}/${maxLv} · 礁石 ${curReefs}）</span>
+        <button id="btn-terr-wall-up" class="wall-up-btn" data-testid="btn-terr-wall-up" type="button" ${isMax || curReefs < cost ? "disabled" : ""}>${isMax ? "已满级" : `+2耐久 (${cost}礁石)`}</button>
+      </div>
+      <div class="wall-compare-grid">
+        ${renderWallCard("frost")}
+        ${renderWallCard("reef")}
+      </div>
     `;
     DOM.territoryDrawer.classList.remove("hidden");
     DOM.territoryDrawerBody.querySelector("#btn-terr-wall-up").addEventListener("click", () => {
-      if (isMax || saveData.shells < cost) return;
-      saveData.shells -= cost;
-      saveData.meta_upgrades.wall_hp = lv + 1;
+      if (isMax || (saveData.reefs || 0) < cost) return;
+      saveData.reefs -= cost;
+      saveData.wall_common_lv = lv + 1;
       persistSave();
       sound.playLevelUp();
       openTerritoryDrawer("wall");
+      renderLobby();
+    });
+    DOM.territoryDrawerBody.querySelectorAll("[data-select-wall]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const wKey = btn.dataset.selectWall;
+        if (!WALL_DEFS[wKey] || getActiveWallId() === wKey) return;
+        saveData.active_wall_id = wKey;
+        persistSave();
+        sound.playPlace();
+        openTerritoryDrawer("wall");
+        renderLobby();
+      });
+    });
+  } else if (kind === "mine") {
+    const ms = getMineStats();
+    const unitLabel = ms.route === "reefs" ? "礁石" : "贝壳";
+    const activeSlot = Math.max(0, Math.min(1, state.mineSelectedSlot || 0));
+    const slotIds = [ms.garrison[0] || null, ms.garrison[1] || null];
+    const renderSlotHtml = (idx) => {
+      const hid = slotIds[idx];
+      const def = hid ? getTowerDef(hid) : null;
+      const hr = def ? getMineHeroHourly(hid, ms.route) : 0;
+      const isSpec = def ? isMineHeroSpecialty(hid, ms.route) : false;
+      return `
+        <button class="mine-slot-box ${activeSlot === idx ? "selected" : ""}" data-mine-slot="${idx}" data-testid="mine-slot-${idx}" type="button">
+          ${def ? `<img src="${def.sprite}?v=${ASSET_VER}" alt="${def.name}" />` : ""}
+          <div>
+            <div style="font-size:11px;font-weight:900;color:#2b1a0e;">${def ? def.name : `驻守位 ${idx + 1}`}</div>
+            <div style="font-size:9.5px;font-weight:800;color:${isSpec ? "#0891b2" : "#6b7280"};">${def ? `+${hr}${unitLabel}/时${isSpec ? " · 专精" : ""}` : "点选小兵驻守"}</div>
+          </div>
+        </button>`;
+    };
+    const slotCurrHero = slotIds[activeSlot];
+    const slotCurrRate = slotCurrHero ? getMineHeroHourly(slotCurrHero, ms.route) : 0;
+    const heroChipsHtml = ALL_TOWER_IDS.map((hid) => {
+      const def = getTowerDef(hid);
+      const isAssigned = slotIds.includes(hid);
+      const hr = getMineHeroHourly(hid, ms.route);
+      const isSpec = isMineHeroSpecialty(hid, ms.route);
+      const delta = Math.round((hr - slotCurrRate) * 10) / 10;
+      const deltaStr = isAssigned ? (isSpec ? "已驻守·专精" : "已驻守") : `${delta >= 0 ? "+" : ""}${delta}/时`;
+      const deltaCls = !isAssigned && delta > 0 ? "mine-delta-pos" : !isAssigned && delta < 0 ? "mine-delta-neg" : "";
+      return `
+        <button class="mine-hero-chip ${isAssigned ? "is-assigned" : ""}" data-mine-hero="${hid}" data-testid="mine-hero-${hid}" type="button">
+          <img src="${def.sprite}?v=${ASSET_VER}" alt="${def.name}" />
+          <span>${def.name}</span>
+          <span class="${deltaCls}">${deltaStr}</span>
+        </button>`;
+    }).join("");
+
+    DOM.territoryDrawerBody.innerHTML = `
+      <h2 class="modal-title">贝壳矿洞</h2>
+      <div class="mine-route-tabs">
+        <button class="mine-route-tab is-shells ${ms.route === "shells" ? "active" : ""}" data-mine-route="shells" data-testid="mine-route-shells" type="button">捞贝壳线路</button>
+        <button class="mine-route-tab is-reefs ${ms.route === "reefs" ? "active" : ""}" data-mine-route="reefs" data-testid="mine-route-reefs" type="button">采礁石线路</button>
+      </div>
+      <div class="mine-stat-strip">
+        <div class="mine-stat-cell"><strong>+${ms.hourlyRate}/时</strong><span>当前产量</span></div>
+        <div class="mine-stat-cell"><strong>${ms.timeToFullText}</strong><span>仓满时间</span></div>
+        <div class="mine-stat-cell"><strong>+${ms.pendingAmt} ${unitLabel}</strong><span>待领取 (满${ms.cap})</span></div>
+      </div>
+      <div class="mine-garrison-slots">${renderSlotHtml(0)}${renderSlotHtml(1)}</div>
+      <div style="font-size:10px;font-weight:800;color:#6b7280;margin-bottom:4px;">点击小兵替换「驻守位 ${activeSlot + 1}」（不占用出战阵容）</div>
+      <div class="mine-hero-grid">${heroChipsHtml}</div>
+      <button id="btn-mine-collect" class="primary-btn" style="width:100%;" data-testid="btn-mine-collect" type="button" ${ms.pendingAmt <= 0 ? "disabled" : ""}>${ms.pendingAmt > 0 ? `收取 +${ms.pendingAmt} ${unitLabel}` : "开采中，暂无可领产出"}</button>
+    `;
+    DOM.territoryDrawer.classList.remove("hidden");
+    DOM.territoryDrawerBody.querySelectorAll("[data-mine-route]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const r = btn.dataset.mineRoute === "reefs" ? "reefs" : "shells";
+        if (saveData.mine_route === r) return;
+        saveData.mine_route = r;
+        persistSave();
+        sound.playPlace();
+        openTerritoryDrawer("mine");
+        renderLobby();
+      });
+    });
+    DOM.territoryDrawerBody.querySelectorAll("[data-mine-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mineSelectedSlot = Number(btn.dataset.mineSlot) || 0;
+        openTerritoryDrawer("mine");
+      });
+    });
+    DOM.territoryDrawerBody.querySelectorAll("[data-mine-hero]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const hid = btn.dataset.mineHero;
+        const g = (saveData.mine_garrison || []).slice(0, 2);
+        while (g.length < 2) g.push(null);
+        const existingIdx = g.indexOf(hid);
+        if (existingIdx !== -1 && existingIdx !== activeSlot) {
+          g[existingIdx] = g[activeSlot];
+        }
+        g[activeSlot] = hid;
+        saveData.mine_garrison = g.filter(Boolean);
+        persistSave();
+        sound.playPlace();
+        openTerritoryDrawer("mine");
+        renderLobby();
+      });
+    });
+    DOM.territoryDrawerBody.querySelector("#btn-mine-collect").addEventListener("click", () => {
+      if (ms.pendingAmt <= 0) return;
+      if (ms.route === "reefs") saveData.reefs = (saveData.reefs || 0) + ms.pendingAmt;
+      else saveData.shells = (saveData.shells || 0) + ms.pendingAmt;
+      saveData.mine_last_ts = Date.now();
+      persistSave();
+      sound.playCoin();
+      DOM.territoryDrawer.classList.add("hidden");
+      openGachaRevealModal("矿洞收获", [{
+        sprite: ms.route === "reefs" ? "assets/shared-kit/icons/diamond.png" : "assets/shared/coin.png",
+        qtyText: `+${ms.pendingAmt}`,
+        label: unitLabel,
+        rarity: ms.route === "reefs" ? "blue" : "orange",
+      }], 0);
       renderLobby();
     });
   } else if (kind === "records") {
@@ -1750,6 +2033,7 @@ function renderLobby() {
   const power = computeTotalPower();
   DOM.lobbyStarsVal.textContent = `${totalStars}/${maxTotalStars}`;
   DOM.lobbyShellsVal.textContent = String(saveData.shells || 0);
+  if (DOM.lobbyReefsVal) DOM.lobbyReefsVal.textContent = String(saveData.reefs || 0);
   DOM.lobbyRankSub.textContent = `总战力 ${power}`;
 
   const unclaimedEnemies = getUnclaimedBestiaryCount();
@@ -1818,6 +2102,13 @@ function renderLobby() {
     DOM.campaignStageTitle.textContent = `第 ${lvl.level_id} 关 · ${lvl.name}`;
     DOM.campaignStageBoss.textContent = `${wavesCnt}波 · 首领 ${lvl.boss_name}`;
     if (DOM.campaignPowerVal) DOM.campaignPowerVal.textContent = String(power);
+    if (DOM.btnCampaignWall) {
+      const wId = getActiveWallId();
+      const wLv = getWallCommonLv();
+      DOM.btnCampaignWall.textContent = `当前城墙：${WALL_DEFS[wId].name} Lv.${wLv} · 切换`;
+      DOM.btnCampaignWall.classList.toggle("is-frost", wId === "frost");
+      DOM.btnCampaignWall.classList.toggle("is-reef", wId === "reef");
+    }
 
     const chestStyleMap = {
       1: { cls: "ms-purple", closedImg: "assets/shared/chest_purple_closed.png", openImg: "assets/shared/chest_purple.png", label: "1星紫宝箱" },
@@ -2075,15 +2366,18 @@ function renderLobby() {
       });
     }
   } else if (state.lobbyTab === "territory") {
-    const m = computeMetaBonuses();
-    const pendingMine = getMinePendingShells();
+    const wId = getActiveWallId();
+    const wLv = getWallCommonLv();
+    const wCost = getWallUpgradeCost(wLv);
+    const ms = getMineStats();
     const seenCnt = Object.keys(saveData.bestiary_kills || {}).length;
-    DOM.pinWallSub.textContent = `耐久 ${(config.lord.fixed_wall_hp || 20) + m.wallHp}`;
-    DOM.pinMineSub.textContent = pendingMine > 0 ? `可领 +${pendingMine}贝` : "采集中...";
-    DOM.pinMineDot.classList.toggle("hidden", pendingMine < 5);
     const totalMaxStars = ((config.levels || []).length || 5) * 3;
-    DOM.pinRecordsSub.textContent = `${totalStars}/${totalMaxStars}星`;
-    DOM.pinCodexSub.textContent = `${seenCnt}/${(config.enemies || []).length}收录`;
+    const missingStars = Math.max(0, totalMaxStars - totalStars);
+    DOM.pinWallSub.textContent = wCost > 0 && (saveData.reefs || 0) >= wCost ? "可升级" : `${WALL_DEFS[wId].name} Lv.${wLv}`;
+    DOM.pinMineSub.textContent = ms.pendingAmt >= 3 ? "可领取" : ms.garrison.length < 2 ? "可派驻" : (ms.route === "reefs" ? "采礁中" : "采贝中");
+    DOM.pinMineDot.classList.toggle("hidden", ms.pendingAmt < 3);
+    DOM.pinRecordsSub.textContent = missingStars > 0 ? `缺 ${missingStars} 星` : "全满星";
+    DOM.pinCodexSub.textContent = unclaimedEnemies > 0 ? `发现 ${unclaimedEnemies} 张` : `${seenCnt}/${(config.enemies || []).length} 已收`;
     DOM.pinCodexDot.classList.toggle("hidden", unclaimedEnemies === 0);
   } else if (state.lobbyTab === "supply") {
     syncIdleTimerDisplay();
@@ -2917,6 +3211,11 @@ function launchWaveIndex(idx) {
     nextAt: g.delay_sec,
   }));
 
+  if (idx > 0 && getActiveWallId() === "reef") {
+    state.wallShield = Math.min(6, (state.wallShield || 0) + 1);
+    pushPopText(5.0, (config.map.seawall_y || 9.65) - 0.55, "礁岩护盾 +1", "#fbbf24", 2);
+  }
+
   if (waveDef.is_boss_wave) {
     showSurgeBanner(waveDef.title, true, 2.8);
     sound.playBossAlarm();
@@ -3057,6 +3356,20 @@ function stepFixed(dt) {
 
   const bpCtx = computeBackpackContext();
   const buffNums = getLordBuffNumbers();
+
+  if (getActiveWallId() === "frost") {
+    if (state.frostStripActive > 0) {
+      state.frostStripActive = Math.max(0, state.frostStripActive - dt);
+    } else {
+      state.frostStripTimer -= dt;
+      if (state.frostStripTimer <= 0) {
+        state.frostStripTimer = 3.5;
+        state.frostStripActive = 2.2;
+      }
+    }
+  } else {
+    state.frostStripActive = 0;
+  }
 
   for (let i = state.magmaZones.length - 1; i >= 0; i--) {
     const mz = state.magmaZones[i];
@@ -3289,6 +3602,15 @@ function stepFixed(dt) {
         e.y += e.speed * slowFactor * hasteFactor * dt;
       }
 
+      if (getActiveWallId() === "frost" && state.frostStripActive > 0 && !(e.ccImmuneTimer > 0)) {
+        const stripDepth = bpCtx.wallLinkCount > 0 ? 2.55 : 1.55;
+        if (e.y >= wallY - stripDepth && e.y <= wallY + 0.1) {
+          const stripSlow = bpCtx.wallLinkCount > 0 ? 0.36 : 0.24;
+          e.slowPct = Math.max(e.slowPct || 0, stripSlow);
+          e.slowTimer = Math.max(e.slowTimer || 0, 0.75);
+        }
+      }
+
       if (e.y >= wallY - 1.3) danger = true;
 
       if (e.y >= wallY) {
@@ -3305,6 +3627,20 @@ function stepFixed(dt) {
             e.stunTimer = Math.max(e.stunTimer, 0.7);
             state.fxRings.push({ x: e.x, y: wallY, maxR: 1.5, color: "#38bdf8", life: 0.35, maxLife: 0.35 });
             pushPopText(e.x, wallY - 0.4, "护盾抵挡!", "#0ea5e9", 2);
+          }
+          if (getActiveWallId() === "reef" && bpCtx.wallLinkCount > 0) {
+            const shockDmg = 110 + bpCtx.wallLinkCount * 55 + getWallCommonLv() * 20;
+            state.fxRings.push({ x: e.x, y: wallY - 0.2, maxR: 2.8, color: "#fbbf24", life: 0.42, maxLife: 0.42 });
+            pushPopText(e.x, wallY - 0.8, "礁岩反震!", "#fbbf24", 3);
+            for (let j = state.enemies.length - 1; j >= 0; j--) {
+              const other = state.enemies[j];
+              if (Math.abs(other.x - e.x) <= 2.9 && Math.abs(other.y - wallY) <= 2.4) {
+                if (other.uid !== e.uid && !(other.ccImmuneTimer > 0)) {
+                  other.y = Math.max(1.2, other.y - (other.role === "boss" ? 0.3 : 0.95));
+                }
+                applyDamageToEnemy(other, shockDmg, true, 0, 0, null, false, { x: other.x, y: other.y }, bpCtx);
+              }
+            }
           }
           continue;
         }
@@ -3816,33 +4152,21 @@ function formatDuration(sec) {
 }
 
 function buildEndAdviceHtml(isVictory, stars, waves) {
+  if (isVictory && stars >= 3) return "";
   const boss = state.enemies.find((e) => e.role === "boss");
-  const goalText = `三星需城墙满血 (${state.maxLives}/${state.maxLives}) 并守住全 ${waves.length} 波`;
-  let actualText = "";
-  let tipText = "";
-
-  if (isVictory && stars >= 3) {
-    actualText = `城墙满血 ${state.lives}/${state.maxLives} · 耗时 ${formatDuration(state.stageElapsedSec)}`;
-    tipText = "防线无懈可击！可直推下一海域关卡，或回「战斗」页领星级里程碑宝箱。";
-  } else if (isVictory) {
+  const wId = getActiveWallId();
+  if (isVictory) {
     const gap = Math.max(1, state.maxLives - state.lives);
-    actualText = `城墙剩余 ${state.lives}/${state.maxLives}（差 ${gap} 点满血）· 耗时 ${formatDuration(state.stageElapsedSec)}`;
-    tipText = "漏怪扣血：建议把盾卫（1×2）顶前排贴紧游侠触发「盾+箭」击退，或在领地加固城墙。";
-  } else {
-    const bossPct = boss ? ` · 首领【${boss.name}】余血 ${Math.max(1, Math.ceil((boss.hp / Math.max(1, boss.maxHp)) * 100))}%` : "";
-    actualText = `止步第 ${state.waveIndex + 1}/${waves.length} 波 · 城墙失守${bossPct}`;
-    if (boss && boss.hp > boss.maxHp * 0.45) {
-      tipText = "对首领压制不足：建议多凑「冰+火」「电+冰」爆伤，并留电鳗大招打断首领读条与回血。";
-    } else {
-      tipText = "前排抗压吃紧：建议注意 1×2 盾卫卡位，并在英雄页升阶常用主力或调整上阵阵容。";
-    }
+    const tip = wId === "frost"
+      ? `失血 ${gap} 点：前排蓝框放寒霜祭司可加宽霜带防漏怪`
+      : `失血 ${gap} 点：前排橙框竖放铁卫破盾击退，稳守满血三星`;
+    return `<div class="advice-row"><span class="advice-tag is-tip">提示</span><span>${tip}</span></div>`;
   }
-
-  return `
-    <div class="advice-row"><span class="advice-tag">目标</span><span>${goalText}</span></div>
-    <div class="advice-row"><span class="advice-tag is-gap">结果</span><span>${actualText}</span></div>
-    <div class="advice-row"><span class="advice-tag is-tip">建议</span><span>${tipText}</span></div>
-  `;
+  const bossPct = boss ? Math.max(1, Math.ceil((boss.hp / Math.max(1, boss.maxHp)) * 100)) : 0;
+  const tip = boss && boss.hp > boss.maxHp * 0.45
+    ? `首领余血 ${bossPct}%：多凑「冰+火」「电+冰」，并留电鳗打断回血读条`
+    : `止步第 ${state.waveIndex + 1}/${waves.length} 波：利用前排连墙位或在大厅强化城墙耐久`;
+  return `<div class="advice-row"><span class="advice-tag is-tip">建议</span><span>${tip}</span></div>`;
 }
 
 // --- 胜负结算 ---
@@ -3862,10 +4186,12 @@ function triggerVictory() {
   const clearSec = Math.max(1, Math.round(state.stageElapsedSec));
   saveData.shells = (saveData.shells || 0) + shellReward;
   saveData.stars_by_level = saveData.stars_by_level || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-  saveData.stars_by_level[state.currentLevelId] = Math.max(
-    saveData.stars_by_level[state.currentLevelId] || 0,
-    stars
-  );
+  const prevStars = saveData.stars_by_level[state.currentLevelId] || 0;
+  const reefReward = stars > prevStars
+    ? (prevStars === 0 ? 10 + state.currentLevelId * 2 : 0) + (stars - prevStars) * 4
+    : 0;
+  if (reefReward > 0) saveData.reefs = (saveData.reefs || 0) + reefReward;
+  saveData.stars_by_level[state.currentLevelId] = Math.max(prevStars, stars);
   saveData.best_time_by_level = saveData.best_time_by_level || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   const prevBest = saveData.best_time_by_level[state.currentLevelId] || 0;
   if (prevBest === 0 || clearSec < prevBest) {
@@ -3886,8 +4212,14 @@ function triggerVictory() {
     DOM.victoryStars.appendChild(img);
   }
   DOM.victorySummary.textContent = `城墙 ${state.lives}/${state.maxLives} · 领主 Lv.${state.lordLevel} · 击退 ${state.killsTotal} · 耗时 ${formatDuration(state.stageElapsedSec)}`;
-  if (DOM.victoryShellReward) DOM.victoryShellReward.textContent = `+${shellReward} 珊瑚贝壳`;
-  if (DOM.victoryAdviceBox) DOM.victoryAdviceBox.innerHTML = buildEndAdviceHtml(true, stars, waves);
+  if (DOM.victoryShellReward) {
+    DOM.victoryShellReward.textContent = `+${shellReward} 珊瑚贝壳${reefReward > 0 ? ` · +${reefReward} 礁石` : ""}`;
+  }
+  if (DOM.victoryAdviceBox) {
+    const advHtml = buildEndAdviceHtml(true, stars, waves);
+    DOM.victoryAdviceBox.innerHTML = advHtml;
+    DOM.victoryAdviceBox.classList.toggle("hidden", !advHtml);
+  }
 
   let mvp = null;
   for (const u of state.placedUnits) {
@@ -4257,19 +4589,53 @@ function render() {
     ctx.restore();
   }
 
+  const bpCtx = computeBackpackContext();
+  if (bpCtx.wallId === "frost" && state.frostStripActive > 0) {
+    const depth = bpCtx.wallLinkCount > 0 ? 2.55 : 1.55;
+    const pTop = gridToScreen(0.8, config.map.seawall_y - depth);
+    const pBot = gridToScreen(9.2, config.map.seawall_y);
+    ctx.save();
+    ctx.fillStyle = bpCtx.wallLinkCount > 0 ? "rgba(56, 189, 248, 0.28)" : "rgba(103, 232, 249, 0.2)";
+    ctx.strokeStyle = bpCtx.wallLinkCount > 0 ? "rgba(14, 165, 233, 0.72)" : "rgba(34, 211, 238, 0.52)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(pTop.x, pTop.y, pBot.x - pTop.x, pBot.y - pTop.y, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  for (const wl of bpCtx.wallLinks) {
+    const uPt = gridToScreen(wl.x, wl.y);
+    const wPt = gridToScreen(wl.x, wl.wallY);
+    ctx.save();
+    ctx.strokeStyle = bpCtx.wallId === "frost" ? "#06b6d4" : "#f59e0b";
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(wPt.x, wPt.y);
+    ctx.lineTo(uPt.x, uPt.y);
+    ctx.stroke();
+    ctx.fillStyle = bpCtx.wallId === "frost" ? "#22d3ee" : "#fbbf24";
+    ctx.beginPath();
+    ctx.arc(wPt.x, wPt.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   // 1) 渲染 6x3 背包底层单元格
   const { stepX, stepY, cellW, cellH } = getBackpackMetrics();
   for (const sp of state.spots) {
     const pt = gridToScreen(sp.x, sp.y);
     const x0 = pt.x - cellW / 2;
     const y0 = pt.y - cellH / 2;
+    const isWLink = isWallLinkCell(sp.r, sp.c);
+    const wAccent = bpCtx.wallId === "frost" ? "#06b6d4" : "#f59e0b";
 
     if (!sp.unlocked) {
       ctx.save();
       ctx.fillStyle = "rgba(18, 30, 34, 0.34)";
-      ctx.strokeStyle = "rgba(255, 248, 228, 0.34)";
+      ctx.strokeStyle = isWLink ? wAccent : "rgba(255, 248, 228, 0.34)";
       ctx.setLineDash([4, 3]);
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = isWLink ? 1.8 : 1.3;
       ctx.beginPath();
       ctx.roundRect(x0, y0, cellW, cellH, 7);
       ctx.fill();
@@ -4284,9 +4650,11 @@ function render() {
       ctx.restore();
     } else {
       ctx.save();
-      ctx.fillStyle = "rgba(252, 245, 224, 0.78)";
-      ctx.strokeStyle = "rgba(59, 40, 24, 0.55)";
-      ctx.lineWidth = 1.4;
+      ctx.fillStyle = isWLink
+        ? (bpCtx.wallId === "frost" ? "rgba(207, 250, 254, 0.88)" : "rgba(254, 243, 199, 0.88)")
+        : "rgba(252, 245, 224, 0.78)";
+      ctx.strokeStyle = isWLink ? wAccent : "rgba(59, 40, 24, 0.55)";
+      ctx.lineWidth = isWLink ? 2.2 : 1.4;
       ctx.beginPath();
       ctx.roundRect(x0, y0, cellW, cellH, 7);
       ctx.fill();
@@ -4299,10 +4667,22 @@ function render() {
       ctx.stroke();
       ctx.restore();
     }
+    if (isWLink) {
+      ctx.save();
+      ctx.fillStyle = wAccent;
+      ctx.beginPath();
+      ctx.roundRect(x0 + cellW - 22, y0 - 5, 22, 10, 4);
+      ctx.fill();
+      ctx.font = "900 7px 'PingFang SC', sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(bpCtx.wallId === "frost" ? "冰连" : "盾连", x0 + cellW - 11, y0);
+      ctx.restore();
+    }
   }
 
   // 2) 渲染背包多格占位单位（1x1, 2x1, 1x2 合并卡片）
-  const bpCtx = computeBackpackContext();
   for (const u of state.placedUnits) {
     if (state.drag && state.drag.active && state.drag.source === "board" && state.drag.unitUid === u.uid) continue;
     const center = getUnitCenterGrid(u);
@@ -5203,6 +5583,12 @@ function setupInputHandlers() {
     sound.unlock();
     resetGame({ levelId: state.currentLevelId });
   });
+  if (DOM.btnCampaignWall) {
+    DOM.btnCampaignWall.addEventListener("click", () => {
+      sound.unlock();
+      openTerritoryDrawer("wall");
+    });
+  }
 
   if (DOM.btnIdleClaim) {
     DOM.btnIdleClaim.addEventListener("click", () => {
@@ -5376,10 +5762,7 @@ function setupInputHandlers() {
   DOM.pinWall.addEventListener("click", () => openTerritoryDrawer("wall"));
   DOM.pinRecords.addEventListener("click", () => openTerritoryDrawer("records"));
   DOM.pinCodex.addEventListener("click", () => openTerritoryDrawer("codex"));
-  DOM.pinMine.addEventListener("click", () => {
-    sound.unlock();
-    claimIdleRewards();
-  });
+  DOM.pinMine.addEventListener("click", () => openTerritoryDrawer("mine"));
   DOM.btnTerritoryClose.addEventListener("click", () => {
     DOM.territoryDrawer.classList.add("hidden");
   });
