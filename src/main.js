@@ -541,8 +541,7 @@ async function preloadAllAssets() {
     ["chest_purple_closed", "assets/shared/chest_purple_closed.png"],
     ["chest_orange_closed", "assets/shared/chest_orange_closed.png"],
     ["chest_red_closed", "assets/shared/chest_red_closed.png"],
-    ["icon_key", "assets/shared-kit/icons/key.png"],
-    ["icon_gift", "assets/shared-kit/icons/gift.png"],
+    ["icon_key", "assets/icons/ticket.svg"],
     ["tower_arrow", "assets/items/tower_arrow.png"],
     ["tower_cannon", "assets/items/tower_cannon.png"],
     ["tower_frost", "assets/items/tower_frost.png"],
@@ -571,13 +570,13 @@ async function preloadAllAssets() {
     ["enemy_boss_frost", "assets/items/enemy_boss_frost.png"],
     ["enemy_boss_clockwork", "assets/items/enemy_boss_clockwork.png"],
     ["enemy_boss_astral", "assets/items/enemy_boss_astral.png"],
-    ["coin", "assets/shared/coin.png"],
-    ["heart", "assets/shared/heart.png"],
-    ["star", "assets/shared/star.png"],
-    ["sparkle_star", "assets/shared/sparkle_star.png"],
-    ["max_crown", "assets/shared/max_crown.png"],
-    ["alert_sign", "assets/shared/alert_sign.png"],
-    ["lock", "assets/shared/lock.png"],
+    ["coin", "assets/icons/coin.svg"],
+    ["heart", "assets/icons/heart.svg"],
+    ["star", "assets/icons/star.svg"],
+    ["sparkle_star", "assets/icons/sparkle.svg"],
+    ["max_crown", "assets/icons/crown.svg"],
+    ["alert_sign", "assets/icons/cracked_shield.svg"],
+    ["lock", "assets/icons/lock.svg"],
   ];
   const results = await Promise.all(entries.map(([, src]) => loadImage(src)));
   entries.forEach(([key], idx) => {
@@ -771,7 +770,8 @@ const WALL_DEFS = {
     tag: "寒霜领域流",
     baseDesc: "前排6格为祭司连位：铺设寒霜冻土（24%减速）并齐射2枚冰锥",
     linkDesc: "前排摆寒霜祭司升1~5阶：常驻深蓝霜域（最高34%易伤）+ 碎冰爆裂 + 齐射4~12冰锥",
-    heroName: "寒霜祭司 (1x1 冰系)",
+    heroName: "寒霜祭司",
+    heroShape: "1x1 冰系",
     targetTowerId: "tower_frost",
   },
   reef: {
@@ -780,7 +780,8 @@ const WALL_DEFS = {
     tag: "流沙盾反流",
     baseDesc: "前排6格为铁卫连位：每波保底1盾，墙前铺浅层流沙削甲25%并在破盾时震退敌军",
     linkDesc: "前排摆潮汐铁卫升1~5阶：扩至全滩碎石流沙区（全体减甲35%~85%）、叠满6层金盾光环与重型盾反震波",
-    heroName: "潮汐铁卫 (1x2 盾系)",
+    heroName: "潮汐铁卫",
+    heroShape: "1x2 盾系",
     targetTowerId: "tower_shield",
   },
 };
@@ -912,7 +913,7 @@ function getLordBuffNumbers(buffId = state.lordBuffId, lvInput = state.lordLevel
     return {
       buffId: id,
       name: def?.name || "珊瑚铁壁",
-      shortTag: `铁壁${openingShieldSet}盾/-${fmtBuffPct(shieldUltCdrPct)}%冷`,
+      shortTag: `铁壁${openingShieldSet}盾·减${fmtBuffPct(shieldUltCdrPct)}%`,
       cardDesc: desc,
       detailText: desc,
       openingShieldSet,
@@ -1804,9 +1805,9 @@ function renderIdleRewardModalContent() {
   }
   if (DOM.idleLootGrid) {
     const tiles = [];
-    tiles.push({ sprite: "assets/shared/coin.png", qty: info.shells, cls: "rarity-gold" });
+    tiles.push({ sprite: "assets/ui/shell_coin.png", qty: info.shells, cls: "rarity-gold" });
     if (info.shardPacks > 0) {
-      tiles.push({ sprite: "assets/shared/sparkle_star.png", qty: `x${info.shardPacks}`, cls: "rarity-purple" });
+      tiles.push({ sprite: "assets/icons/shard_crystal.svg", qty: `x${info.shardPacks}`, cls: "rarity-purple" });
     }
     if (info.totemCount > 0) {
       tiles.push({ sprite: "assets/shared/totem_blue.png", qty: info.totemCount, cls: "" });
@@ -1836,7 +1837,7 @@ function claimIdleRewards() {
   const drops = [];
   if (info.shells > 0) {
     saveData.shells = (saveData.shells || 0) + info.shells;
-    drops.push({ sprite: "assets/shared/coin.png", qtyText: `+${info.shells}`, label: "珊瑚贝壳", rarity: "orange" });
+    drops.push({ sprite: "assets/ui/shell_coin.png", qtyText: `+${info.shells}`, label: "珊瑚贝壳", rarity: "orange" });
   }
   for (let i = 0; i < info.shardPacks; i++) {
     const hid = ALL_TOWER_IDS[Math.floor(rand() * ALL_TOWER_IDS.length)];
@@ -1884,7 +1885,7 @@ function performQuickSweep() {
   sound.playChestOpen();
   if (DOM.idleRewardModal) DOM.idleRewardModal.classList.add("hidden");
   openGachaRevealModal("快速巡逻收获！", [
-    { sprite: "assets/shared/coin.png", qtyText: `+${bonusShells}`, label: "珊瑚贝壳", rarity: "orange" },
+    { sprite: "assets/ui/shell_coin.png", qtyText: `+${bonusShells}`, label: "珊瑚贝壳", rarity: "orange" },
     { sprite: d1.sprite, qtyText: "+5", label: d1.name, rarity: d1.rarity || "blue" },
     { sprite: d2.sprite, qtyText: "+5", label: d2.name, rarity: d2.rarity || "blue" },
   ], 0);
@@ -2164,7 +2165,7 @@ function openTerritoryDrawer(kind) {
       const match = getWallHeroMatchInfo(wKey);
       const squadHintHtml = match.inSquad
         ? `<div class="wall-card-status is-ready" data-testid="wall-squad-status-${wKey}">出征已带${match.shortHeroName} · 可连墙共鸣</div>`
-        : `<button class="wall-equip-btn" data-equip-wall-hero="${wKey}" data-testid="btn-wall-equip-${wKey}" type="button">出征缺${match.shortHeroName} · 点此一键编入</button>`;
+        : `<button class="wall-equip-btn" data-equip-wall-hero="${wKey}" data-testid="btn-wall-equip-${wKey}" type="button">缺${match.shortHeroName} · 一键编入</button>`;
       return `
         <div class="wall-card ${isActive ? "active" : ""} ${isFrost ? "is-frost" : "is-reef"}" data-testid="wall-card-${wKey}" data-hero-in-squad="${match.inSquad ? "true" : "false"}">
           <div class="wall-card-head">
@@ -2173,7 +2174,7 @@ function openTerritoryDrawer(kind) {
           </div>
           <div class="wall-card-row"><strong>基础：</strong>${wd.baseDesc}</div>
           <div class="wall-card-row"><strong>连墙：</strong>${wd.linkDesc}</div>
-          <div class="wall-card-row"><strong>支持兵种：</strong>${wd.heroName}</div>
+          <div class="wall-card-row wall-card-hero"><strong>支持兵种：</strong><span class="wall-hero-inline">${wd.heroName}<span class="wall-hero-chip">${wd.heroShape || ""}</span></span></div>
           ${squadHintHtml}
           <button class="wall-card-switch ${isActive ? "is-using" : ""}" data-select-wall="${wKey}" data-testid="btn-select-wall-${wKey}" type="button" ${isActive ? "disabled" : ""}>${isActive ? "出战中" : `切换${wd.name}`}</button>
         </div>`;
@@ -2334,7 +2335,7 @@ function openTerritoryDrawer(kind) {
       sound.playCoin();
       DOM.territoryDrawer.classList.add("hidden");
       openGachaRevealModal("矿洞收获", [{
-        sprite: ms.route === "reefs" ? "assets/shared-kit/icons/diamond.png" : "assets/shared/coin.png",
+        sprite: ms.route === "reefs" ? "assets/icons/reef.svg" : "assets/ui/shell_coin.png",
         qtyText: `+${ms.pendingAmt}`,
         label: unitLabel,
         rarity: ms.route === "reefs" ? "blue" : "orange",
@@ -2501,7 +2502,7 @@ function renderLobby() {
       btn.setAttribute("aria-label", `${cm.label}${ms.claimed ? " 已领取" : ms.ready ? " 可领取" : ""}`);
       const starsHtml = Array.from(
         { length: starReq },
-        () => `<img class="ms-star-ico" src="assets/shared/star.png?v=${ASSET_VER}" alt="星" />`
+        () => `<img class="ms-star-ico" src="assets/icons/star.svg?v=${ASSET_VER}" alt="星" />`
       ).join("");
       const badgeHtml = ms.ready
         ? `<span class="ms-ready-dot"></span>`
@@ -2519,12 +2520,12 @@ function renderLobby() {
         const heroDef = getTowerDef(randHero);
         saveData.hero_shards[randHero] = (saveData.hero_shards[randHero] || 0) + 6;
         const drops = [
-          { sprite: "assets/shared/coin.png", qtyText: `+${shReward}`, label: "珊瑚贝壳", rarity: "orange" },
+          { sprite: "assets/ui/shell_coin.png", qtyText: `+${shReward}`, label: "珊瑚贝壳", rarity: "orange" },
           { sprite: heroDef.sprite, qtyText: "+6", label: heroDef.name, rarity: heroDef.rarity || "blue" },
         ];
         if (starReq >= 3) {
           saveData.gacha_tickets = (saveData.gacha_tickets || 0) + 1;
-          drops.push({ sprite: "assets/shared-kit/icons/key.png", qtyText: "+1", label: "招募券", rarity: "purple", isUp: true });
+          drops.push({ sprite: "assets/icons/ticket.svg", qtyText: "+1", label: "招募券", rarity: "purple", isUp: true });
         }
         persistSave();
         sound.playChestOpen();
@@ -2773,10 +2774,10 @@ function renderLobby() {
         const heroDef = getTowerDef(pk.hero_id);
         const totemTpl = (config.meta?.totem_templates || []).find((t) => t.kind === pk.totem_kind) || config.meta?.totem_templates?.[0];
         const slots = [
-          { cls: "", img: "assets/shared-kit/icons/key.png", qty: `券x${pk.tickets}` },
+          { cls: "", img: "assets/icons/ticket.svg", qty: `券x${pk.tickets}` },
           { cls: "purple", img: heroDef.sprite, qty: `碎片x${pk.hero_shards}` },
           { cls: "blue", img: totemTpl?.sprite || "assets/shared/totem_blue.png", qty: `${RARITY_NAMES[pk.totem_rarity] || "蓝"}图腾` },
-          { cls: "", img: "assets/shared/coin.png", qty: `返${pk.bonus_shells}贝` },
+          { cls: "", img: "assets/ui/shell_coin.png", qty: `返${pk.bonus_shells}贝` },
         ];
         DOM.packItemsRow.innerHTML = slots
           .map((s) => `<div class="pack-slot ${s.cls}"><img src="${s.img}?v=${ASSET_VER}" alt="" /><span class="pack-qty">${s.qty}</span></div>`)
@@ -2840,7 +2841,7 @@ function renderLobby() {
       slots.forEach((sl, idx) => {
         const defItem = pool.find((p) => p.item_id === sl.item_id);
         if (!defItem) return;
-        let iconSprite = defItem.sprite || "assets/shared/coin.png";
+        let iconSprite = defItem.sprite || "assets/ui/shell_coin.png";
         if (defItem.kind === "shards") {
           iconSprite = getTowerDef(defItem.hero_id).sprite;
         } else if (defItem.kind === "totem") {
@@ -2862,7 +2863,7 @@ function renderLobby() {
             <span class="daily-item-qty">${defItem.amount}</span>
           </div>
           <div class="daily-item-price ${isFreeItem && !sl.bought ? "is-free" : ""}">
-            ${sl.bought ? "已售罄" : isFreeItem ? "免费" : `<img src="assets/shared/coin.png?v=${ASSET_VER}" alt="" /><span>${defItem.cost_shells}</span>`}
+            ${sl.bought ? "已售罄" : isFreeItem ? "免费" : `<img src="assets/ui/shell_coin.png?v=${ASSET_VER}" alt="" /><span>${defItem.cost_shells}</span>`}
           </div>
         `;
         card.addEventListener("click", () => {
@@ -7728,7 +7729,10 @@ function findDrawIdxAtClient(clientX, clientY) {
 function toggleMinimalPause(forceState = null) {
   if (state.phase === "LORD_PICK" || state.phase === "VICTORY" || state.phase === "DEFEAT") return;
   state.paused = forceState !== null ? Boolean(forceState) : !state.paused;
-  if (state.paused) sound.stopBossChargeScrape();
+  if (state.paused) {
+    sound.stopBossChargeScrape();
+    closeSpotPopover();
+  }
   DOM.pauseMiniBar.classList.toggle("hidden", !state.paused || state.helpOpen);
   syncHud();
 }
@@ -8045,10 +8049,10 @@ function setupInputHandlers() {
       sound.playChestOpen();
       const heroDef = getTowerDef(pk.hero_id);
       openGachaRevealModal(`${pk.title} 已开启！`, [
-        { sprite: "assets/shared-kit/icons/key.png", qtyText: `+${pk.tickets}`, label: "招募券", rarity: "purple", isUp: true },
+        { sprite: "assets/icons/ticket.svg", qtyText: `+${pk.tickets}`, label: "招募券", rarity: "purple", isUp: true },
         { sprite: heroDef.sprite, qtyText: `+${pk.hero_shards}`, label: heroDef.name, rarity: heroDef.rarity || "purple", isUp: true },
         { sprite: tpl?.sprite || "assets/shared/totem_blue.png", qtyText: "x1", label: tpl?.name || "海洋图腾", rarity: pk.totem_rarity || "blue" },
-        { sprite: "assets/shared/coin.png", qtyText: `+${pk.bonus_shells}`, label: "珊瑚贝壳", rarity: "orange" },
+        { sprite: "assets/ui/shell_coin.png", qtyText: `+${pk.bonus_shells}`, label: "珊瑚贝壳", rarity: "orange" },
       ], 0);
       const nextIdx = packs.findIndex((p) => !saveData.packs_bought?.[p.pack_id]);
       if (nextIdx >= 0) state.shopPackIndex = nextIdx;

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>保卫珊瑚岛</title>
-  <link rel="stylesheet" href="src/styles.css?v=1.6.1" />
+  <link rel="stylesheet" href="src/styles.css?v=1.6.2" />
 </head>
 <body>
   <div id="app-shell" class="app-shell">
@@ -118,7 +118,7 @@
               <p>2. <strong>稀有相邻星标联动</strong>：只有特定配对才亮星标——<strong>「冰+火 · 冰火淬炼」</strong>（火炮暴涨范围与破甲、冰法缩冷却）与<strong>「盾+箭 · 铁壁护射」</strong>（射手暴击连射弹射、盾卫快速叠盾）。</p>
               <p>3. <strong>暂存直接替换 + 同种同星随机 2 合 1</strong>：拖暂存兵种落到合适大小的阵地单位上会直接互换位置，原单位自动回暂存位；同种同星 2 合 1 必变成高一星的<strong>随机兵种</strong>（若变大放不下会自动入空位或暂存位）。</p>
               <p>4. <strong>领主成长与闯关</strong>：击败海怪提升领主等级，逐步解锁全部 18 格背包并提高直接抽中 2 星的概率；全 5 关守卫成功即可解锁完整航海图鉴。</p>
-              <p class="help-credits">开源署名：战斗与系统矢量图标取自 Game-icons.net（CC BY 3.0，Skoll / Lorc / sbed / Willdabeast / Carl Olsen / Guard13007 / Faithtoken），配色参考 Lospec Resurrect 64。</p>
+              <p class="help-credits">开源署名：战斗与系统矢量图标取自 Game-icons.net（CC BY 3.0，Skoll / Lorc / sbed / Willdabeast / Carl Olsen / Guard13007 / Faithtoken / Delapouite），配色参考 Lospec Resurrect 64。</p>
             </div>
             <div class="modal-actions">
               <button id="btn-help-close" class="primary-btn" data-testid="btn-help-close" type="button">知道了</button>
@@ -152,7 +152,7 @@
         <div id="defeat-modal" class="modal-backdrop hidden" data-testid="defeat-modal">
           <div class="journal-modal compact-modal">
             <div class="journal-tape"></div>
-            <img src="assets/shared/alert_sign.png" alt="防线失守" class="defeat-badge" />
+            <img src="assets/icons/cracked_shield.svg" alt="防线失守" class="defeat-badge" />
             <h2 class="modal-title">防线失守</h2>
             <p id="defeat-summary" class="modal-subtitle"></p>
             <div id="defeat-shell-reward" class="shell-reward-pill" data-testid="defeat-shell-reward">+0 珊瑚贝壳</div>
@@ -185,7 +185,8 @@
             <span id="two-star-badge" class="two-star-badge" data-testid="two-star-badge">2星 0%</span>
             <span id="lord-buff-live" class="lord-buff-live">疾风</span>
           </div>
-          <div class="lord-xp-wrap">
+          <div class="lord-xp-wrap" title="领主经验与已解锁背包格数">
+            <span class="xp-tag">EXP</span>
             <div class="xp-track">
               <div id="xp-fill" class="xp-fill" style="width: 0%"></div>
             </div>
@@ -247,7 +248,7 @@
           </div>
           <div class="lobby-currencies">
             <div class="lobby-cur-pill stars" data-testid="lobby-stars-total">
-              <img src="assets/shared/star.png" alt="星级" class="hud-float-ico" />
+              <img src="assets/icons/star.svg" alt="星级" class="hud-float-ico" />
               <span id="lobby-stars-val">0/24</span>
             </div>
             <div class="lobby-cur-pill shells" data-testid="lobby-shells">
@@ -256,7 +257,7 @@
               <button id="btn-top-add-shells" class="hud-add-btn" type="button" aria-label="前往商城">+</button>
             </div>
             <div class="lobby-cur-pill reefs" data-testid="lobby-reefs">
-              <img src="assets/shared-kit/icons/diamond.png" alt="礁石" class="hud-float-ico" />
+              <img src="assets/icons/reef.svg" alt="礁石" class="hud-float-ico" />
               <span id="lobby-reefs-val">15</span>
             </div>
           </div>
@@ -346,7 +347,7 @@
           <div id="lobby-view-territory" class="lobby-view territory-view hidden">
             <img src="assets/scenes/territory_bg.jpg" alt="珊瑚领地" class="territory-map-img" />
             <button id="pin-wall" class="land-pin pin-wall" data-testid="pin-wall" type="button">
-              <img src="assets/shared/heart.png" alt="" class="pin-ico" />
+              <img src="assets/icons/wall_fortress.svg" alt="" class="pin-ico" />
               <div class="pin-text">
                 <span class="pin-title">海防城墙</span>
                 <span id="pin-wall-sub" class="pin-sub">冰墙 Lv.0</span>
@@ -361,14 +362,14 @@
               <span id="pin-mine-dot" class="nav-dot hidden"></span>
             </button>
             <button id="pin-records" class="land-pin pin-records" data-testid="pin-records" type="button">
-              <img src="assets/shared/star.png" alt="" class="pin-ico" />
+              <img src="assets/icons/trophy.svg" alt="" class="pin-ico" />
               <div class="pin-text">
                 <span class="pin-title">战绩殿堂</span>
                 <span id="pin-records-sub" class="pin-sub">缺 15 星</span>
               </div>
             </button>
             <button id="pin-codex" class="land-pin pin-codex" data-testid="pin-codex" type="button">
-              <img src="assets/shared/sparkle_star.png" alt="" class="pin-ico" />
+              <img src="assets/icons/codex_book.svg" alt="" class="pin-ico" />
               <div class="pin-text">
                 <span class="pin-title">图鉴馆</span>
                 <span id="pin-codex-sub" class="pin-sub">0/13 已收</span>
@@ -435,7 +436,7 @@
               <div class="up-showcase-top">
                 <span class="up-showcase-title">本期 UP 英雄池</span>
                 <span id="shop-tickets-pill" class="shop-ticket-pill" data-testid="shop-tickets-pill">
-                  <img src="assets/shared-kit/icons/key.png" alt="抽奖券" />
+                  <img src="assets/icons/ticket.svg" alt="抽奖券" />
                   <span id="shop-tickets-val">0</span>
                 </span>
               </div>
@@ -497,8 +498,8 @@
             <div class="idle-modal-banner">挂机奖励</div>
             <div id="idle-modal-stage" class="idle-modal-stage">第 1 关 · 珊瑚海湾</div>
             <div class="idle-rate-pills">
-              <span class="idle-rate-pill"><img src="assets/shared/coin.png" alt="贝壳" /> +180/小时</span>
-              <span class="idle-rate-pill"><img src="assets/shared/sparkle_star.png" alt="碎片" /> 每10分碎片</span>
+              <span class="idle-rate-pill"><img src="assets/ui/shell_coin.png" alt="贝壳" /> +180/小时</span>
+              <span class="idle-rate-pill"><img src="assets/icons/shard_crystal.svg" alt="碎片" /> 每10分碎片</span>
             </div>
             <div class="idle-time-box">
               <div id="idle-modal-elapsed" class="idle-elapsed-status">挂机时间：已累计 00:00</div>
@@ -576,6 +577,6 @@
   </div>
 
   <!-- 开发者测试桥、调参面板与试玩随手记（打包发布时自动剥离） -->
-  <script type="module" src="src/main.js?v=1.6.1"></script>
+  <script type="module" src="src/main.js?v=1.6.2"></script>
 </body>
 </html>

@@ -438,7 +438,7 @@
         "amount": 2,
         "cost_shells": 0,
         "rarity": "purple",
-        "sprite": "assets/shared-kit/icons/key.png"
+        "sprite": "assets/icons/ticket.svg"
       },
       {
         "item_id": "ds_arrow_shards",
@@ -507,7 +507,7 @@
         "cost_shells": 24,
         "rarity": "purple",
         "discount": "7.0折",
-        "sprite": "assets/shared-kit/icons/key.png"
+        "sprite": "assets/icons/ticket.svg"
       },
       {
         "item_id": "ds_poison_shards",
