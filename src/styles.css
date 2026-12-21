@@ -2218,8 +2218,8 @@ html, body {
   justify-content: space-between;
   gap: 4px;
   width: min(338px, 95%);
-  min-height: 98px;
-  padding: 12px 10px;
+  min-height: 82px;
+  padding: 10px 10px;
   background: url("../assets/ui/tex_stage_banner.png") center / 100% 100% no-repeat;
   border: none;
   box-shadow: none;

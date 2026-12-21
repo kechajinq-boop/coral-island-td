@@ -43,11 +43,9 @@ const DOM = {
   spotPopover: document.getElementById("spot-popover"),
   lordPickModal: document.getElementById("lord-pick-modal"),
   lordPickStageBadge: document.getElementById("lord-pick-stage-badge"),
-  lordPickThreatHint: document.getElementById("lord-pick-threat-hint"),
   slotMarquee: document.getElementById("slot-marquee"),
   slotResultLabel: document.getElementById("slot-result-label"),
   mergeDragHint: document.getElementById("merge-drag-hint"),
-  campaignStageThreat: document.getElementById("campaign-stage-threat"),
   btnRerollBuffs: document.getElementById("btn-reroll-buffs"),
   lordPickList: document.getElementById("lord-pick-list"),
   helpModal: document.getElementById("help-modal"),
@@ -2472,7 +2470,6 @@ function renderLobby() {
     }
     DOM.campaignStageTitle.textContent = `第 ${lvl.level_id} 关 · ${lvl.name}`;
     DOM.campaignStageBoss.textContent = `${wavesCnt}波 · 首领 ${lvl.boss_name}`;
-    if (DOM.campaignStageThreat) DOM.campaignStageThreat.textContent = lvl.threat_hint || "";
     if (DOM.campaignPowerVal) DOM.campaignPowerVal.textContent = String(power);
     if (DOM.btnCampaignWall) {
       const wId = getActiveWallId();
