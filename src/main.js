@@ -1,4 +1,4 @@
-import { SoundBus } from "./audio.js";
+import { SoundBus } from "./audio.js?v=1.5.0";
 
 const SAVE_KEY = "game_coral_island_td_save_v10";
 const ASSET_VER = Date.now();
@@ -17,7 +17,9 @@ const DOM = {
   stageTimerVal: document.getElementById("stage-timer-val"),
   btnSpeed: document.getElementById("btn-speed"),
   btnPause: document.getElementById("btn-pause"),
+  pauseIconImg: document.getElementById("pause-icon-img"),
   btnMute: document.getElementById("btn-mute"),
+  muteIconImg: document.getElementById("mute-icon-img"),
   btnHelp: document.getElementById("btn-help"),
   pauseMiniBar: document.getElementById("pause-mini-bar"),
   btnResume: document.getElementById("btn-resume"),
@@ -41,6 +43,11 @@ const DOM = {
   spotPopover: document.getElementById("spot-popover"),
   lordPickModal: document.getElementById("lord-pick-modal"),
   lordPickStageBadge: document.getElementById("lord-pick-stage-badge"),
+  lordPickThreatHint: document.getElementById("lord-pick-threat-hint"),
+  slotMarquee: document.getElementById("slot-marquee"),
+  slotResultLabel: document.getElementById("slot-result-label"),
+  mergeDragHint: document.getElementById("merge-drag-hint"),
+  campaignStageThreat: document.getElementById("campaign-stage-threat"),
   btnRerollBuffs: document.getElementById("btn-reroll-buffs"),
   lordPickList: document.getElementById("lord-pick-list"),
   helpModal: document.getElementById("help-modal"),
@@ -53,6 +60,8 @@ const DOM = {
   victoryAdviceBox: document.getElementById("victory-advice-box"),
   mvpBanner: document.getElementById("mvp-banner"),
   bestiaryGrid: document.getElementById("bestiary-grid"),
+  victoryBestiaryDetails: document.getElementById("victory-bestiary-details"),
+  victoryBestiarySummary: document.getElementById("victory-bestiary-summary"),
   btnVictoryNext: document.getElementById("btn-victory-next"),
   btnVictoryReplay: document.getElementById("btn-victory-replay"),
   btnVictoryLobby: document.getElementById("btn-victory-lobby"),
@@ -81,6 +90,7 @@ const DOM = {
   summonCostVal: document.getElementById("summon-cost-val"),
   pityPips: document.getElementById("pity-pips"),
   drawSlots: document.getElementById("draw-slots"),
+  bottomTray: document.getElementById("bottom-tray"),
   dragGhost: document.getElementById("drag-ghost"),
   lobbyScreen: document.getElementById("lobby-screen"),
   lobbyRankSub: document.getElementById("lobby-rank-sub"),
@@ -188,14 +198,25 @@ let tuning = {};
 let saveData = loadSave();
 
 const FACTION_META = {
-  arrow: { label: "箭", color: "#16a34a", bg: "#dcfce7" },
-  fire: { label: "火", color: "#dc2626", bg: "#fee2e2" },
-  frost: { label: "冰", color: "#0891b2", bg: "#cffafe" },
-  shield: { label: "盾", color: "#d97706", bg: "#fef3c7" },
-  lightning: { label: "电", color: "#4f46e5", bg: "#e0e7ff" },
-  blade: { label: "刃", color: "#0d9488", bg: "#ccfbf1" },
+  arrow: { label: "箭", icon: "assets/icons/arrow.svg", color: "#239063", bg: "#e8f6df" },
+  fire: { label: "火", icon: "assets/icons/fire.svg", color: "#b33831", bg: "#fbe4d8" },
+  frost: { label: "冰", icon: "assets/icons/frost.svg", color: "#0b8a8f", bg: "#dff7f4" },
+  shield: { label: "盾", icon: "assets/icons/shield.svg", color: "#4d65b4", bg: "#e4efff" },
+  lightning: { label: "电", icon: "assets/icons/lightning.svg", color: "#6b3e75", bg: "#efe5fb" },
+  blade: { label: "刃", icon: "assets/icons/blade.svg", color: "#165a4c", bg: "#ddf4ed" },
+  poison: { label: "毒", icon: "assets/icons/poison.svg", color: "#45293f", bg: "#eaf4d7" },
 };
-const ALL_TOWER_IDS = ["tower_arrow", "tower_cannon", "tower_frost", "tower_shield", "tower_lightning", "tower_blade"];
+const THEME_ICON_MAP = {
+  arrow: "assets/icons/arrow.svg",
+  frost: "assets/icons/frost.svg",
+  element: "assets/icons/fire.svg",
+  fire: "assets/icons/fire.svg",
+  shield: "assets/icons/shield.svg",
+  merchant: "assets/icons/coin.svg",
+  star: "assets/icons/star.svg",
+  drill: "assets/icons/trophy.svg",
+};
+const ALL_TOWER_IDS = ["tower_arrow", "tower_cannon", "tower_frost", "tower_shield", "tower_lightning", "tower_blade", "tower_poison"];
 const RARITY_ORDER = ["green", "blue", "purple", "orange"];
 const RARITY_NAMES = { green: "精良", blue: "稀有", purple: "史诗", orange: "传说" };
 
@@ -233,7 +254,18 @@ const state = {
   idleClockAccum: 0,
   mineSelectedSlot: 0,
   frostStripTimer: 1.5,
-  frostStripActive: 1.5,
+  frostStripActive: 2.4,
+  frostDepthVisual: 3.2,
+  wallFreezeSweep: 0,
+  wallLinkPulses: [],
+  pendingWallShowcase: false,
+  firstFrostShowcaseDone: false,
+  frostBurstCd: 0,
+  wallVolleyTimer: 2.2,
+  wallAssistCd: 0,
+  reefPulseTimer: 4.5,
+  reefShieldRegenTimer: 5.5,
+  reefWaves: [],
   waveIndex: 0,
   stageElapsedSec: 0,
   prepTimer: 1.6,
@@ -245,6 +277,10 @@ const state = {
   slotSpin: null, // { elapsed, duration, reels, finalTowerId, finalLevel, matchType, cost, drawIdx, tickClock }
   lastReelShown: [null, null, null],
   drawTray: [null, null, null, null],
+  justLandedDrawIdx: -1,
+  justLandedTimer: 0,
+  justMergedDrawIdx: -1,
+  justMergedTimer: 0,
   selectedDrawIdx: null,
   spots: [], // 18 cells (3x6): { spot_id, r, c, x, y, row, unlocked, unlockLevel, unitUid }
   placedUnits: [], // backpack pieces: { uid, tower_id, level, w, h, anchorR, anchorC, invested, cd, recoil, attackCount, damageDealt, kills }
@@ -252,15 +288,25 @@ const state = {
   enemies: [],
   projectiles: [],
   magmaZones: [],
+  poisonZones: [],
   fxRings: [],
   fxArcs: [],
   fxFlashes: [],
   fxSlashes: [],
+  fxBolts: [],
+  fxWhirlwinds: [],
+  fxGroundDecals: [],
+  fxKnockbacks: [],
   particles: [],
   flyCoins: [],
   popTexts: [],
   surgeBannerTimer: 0,
   bossWarningFired: false,
+  bossEntranceTimer: 0,
+  lastCritPopAt: 0,
+  lastStatusPopAt: {},
+  toastQueue: [],
+  activeToast: null,
   killsTotal: 0,
   killsByEnemy: {},
   dangerActive: false,
@@ -272,12 +318,17 @@ const state = {
   layout: { width: 390, height: 640, dpr: 1, bgX: 0, bgY: 0, bgW: 390, bgH: 640 },
   drag: null,
   toasts: [],
+  prevWallLinkCount: 0,
+  prevWallTier: 0,
+  wallLinkFeedbackShown: false,
+  wallUnlinkFeedbackShown: false,
+  lastSlotResultText: "",
+  lastSlotMatchType: "",
+  lastLethalEnemy: null,
 };
 
 function rand() {
-  if (window.__GAME_TEST__ && typeof window.__GAME_TEST__.random === "function") {
-    return window.__GAME_TEST__.random();
-  }
+  
   return Math.random();
 }
 
@@ -297,8 +348,8 @@ function loadSave() {
     mine_route: "shells",
     mine_garrison: ["tower_arrow", "tower_frost"],
     best_stars: 0,
-    stars_by_level: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
-    best_time_by_level: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+    stars_by_level: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 },
+    best_time_by_level: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 },
     milestone_claimed: {},
     highest_wave: 0,
     total_wins: 0,
@@ -306,8 +357,8 @@ function loadSave() {
     meta_upgrades: { wall_hp: 0, start_gold: 0, two_star_luck: 0, lord_might: 0 },
     active_hero_preset: 0,
     hero_presets: defaultPresets,
-    hero_levels: { tower_arrow: 1, tower_cannon: 1, tower_frost: 1, tower_shield: 1, tower_lightning: 1, tower_blade: 1 },
-    hero_shards: { tower_arrow: 6, tower_cannon: 4, tower_frost: 4, tower_shield: 4, tower_lightning: 5, tower_blade: 5 },
+    hero_levels: { tower_arrow: 1, tower_cannon: 1, tower_frost: 1, tower_shield: 1, tower_lightning: 1, tower_blade: 1, tower_poison: 1 },
+    hero_shards: { tower_arrow: 6, tower_cannon: 4, tower_frost: 4, tower_shield: 4, tower_lightning: 5, tower_blade: 5, tower_poison: 5 },
     active_lord_preset: 0,
     gear_levels: { amulet: 1, ring: 1, crown: 1, horn: 1, boots: 1, armor: 1 },
     totem_bag: [
@@ -334,8 +385,8 @@ function loadSave() {
     if (!raw) return defaults;
     const parsed = JSON.parse(raw);
     const merged = Object.assign({}, defaults, parsed, {
-      stars_by_level: Object.assign({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, parsed.stars_by_level || {}),
-      best_time_by_level: Object.assign({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, parsed.best_time_by_level || {}),
+      stars_by_level: Object.assign({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 }, parsed.stars_by_level || {}),
+      best_time_by_level: Object.assign({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 }, parsed.best_time_by_level || {}),
       milestone_claimed: Object.assign({}, parsed.milestone_claimed || {}),
       packs_bought: Object.assign({}, parsed.packs_bought || {}),
       daily_shop_slots: Array.isArray(parsed.daily_shop_slots) ? parsed.daily_shop_slots : [],
@@ -411,25 +462,32 @@ function getTuningVal(id, fallback) {
 }
 
 function showToast(text) {
+  if (!text) return;
   const now = performance.now();
-  const existing = state.toasts.find((t) => t.text === text && now - t.ts < 500);
-  if (existing) {
-    existing.ts = now;
+  if (state.activeToast && state.activeToast.text === text) {
+    state.activeToast.expiresAt = now + 1700;
     return;
   }
-  state.toasts.push({ text, ts: now });
-  if (state.toasts.length > 3) state.toasts.shift();
+  if (state.toastQueue.some((t) => t.text === text)) return;
+  state.toastQueue.push({ text });
+  if (state.toastQueue.length > 3) state.toastQueue.shift();
   renderToasts();
 }
 
 function renderToasts() {
   const now = performance.now();
-  state.toasts = state.toasts.filter((t) => now - t.ts < 2200);
+  if (state.activeToast && now >= state.activeToast.expiresAt) {
+    state.activeToast = null;
+  }
+  if (!state.activeToast && state.toastQueue.length > 0) {
+    const next = state.toastQueue.shift();
+    state.activeToast = { text: next.text, expiresAt: now + 1700 };
+  }
   DOM.toastStack.innerHTML = "";
-  for (const t of state.toasts) {
+  if (state.activeToast) {
     const div = document.createElement("div");
     div.className = "toast-item";
-    div.textContent = t.text;
+    div.textContent = state.activeToast.text;
     DOM.toastStack.appendChild(div);
   }
 }
@@ -459,6 +517,9 @@ async function preloadAllAssets() {
     ["bg_volcano", "assets/scenes/volcano_bg.jpg"],
     ["bg_abyss", "assets/scenes/abyss_bg.jpg"],
     ["bg_leviathan", "assets/scenes/leviathan_bg.jpg"],
+    ["bg_frost", "assets/scenes/frost_trench_bg.jpg"],
+    ["bg_clockwork", "assets/scenes/clockwork_ruins_bg.jpg"],
+    ["bg_astral", "assets/scenes/astral_abyss_bg.jpg"],
     ["home_ocean_bg", "assets/scenes/home_ocean_bg.jpg"],
     ["sanctuary_stage_bg", "assets/scenes/sanctuary_stage_bg.jpg"],
     ["gacha_stage", "assets/scenes/gacha_stage.jpg"],
@@ -473,6 +534,9 @@ async function preloadAllAssets() {
     ["mini_island_3", "assets/scenes/mini_island_3.png"],
     ["mini_island_4", "assets/scenes/mini_island_4.png"],
     ["mini_island_5", "assets/scenes/mini_island_5.png"],
+    ["mini_island_6", "assets/scenes/mini_island_6.png"],
+    ["mini_island_7", "assets/scenes/mini_island_7.png"],
+    ["mini_island_8", "assets/scenes/mini_island_8.png"],
     ["chest_purple", "assets/shared/chest_purple.png"],
     ["chest_orange", "assets/shared/chest_orange.png"],
     ["chest_red", "assets/shared/chest_red.png"],
@@ -487,6 +551,7 @@ async function preloadAllAssets() {
     ["tower_shield", "assets/items/tower_shield.png"],
     ["tower_lightning", "assets/items/tower_lightning.png"],
     ["tower_blade", "assets/items/tower_blade.png"],
+    ["tower_poison", "assets/items/tower_poison.png"],
     ["landmark_lighthouse", "assets/items/landmark_lighthouse.png"],
     ["lord_guardian", "assets/items/lord_guardian.png"],
     ["enemy_slime", "assets/items/enemy_slime.png"],
@@ -497,11 +562,17 @@ async function preloadAllAssets() {
     ["enemy_elite", "assets/items/enemy_elite.png"],
     ["enemy_siren_guard", "assets/items/enemy_siren_guard.png"],
     ["enemy_leviathan_eel", "assets/items/enemy_leviathan_eel.png"],
+    ["enemy_frost_crab", "assets/items/enemy_frost_crab.png"],
+    ["enemy_clockwork_turtle", "assets/items/enemy_clockwork_turtle.png"],
+    ["enemy_void_eel", "assets/items/enemy_void_eel.png"],
     ["enemy_boss", "assets/items/enemy_boss.png"],
     ["enemy_boss_tidal", "assets/items/enemy_boss_tidal.png"],
     ["enemy_boss_volcano", "assets/items/enemy_boss_volcano.png"],
     ["enemy_boss_abyss", "assets/items/enemy_boss_abyss.png"],
     ["enemy_boss_leviathan", "assets/items/enemy_boss_leviathan.png"],
+    ["enemy_boss_frost", "assets/items/enemy_boss_frost.png"],
+    ["enemy_boss_clockwork", "assets/items/enemy_boss_clockwork.png"],
+    ["enemy_boss_astral", "assets/items/enemy_boss_astral.png"],
     ["coin", "assets/shared/coin.png"],
     ["heart", "assets/shared/heart.png"],
     ["star", "assets/shared/star.png"],
@@ -621,7 +692,8 @@ function getEnemyDef(enemyId) {
 function getXpNeededForLevel(lvl) {
   const thresholds = config.economy.xp_thresholds || [140, 220, 310, 400, 500, 620, 750];
   const base = thresholds[Math.min(lvl - 1, thresholds.length - 1)];
-  return state.lordBuffId === "buff_war_academy" ? Math.round(base * 0.82) : base;
+  const discPct = getLordBuffNumbers().xpCostDiscountPct || 0;
+  return discPct > 0 ? Math.round(base * (1 - discPct / 100)) : base;
 }
 
 function computeMetaBonuses() {
@@ -667,28 +739,50 @@ function getTwoStarChance() {
   const table = config.economy.two_star_chances || [0, 0.12, 0.2, 0.28, 0.36, 0.44, 0.52, 0.6];
   const base = table[Math.min(state.lordLevel - 1, table.length - 1)];
   const metaBonus = computeMetaBonuses().twoStarPct / 100;
-  const buffBonus = state.lordBuffId === "buff_star_master" ? 0.06 + (state.lordLevel - 1) * 0.01 : 0;
+  const buffBonus = (getLordBuffNumbers().twoStarBonusPct || 0) / 100;
   return Math.min(0.85, base + metaBonus + buffBonus);
 }
 
 const WALL_UPGRADE_COSTS = [8, 12, 18, 26, 36];
+const WALL_TIER_THRESHOLDS = [0, 1, 2, 4, 6, 9];
+const WALL_TIER_CONFIGS = [
+  { tier: 0, frostName: "基础", reefName: "基础", iceCount: 2, iceCd: 3.2, frostDepth: 3.2, frostSlow: 0.24, frostVuln: 0, shatterR: 0, sandDepth: 3.2, sandArmorShred: 0.25, sandSlow: 0.10, sandVuln: 0, shieldRegenCd: 0, pulseCd: 5.0, critAssistCd: 99, spikeCount: 7, merlonCount: 7 },
+  { tier: 1, frostName: "启霜", reefName: "盾垒", iceCount: 4, iceCd: 2.8, frostDepth: 4.2, frostSlow: 0.30, frostVuln: 0.14, shatterR: 0, sandDepth: 4.0, sandArmorShred: 0.35, sandSlow: 0.14, sandVuln: 0.08, shieldRegenCd: 6.0, pulseCd: 4.4, critAssistCd: 0.65, spikeCount: 11, merlonCount: 9 },
+  { tier: 2, frostName: "霜域", reefName: "流沙", iceCount: 6, iceCd: 2.4, frostDepth: 5.0, frostSlow: 0.35, frostVuln: 0.18, shatterR: 1.65, sandDepth: 4.7, sandArmorShred: 0.48, sandSlow: 0.18, sandVuln: 0.12, shieldRegenCd: 5.2, pulseCd: 3.9, critAssistCd: 0.50, spikeCount: 13, merlonCount: 9 },
+  { tier: 3, frostName: "冰幕", reefName: "震地", iceCount: 8, iceCd: 2.1, frostDepth: 5.7, frostSlow: 0.40, frostVuln: 0.24, shatterR: 1.85, sandDepth: 5.3, sandArmorShred: 0.60, sandSlow: 0.22, sandVuln: 0.16, shieldRegenCd: 4.4, pulseCd: 3.4, critAssistCd: 0.38, spikeCount: 13, merlonCount: 11 },
+  { tier: 4, frostName: "极寒", reefName: "壁垒", iceCount: 10, iceCd: 1.85, frostDepth: 6.2, frostSlow: 0.45, frostVuln: 0.28, shatterR: 2.05, sandDepth: 5.8, sandArmorShred: 0.72, sandSlow: 0.26, sandVuln: 0.20, shieldRegenCd: 3.8, pulseCd: 3.0, critAssistCd: 0.28, spikeCount: 15, merlonCount: 11 },
+  { tier: 5, frostName: "天灾", reefName: "海皇", iceCount: 12, iceCd: 1.65, frostDepth: 6.5, frostSlow: 0.50, frostVuln: 0.34, shatterR: 2.25, sandDepth: 6.2, sandArmorShred: 0.85, sandSlow: 0.32, sandVuln: 0.24, shieldRegenCd: 3.2, pulseCd: 2.6, critAssistCd: 0.20, spikeCount: 15, merlonCount: 11 },
+];
+
+function getWallTierInfo(energy) {
+  let tier = 0;
+  for (let i = WALL_TIER_THRESHOLDS.length - 1; i >= 0; i--) {
+    if (energy >= WALL_TIER_THRESHOLDS[i]) {
+      tier = i;
+      break;
+    }
+  }
+  const nextPts = tier < WALL_TIER_THRESHOLDS.length - 1 ? WALL_TIER_THRESHOLDS[tier + 1] : null;
+  return { tier, energy, nextPts, cfg: WALL_TIER_CONFIGS[tier] };
+}
+
 const WALL_DEFS = {
   frost: {
     id: "frost",
     name: "冰墙",
-    tag: "控场 / 冰火",
-    baseDesc: "每3.5秒墙前铺设霜带，减速逼近海怪",
-    linkDesc: "寒霜祭司进前排连墙位：霜带加宽且大招冷却-12%",
-    heroName: "寒霜祭司 (1x1)",
+    tag: "寒霜领域流",
+    baseDesc: "前排6格为祭司连位：铺设寒霜冻土（24%减速）并齐射2枚冰锥",
+    linkDesc: "前排摆寒霜祭司升1~5阶：常驻深蓝霜域（最高34%易伤）+ 碎冰爆裂 + 齐射4~12冰锥",
+    heroName: "寒霜祭司 (1x1 冰系)",
     targetTowerId: "tower_frost",
   },
   reef: {
     id: "reef",
     name: "礁岩墙",
-    tag: "护盾 / 盾箭",
-    baseDesc: "每波自动提供 +1 护盾，稳扛突发漏怪",
-    linkDesc: "潮汐铁卫进前排连墙位：破盾触发礁岩反震击退",
-    heroName: "潮汐铁卫 (1x2)",
+    tag: "流沙盾反流",
+    baseDesc: "前排6格为铁卫连位：每波保底1盾，墙前铺浅层流沙削甲25%并在破盾时震退敌军",
+    linkDesc: "前排摆潮汐铁卫升1~5阶：扩至全滩碎石流沙区（全体减甲35%~85%）、叠满6层金盾光环与重型盾反震波",
+    heroName: "潮汐铁卫 (1x2 盾系)",
     targetTowerId: "tower_shield",
   },
 };
@@ -707,17 +801,25 @@ function getWallUpgradeCost(lv) {
 }
 
 function isWallLinkCell(r, c) {
-  return r === 0 && (c === 1 || c === 4);
+  return r === 0;
 }
 
 function isUnitLinkedToWall(unit, wallId = getActiveWallId()) {
   if (!unit) return false;
   const targetId = WALL_DEFS[wallId]?.targetTowerId;
   if (!targetId || unit.tower_id !== targetId) return false;
-  return unit.anchorR === 0 && (unit.anchorC === 1 || unit.anchorC === 4);
+  return unit.anchorR === 0;
 }
 
-const MINE_SHELL_SPECS = new Set(["tower_arrow", "tower_lightning", "tower_blade"]);
+function getWallHeroMatchInfo(wallId = getActiveWallId()) {
+  const wd = WALL_DEFS[wallId] || WALL_DEFS.frost;
+  const squad = getActiveHeroPool();
+  const inSquad = squad.includes(wd.targetTowerId);
+  const shortHeroName = wd.targetTowerId === "tower_frost" ? "寒霜祭司" : "潮汐铁卫";
+  return { wallId: wd.id, wd, targetTowerId: wd.targetTowerId, shortHeroName, inSquad };
+}
+
+const MINE_SHELL_SPECS = new Set(["tower_arrow", "tower_lightning", "tower_blade", "tower_poison"]);
 const MINE_REEF_SPECS = new Set(["tower_frost", "tower_shield", "tower_cannon"]);
 
 function isMineHeroSpecialty(heroId, route) {
@@ -757,114 +859,181 @@ function getMineStats(routeOverride = null, garrisonOverride = null) {
   return { route, garrison, cap, hourlyRate, elapsedSec, pendingAmt, shardPacks, timeToFullText, heroRates };
 }
 
-function getLordBuffNumbers() {
-  const lv = state.lordLevel;
-  const id = state.lordBuffId;
+function getLordBuffDef(buffId) {
+  return (config?.lord?.buffs || []).find((b) => b.buff_id === buffId) || null;
+}
+
+function fmtBuffPct(v) {
+  const n = Number(v) || 0;
+  return Number.isInteger(n) ? String(n) : Number(n.toFixed(2)).toString();
+}
+
+function getLordBuffNumbers(buffId = state.lordBuffId, lvInput = state.lordLevel) {
+  const lv = Math.max(1, Number(lvInput) || 1);
+  const id = buffId || "buff_arrow_wind";
+  const def = getLordBuffDef(id);
+  const p = def?.params || {};
   if (id === "buff_arrow_wind") {
-    const spdPct = 8 + (lv - 1) * 2;
-    const arrowCritPct = 10 + (lv - 1) * 2;
+    const spdPct = (p.spdBase ?? 8) + (lv - 1) * (p.spdPerLv ?? 2);
+    const arrowCritPct = (p.arrowCritBase ?? 10) + (lv - 1) * (p.arrowCritPerLv ?? 2);
+    const allDmgPct = Math.min(p.allDmgCap ?? 36, Math.round((lv - 1) * (p.allDmgPerLv ?? 2.5)));
+    const desc = allDmgPct > 0
+      ? `全军攻速 +${fmtBuffPct(spdPct)}% · 箭系暴击 +${fmtBuffPct(arrowCritPct)}% · 全伤 +${fmtBuffPct(allDmgPct)}%`
+      : `全军攻速 +${fmtBuffPct(spdPct)}% · 箭系暴击 +${fmtBuffPct(arrowCritPct)}%`;
     return {
-      name: "疾风猎手",
-      shortTag: `疾风+${spdPct}%速`,
-      detailText: `速+${spdPct}% · 箭暴+${arrowCritPct}%`,
+      buffId: id,
+      name: def?.name || "疾风猎手",
+      shortTag: `疾风+${fmtBuffPct(spdPct)}%速`,
+      cardDesc: desc,
+      detailText: desc,
       spdPct,
       arrowCritPct,
-      allDmgPct: Math.min(36, Math.round((lv - 1) * 2.5)),
+      allDmgPct,
     };
   }
   if (id === "buff_element_melt") {
-    const elemDmgPct = 12 + (lv - 1) * 3;
-    const meltMult = Number((1.35 + (lv - 1) * 0.03).toFixed(2));
+    const elemDmgPct = (p.elemDmgBasePct ?? 12) + (lv - 1) * (p.elemDmgPerLvPct ?? 3);
+    const meltMult = Number(((p.meltMultBase ?? 1.35) + (lv - 1) * (p.meltMultPerLv ?? 0.03)).toFixed(2));
+    const desc = `冰火伤害 +${fmtBuffPct(elemDmgPct)}% · 融化倍率 ${meltMult.toFixed(2)}x`;
     return {
-      name: "冰火元素",
-      shortTag: `冰火+${elemDmgPct}%伤`,
-      detailText: `元素伤+${elemDmgPct}% · 融化${meltMult}x`,
+      buffId: id,
+      name: def?.name || "冰火元素",
+      shortTag: `冰火+${fmtBuffPct(elemDmgPct)}%伤`,
+      cardDesc: desc,
+      detailText: desc,
       elemDmgPct,
       meltMult,
     };
   }
   if (id === "buff_tide_bastion") {
-    const shieldCdrPct = 10 + (lv - 1) * 2.5;
-    const thornDmg = 55 + (lv - 1) * 22;
+    const openingShieldSet = p.openingShieldSet ?? 2;
+    const shieldSpdPct = Number(((p.shieldSpdBasePct ?? 10) + (lv - 1) * (p.shieldSpdPerLvPct ?? 2.5)).toFixed(2));
+    const shieldUltCdrPct = Number(((p.shieldUltCdrBasePct ?? 5) + (lv - 1) * (p.shieldUltCdrPerLvPct ?? 1.25)).toFixed(2));
+    const thornDmg = (p.thornBaseDmg ?? 55) + (lv - 1) * (p.thornPerLvDmg ?? 22);
+    const desc = `开局护盾设为 ${openingShieldSet} · 盾攻速 +${fmtBuffPct(shieldSpdPct)}% · 大招冷 -${fmtBuffPct(shieldUltCdrPct)}% · 反伤 ${thornDmg}`;
     return {
-      name: "珊瑚铁壁",
-      shortTag: `铁壁-${shieldCdrPct}%冷`,
-      detailText: `盾冷却-${shieldCdrPct}% · 反伤${thornDmg}`,
-      shieldCdrPct,
+      buffId: id,
+      name: def?.name || "珊瑚铁壁",
+      shortTag: `铁壁${openingShieldSet}盾/-${fmtBuffPct(shieldUltCdrPct)}%冷`,
+      cardDesc: desc,
+      detailText: desc,
+      openingShieldSet,
+      shieldSpdPct,
+      shieldUltCdrPct,
+      shieldCdrPct: shieldSpdPct,
       thornDmg,
     };
   }
   if (id === "buff_gold_merchant") {
-    const clearGoldBonus = 15 + (lv - 1) * 3;
+    const summonDiscPctVal = p.summonDiscountPct ?? 12;
+    const clearGoldBonus = (p.clearGoldBase ?? 15) + (lv - 1) * (p.clearGoldPerLv ?? 3);
+    const allDmgPct = (lv - 1) * (p.allDmgPerLv ?? 2);
+    const desc = allDmgPct > 0
+      ? `抽签费 -${fmtBuffPct(summonDiscPctVal)}% · 过波额外 +${clearGoldBonus} 银币 · 全伤 +${fmtBuffPct(allDmgPct)}%`
+      : `抽签费 -${fmtBuffPct(summonDiscPctVal)}% · 过波额外 +${clearGoldBonus} 银币`;
     return {
-      name: "珊瑚海商",
+      buffId: id,
+      name: def?.name || "珊瑚海商",
       shortTag: `海商+${clearGoldBonus}币`,
-      detailText: `抽签-12% · 过波+${clearGoldBonus}币`,
-      summonDiscountPct: 0.12,
+      cardDesc: desc,
+      detailText: desc,
+      summonDiscountPct: summonDiscPctVal / 100,
+      summonDiscountPctDisplay: summonDiscPctVal,
       clearGoldBonus,
-      allDmgPct: (lv - 1) * 2,
+      allDmgPct,
     };
   }
   if (id === "buff_rapid_volley") {
-    const arrowCritPct = 8 + (lv - 1) * 2;
-    const critMultBonus = Number((0.25 + (lv - 1) * 0.05).toFixed(2));
+    const arrowCritPct = (p.arrowCritBase ?? 8) + (lv - 1) * (p.arrowCritPerLv ?? 2);
+    const critMultBonusPct = (p.critMultBonusBasePct ?? 25) + (lv - 1) * (p.critMultBonusPerLvPct ?? 5);
+    const critMultBonus = Number((critMultBonusPct / 100).toFixed(2));
+    const xpGainBonusPct = p.xpGainBonusPct ?? 18;
+    const desc = `箭暴伤额外 +${fmtBuffPct(critMultBonusPct)}% · 箭暴 +${fmtBuffPct(arrowCritPct)}% · 经验 +${fmtBuffPct(xpGainBonusPct)}%`;
     return {
-      name: "飓风连弦",
-      shortTag: `连弦+${Math.round(critMultBonus * 100)}%暴伤`,
-      detailText: `箭暴伤+${Math.round(critMultBonus * 100)}% · 经验+18%`,
+      buffId: id,
+      name: def?.name || "飓风连弦",
+      shortTag: `连弦+${fmtBuffPct(critMultBonusPct)}%暴伤`,
+      cardDesc: desc,
+      detailText: desc,
       arrowCritPct,
+      critMultBonusPct,
       critMultBonus,
-      xpGainMult: 1.18,
+      xpGainBonusPct,
+      xpGainMult: Number((1 + xpGainBonusPct / 100).toFixed(2)),
     };
   }
   if (id === "buff_frost_tide") {
-    const slowVulnPct = 18 + (lv - 1) * 2;
+    const slowVulnPct = (p.slowVulnBasePct ?? 18) + (lv - 1) * (p.slowVulnPerLvPct ?? 2);
+    const slowDurBonus = p.slowDurBonusSec ?? 0.7;
+    const desc = `减速易伤额外 +${fmtBuffPct(slowVulnPct)}% · 减速时长 +${slowDurBonus}秒`;
     return {
-      name: "深海寒流",
-      shortTag: `寒流+${slowVulnPct}%易伤`,
-      detailText: `减速易伤+${slowVulnPct}% · 冰缓加长`,
+      buffId: id,
+      name: def?.name || "深海寒流",
+      shortTag: `寒流+${fmtBuffPct(slowVulnPct)}%易伤`,
+      cardDesc: desc,
+      detailText: desc,
+      slowVulnPct,
       slowVulnBonus: slowVulnPct / 100,
-      slowDurBonus: 0.7,
+      slowDurBonus,
     };
   }
   if (id === "buff_star_master") {
-    const starBoostPct = 35 + (lv - 1) * 4;
+    const starBoostPct = (p.starBoostBasePct ?? 35) + (lv - 1) * (p.starBoostPerLvPct ?? 4);
+    const twoStarBonusPct = (p.twoStarBonusBasePct ?? 6) + (lv - 1) * (p.twoStarBonusPerLvPct ?? 1);
+    const desc = `相邻星标增益 +${fmtBuffPct(starBoostPct)}% · 2星率额外 +${fmtBuffPct(twoStarBonusPct)}%`;
     return {
-      name: "星标匠师",
-      shortTag: `星标+${starBoostPct}%`,
-      detailText: `相邻星标+${starBoostPct}% · 2星率提升`,
+      buffId: id,
+      name: def?.name || "星标匠师",
+      shortTag: `星标+${fmtBuffPct(starBoostPct)}%`,
+      cardDesc: desc,
+      detailText: desc,
+      starBoostPct,
       starBoostMult: 1 + starBoostPct / 100,
+      twoStarBonusPct,
     };
   }
   if (id === "buff_lava_pierce") {
-    const heavyBonusPct = 22 + (lv - 1) * 4;
+    const armorIgnorePct = p.armorIgnorePct ?? 55;
+    const heavyBonusPct = (p.heavyBonusBasePct ?? 22) + (lv - 1) * (p.heavyBonusPerLvPct ?? 4);
+    const desc = `全军无视 ${fmtBuffPct(armorIgnorePct)}% 护甲 · 重甲/精英/首领 +${fmtBuffPct(heavyBonusPct)}%伤`;
     return {
-      name: "熔岩碎甲",
-      shortTag: `碎甲+${heavyBonusPct}%`,
-      detailText: `双倍破甲 · 重甲与首领+${heavyBonusPct}%伤`,
+      buffId: id,
+      name: def?.name || "熔岩碎甲",
+      shortTag: `碎甲+${fmtBuffPct(heavyBonusPct)}%`,
+      cardDesc: desc,
+      detailText: desc,
       superPierce: true,
+      armorIgnorePct,
+      heavyBonusPct,
       heavyBonusMult: 1 + heavyBonusPct / 100,
     };
   }
-  const allDmgPct = 6 + (lv - 1) * 2.5;
+  const xpCostDiscountPct = p.xpCostDiscountPct ?? 18;
+  const flatSummonDiscount = p.flatSummonDiscount ?? 6;
+  const allDmgPct = Number(((p.allDmgBasePct ?? 6) + (lv - 1) * (p.allDmgPerLvPct ?? 2.5)).toFixed(2));
+  const desc = `升级经验 -${fmtBuffPct(xpCostDiscountPct)}% · 抽签费 -${flatSummonDiscount} · 全伤 +${fmtBuffPct(allDmgPct)}%`;
   return {
-    name: "海岛军校",
-    shortTag: `军校+${Math.round(allDmgPct)}%伤`,
-    detailText: `升级经验-18% · 全伤+${Math.round(allDmgPct)}%`,
+    buffId: id,
+    name: def?.name || "海岛军校",
+    shortTag: `军校+${fmtBuffPct(allDmgPct)}%伤`,
+    cardDesc: desc,
+    detailText: desc,
+    xpCostDiscountPct,
+    flatSummonDiscount,
     allDmgPct,
-    flatSummonDiscount: 6,
   };
 }
 
 function computeBackpackContext(unitsOverride = null) {
   const unitList = unitsOverride || state.placedUnits;
-  const counts = { arrow: 0, fire: 0, frost: 0, shield: 0, lightning: 0, blade: 0 };
+  const counts = { arrow: 0, fire: 0, frost: 0, shield: 0, lightning: 0, blade: 0, poison: 0 };
   const starModsByUid = new Map();
   const starPins = [];
   const linkDetails = [];
   const wallId = getActiveWallId();
   const wallLinkedUids = new Set();
   const wallLinks = [];
+  let wallEnergy = 0;
   const unitByUid = new Map(unitList.map((u) => [u.uid, u]));
   const cellOcc = new Map();
 
@@ -877,25 +1046,31 @@ function computeBackpackContext(unitsOverride = null) {
     starModsByUid.set(u.uid, {
       dmgBonus: 0,
       spdBonus: 0,
+      ultCdrBonus: 0,
       critBonus: 0,
       splashBonus: 0,
       ricochet: false,
       fastShield: false,
+      poisonCoated: false,
       labels: [],
     });
   }
 
-  // 稀有策略相邻加成：冰+火 / 盾+箭 / 电+冰 / 火+刃
+  // 稀有策略相邻加成：冰+火 / 盾+箭 / 电+冰 / 火+刃 / 毒+箭 / 毒+冰
   const seenPairs = new Set();
   let meltLinkCount = 0;
   let shieldArrowLinkCount = 0;
   let shockLinkCount = 0;
   let blazeLinkCount = 0;
+  let toxArrowLinkCount = 0;
+  let iceToxLinkCount = 0;
   const linkTitleMap = {
     melt: "冰火淬炼",
     shieldArrow: "铁壁护射",
     shock: "感电超导",
     blaze: "炽刃破甲",
+    toxArrow: "毒矢淬锋",
+    iceTox: "冰毒蚀骨",
   };
 
   for (const u of unitList) {
@@ -925,6 +1100,7 @@ function computeBackpackContext(unitsOverride = null) {
     let hasArrowNb = false;
     let hasLightningNb = false;
     let hasBladeNb = false;
+    let hasPoisonNb = false;
     let hasLv4ShieldNb = false;
 
     for (const [nbUid, midPt] of neighbors.entries()) {
@@ -950,6 +1126,14 @@ function computeBackpackContext(unitsOverride = null) {
         specialPair = "blaze";
         if (defB.faction === "fire") hasFireNb = true;
         if (defB.faction === "blade") hasBladeNb = true;
+      } else if ((defA.faction === "poison" && defB.faction === "arrow") || (defA.faction === "arrow" && defB.faction === "poison")) {
+        specialPair = "toxArrow";
+        if (defB.faction === "poison") hasPoisonNb = true;
+        if (defB.faction === "arrow") hasArrowNb = true;
+      } else if ((defA.faction === "poison" && defB.faction === "frost") || (defA.faction === "frost" && defB.faction === "poison")) {
+        specialPair = "iceTox";
+        if (defB.faction === "poison") hasPoisonNb = true;
+        if (defB.faction === "frost") hasFrostNb = true;
       }
       if (defB.faction === "shield" && nb.level >= 4) {
         hasLv4ShieldNb = true;
@@ -975,7 +1159,9 @@ function computeBackpackContext(unitsOverride = null) {
           if (specialPair === "melt") meltLinkCount += 1;
           else if (specialPair === "shieldArrow") shieldArrowLinkCount += 1;
           else if (specialPair === "shock") shockLinkCount += 1;
-          else blazeLinkCount += 1;
+          else if (specialPair === "blaze") blazeLinkCount += 1;
+          else if (specialPair === "toxArrow") toxArrowLinkCount += 1;
+          else iceToxLinkCount += 1;
         }
       }
     }
@@ -989,11 +1175,20 @@ function computeBackpackContext(unitsOverride = null) {
       modA.spdBonus += 0.18;
       modA.labels.push("元素共鸣:冷却-18%");
     }
+    if (defA.faction === "frost" && hasPoisonNb) {
+      modA.dmgBonus += 0.18;
+      modA.labels.push("冰毒蚀骨:+18%冰伤/双倍蚀毒");
+    }
     if (defA.faction === "arrow" && hasShieldNb) {
       modA.spdBonus += 0.18;
       modA.critBonus += 0.12;
       modA.ricochet = true;
       modA.labels.push("铁壁护射:+18%速/+12%暴/风刃弹射");
+    }
+    if (defA.faction === "arrow" && hasPoisonNb) {
+      modA.critBonus += 0.10;
+      modA.poisonCoated = true;
+      modA.labels.push("毒矢淬锋:+10%暴/风箭叠毒");
     }
     if (defA.faction === "shield" && hasArrowNb) {
       modA.fastShield = true;
@@ -1012,51 +1207,92 @@ function computeBackpackContext(unitsOverride = null) {
       modA.spdBonus += 0.14;
       modA.labels.push("炽刃协同:+14%攻速");
     }
+    if (defA.faction === "poison" && hasArrowNb) {
+      modA.spdBonus += 0.14;
+      modA.labels.push("毒矢淬锋:+14%攻速");
+    }
+    if (defA.faction === "poison" && hasFrostNb) {
+      modA.ultCdrBonus += 0.18;
+      modA.labels.push("冰毒蚀骨:冷却-18%/双倍蚀毒");
+    }
     if (hasLv4ShieldNb && defA.faction !== "shield") {
       modA.spdBonus += 0.2;
       modA.labels.push("海皇圣盾:+20%攻速");
     }
     if (isUnitLinkedToWall(u, wallId)) {
       wallLinkedUids.add(u.uid);
+      wallEnergy += Math.max(1, u.level || 1);
       wallLinks.push({ uid: u.uid, x: centerA.x, y: centerA.y, wallY: (config?.map?.seawall_y || 9.65) - 0.1 });
       linkDetails.push({
         pairKey: `wall:${wallId}:${u.uid}`,
         uidA: u.uid,
         uidB: 0,
         kind: wallId === "frost" ? "wallFrost" : "wallReef",
-        label: wallId === "frost" ? "冰墙霜带" : "礁岩反震",
+        label: wallId === "frost" ? "冰墙升阶" : "礁岩升阶",
         x1: centerA.x,
         y1: centerA.y,
         x2: centerA.x,
         y2: (config?.map?.seawall_y || 9.65) - 0.08,
       });
       if (wallId === "frost") {
-        modA.spdBonus += 0.12;
-        modA.labels.push("冰墙共鸣:广域霜带/冷却-12%");
+        modA.ultCdrBonus += 0.12;
+        modA.labels.push(`前排冰墙充能+${Math.max(1, u.level || 1)}/冷却-12%`);
       } else {
         modA.fastShield = true;
-        modA.labels.push("礁岩共鸣:破盾触发礁岩反震");
+        modA.labels.push(`前排礁岩充能+${Math.max(1, u.level || 1)}/震退反冲`);
       }
     }
   }
 
+  const wallTierInfo = getWallTierInfo(wallEnergy);
+  const wallTier = wallTierInfo.tier;
+  const wallTierCfg = wallTierInfo.cfg;
+  const wallAuraUids = new Set();
+
+  // 全队流派共振光环：随前排专属兵种阶数逐级增强
+  if (wallTier >= 1) {
+    for (const u of unitList) {
+      const def = getTowerDef(u.tower_id);
+      const m = starModsByUid.get(u.uid);
+      if (!def || !m) continue;
+      if (wallId === "frost" && (def.faction === "frost" || def.faction === "fire" || def.faction === "lightning")) {
+        wallAuraUids.add(u.uid);
+        m.dmgBonus += 0.08 + wallTier * 0.04;
+        m.labels.push(`冰墙${wallTier}阶:+${Math.round((0.08 + wallTier * 0.04) * 100)}%元素伤`);
+      } else if (wallId === "reef" && (u.anchorR === 0 || def.faction === "shield" || def.faction === "arrow" || def.faction === "blade")) {
+        wallAuraUids.add(u.uid);
+        m.spdBonus += 0.10 + wallTier * 0.04;
+        m.critBonus += 0.07 + wallTier * 0.03;
+        m.labels.push(`金盾光环${wallTier}阶:+${Math.round((0.10 + wallTier * 0.04) * 100)}%速`);
+      }
+    }
+  }
+
+  const wallHeroMatch = getWallHeroMatchInfo(wallId);
+  const tierName = wallId === "frost" ? wallTierCfg.frostName : wallTierCfg.reefName;
+  const progTxt = wallTierInfo.nextPts !== null ? `(${wallEnergy}/${wallTierInfo.nextPts})` : "(满阶)";
   const chips = [];
   chips.push({
     cls: wallId === "frost" ? "frost" : "shield",
-    text: wallId === "frost"
-      ? (wallLinkedUids.size > 0 ? "冰墙·广域霜带" : "冰墙·基础霜带")
-      : (wallLinkedUids.size > 0 ? "礁岩·反震就绪" : "礁岩·每波+1盾"),
+    text: wallTier > 0
+      ? `${wallId === "frost" ? "冰墙" : "礁岩"}·${wallTier}阶${tierName}${progTxt}`
+      : wallHeroMatch.inSquad
+        ? `${wallId === "frost" ? "冰墙" : "礁岩"}·0阶(前排摆${wallHeroMatch.shortHeroName})`
+        : `${wallId === "frost" ? "冰墙" : "礁岩"}·缺${wallHeroMatch.shortHeroName}`,
   });
   if (meltLinkCount > 0) chips.push({ cls: "combo", text: `冰火淬炼 x${meltLinkCount}` });
   if (shieldArrowLinkCount > 0) chips.push({ cls: "shield", text: `铁壁护射 x${shieldArrowLinkCount}` });
   if (shockLinkCount > 0) chips.push({ cls: "frost", text: `感电超导 x${shockLinkCount}` });
   if (blazeLinkCount > 0) chips.push({ cls: "fire", text: `炽刃破甲 x${blazeLinkCount}` });
+  if (toxArrowLinkCount > 0) chips.push({ cls: "poison", text: `毒矢淬锋 x${toxArrowLinkCount}` });
+  if (iceToxLinkCount > 0) chips.push({ cls: "poison", text: `冰毒蚀骨 x${iceToxLinkCount}` });
   if (counts.arrow >= 2) chips.push({ cls: "arrow", text: `${counts.arrow}箭·疾风` });
   if (counts.fire >= 2) chips.push({ cls: "fire", text: `${counts.fire}火·燎原` });
   if (counts.frost >= 2) chips.push({ cls: "frost", text: `${counts.frost}冰·极寒` });
   if (counts.shield >= 2) chips.push({ cls: "shield", text: `${counts.shield}盾·铁壁` });
   if (counts.lightning >= 2) chips.push({ cls: "frost", text: `${counts.lightning}电·雷暴` });
   if (counts.blade >= 2) chips.push({ cls: "arrow", text: `${counts.blade}刃·连斩` });
+  if (counts.poison >= 2) chips.push({ cls: "poison", text: `${counts.poison}毒·蚀骨` });
 
   return {
     counts,
@@ -1066,8 +1302,13 @@ function computeBackpackContext(unitsOverride = null) {
     linkDetails,
     wallId,
     wallLinkedUids,
+    wallAuraUids,
     wallLinkCount: wallLinkedUids.size,
     wallLinks,
+    wallEnergy,
+    wallTier,
+    wallTierCfg,
+    wallNextPts: wallTierInfo.nextPts,
     arrowPair: counts.arrow >= 2,
     arrowTri: counts.arrow >= 3,
     firePair: counts.fire >= 2,
@@ -1076,6 +1317,8 @@ function computeBackpackContext(unitsOverride = null) {
     shieldPair: counts.shield >= 2,
     shockPair: shockLinkCount > 0,
     blazePair: blazeLinkCount > 0,
+    toxArrowPair: toxArrowLinkCount > 0,
+    iceToxPair: iceToxLinkCount > 0,
     shieldArrowCombo: shieldArrowLinkCount > 0 || (counts.shield >= 1 && counts.arrow >= 1),
   };
 }
@@ -1089,6 +1332,7 @@ function getTowerStats(unit, bpCtx = null) {
   const starMod = s.starModsByUid.get(unit.uid) || {
     dmgBonus: 0,
     spdBonus: 0,
+    ultCdrBonus: 0,
     critBonus: 0,
     splashBonus: 0,
     ricochet: false,
@@ -1114,13 +1358,22 @@ function getTowerStats(unit, bpCtx = null) {
   if (def.faction === "fire" && s.firePair) {
     splashRadius *= s.fireTri ? 1.25 : 1.15;
   }
-  if (def.faction === "shield" && b.shieldCdrPct) {
-    spdMult += b.shieldCdrPct / 100;
+  if (def.faction === "shield" && (b.shieldSpdPct || b.shieldCdrPct)) {
+    spdMult += (b.shieldSpdPct ?? b.shieldCdrPct) / 100;
+  }
+  if (unit.anchorR === 0 && state.enemies.some((e) => e.enemy_id === "enemy_boss_frost")) {
+    spdMult = Math.max(0.45, spdMult - 0.12);
   }
 
   const cdArr = def.ultimate_cd_levels || [8.5, 7.8, 7.0, 6.2];
   let ultMaxCd = cdArr[Math.min(unit.level - 1, cdArr.length - 1)] || 8.0;
-  const cdrFactor = Math.max(0.65, 1 - starMod.spdBonus * 0.5 - ((def.faction === "shield" && b.shieldCdrPct) ? b.shieldCdrPct / 200 : 0));
+  const shieldUltCdrFrac = def.faction === "shield"
+    ? (b.shieldUltCdrPct !== undefined ? b.shieldUltCdrPct / 100 : (b.shieldCdrPct ? b.shieldCdrPct / 200 : 0))
+    : 0;
+  const cdrFactor = Math.max(
+    0.55,
+    1 - (starMod.ultCdrBonus || 0) - starMod.spdBonus * 0.5 - shieldUltCdrFrac
+  );
   ultMaxCd = Math.max(3.5, Math.round(ultMaxCd * cdrFactor * 10) / 10);
 
   return {
@@ -1146,6 +1399,7 @@ function getTowerStats(unit, bpCtx = null) {
     critMult: (s.arrowPair && def.faction === "arrow" ? 1.7 : 1.5) + (def.faction === "arrow" ? b.critMultBonus || 0 : 0),
     ricochet: Boolean(starMod.ricochet),
     fastShield: Boolean(starMod.fastShield),
+    poisonCoated: Boolean(starMod.poisonCoated),
     starLabels: starMod.labels,
   };
 }
@@ -1161,13 +1415,15 @@ function getSummonCost() {
 
 // --- 游戏重置与开局流派 Buff ---
 function resetGame(opts = {}) {
-  if (opts.seed !== undefined && window.__GAME_TEST__?.setSeed) {
-    window.__GAME_TEST__.setSeed(opts.seed);
-  }
+  
   if (opts.levelId !== undefined) {
     state.currentLevelId = Math.max(1, Math.min(config?.levels?.length || 1, Number(opts.levelId) || 1));
   }
   const lvl = getActiveLevelDef();
+  const bossWaveDef = getActiveWaves().find((w) => w.is_boss_wave);
+  const bossGrp = bossWaveDef?.groups?.find((g) => String(g.enemy_id || "").includes("boss"));
+  if (bossGrp?.enemy_id) sound.preloadBossAudio(bossGrp.enemy_id);
+  sound.setAmbienceLevel(false);
   state.scene = "gameplay";
   state.phase = "LORD_PICK";
   state.paused = false;
@@ -1179,8 +1435,20 @@ function resetGame(opts = {}) {
   state.maxLives = getTuningVal("base_lives", config.lord.fixed_wall_hp) + meta.wallHp;
   state.lives = state.maxLives;
   state.wallShield = getActiveWallId() === "reef" ? 1 : 0;
-  state.frostStripTimer = 1.6;
-  state.frostStripActive = 1.6;
+  state.frostStripTimer = 3.8;
+  state.frostStripActive = 2.4;
+  state.frostDepthVisual = 3.2;
+  state.wallFreezeSweep = 0;
+  state.wallLinkPulses = [];
+  state.pendingWallShowcase = false;
+  state.firstFrostShowcaseDone = false;
+  state.frostBurstCd = 0;
+  state.wallVolleyTimer = 2.2;
+  state.wallAssistCd = 0;
+  state.reefPulseTimer = 4.2;
+  state.reefShieldRegenTimer = 5.5;
+  state.reefWaves = [];
+  if (DOM.bottomTray) DOM.bottomTray.classList.remove("hidden");
   state.lordLevel = 1;
   state.xp = 0;
   state.buffRerollLeft = 1;
@@ -1210,8 +1478,22 @@ function resetGame(opts = {}) {
   const initialUnlocked = new Set(initialList);
   const fullOrder = config.map.unlock_order || [];
   const filteredUnlockOrder = fullOrder.filter((id) => !initialUnlocked.has(id));
+  const unlockLvMap = new Map();
+  let nextLv = 2;
+  for (const sid of filteredUnlockOrder) {
+    if (unlockLvMap.has(sid)) continue;
+    unlockLvMap.set(sid, nextLv);
+    const spMeta = config.map.build_spots.find((s) => s.spot_id === sid);
+    if (spMeta && (spMeta.r === 0 || spMeta.r === 1)) {
+      const twinId = `sp_${spMeta.r === 0 ? 1 : 0}_${spMeta.c}`;
+      if (filteredUnlockOrder.includes(twinId) && !initialUnlocked.has(twinId) && !unlockLvMap.has(twinId)) {
+        unlockLvMap.set(twinId, nextLv);
+      }
+    }
+    nextLv += 1;
+  }
   state.spots = config.map.build_spots.map((sp) => {
-    const orderIdx = filteredUnlockOrder.indexOf(sp.spot_id);
+    const mappedLv = unlockLvMap.get(sp.spot_id);
     return {
       spot_id: sp.spot_id,
       r: sp.r,
@@ -1220,7 +1502,7 @@ function resetGame(opts = {}) {
       y: sp.y,
       row: sp.row || "front",
       unlocked: initialUnlocked.has(sp.spot_id),
-      unlockLevel: orderIdx >= 0 ? orderIdx + 2 : 1,
+      unlockLevel: mappedLv || 1,
       unitUid: null,
     };
   });
@@ -1228,15 +1510,29 @@ function resetGame(opts = {}) {
   state.enemies = [];
   state.projectiles = [];
   state.magmaZones = [];
+  state.poisonZones = [];
   state.fxRings = [];
   state.fxArcs = [];
   state.fxFlashes = [];
   state.fxSlashes = [];
+  state.fxBolts = [];
+  state.fxWhirlwinds = [];
+  state.fxGroundDecals = [];
+  state.fxKnockbacks = [];
   state.particles = [];
   state.flyCoins = [];
   state.popTexts = [];
   state.surgeBannerTimer = 0;
   state.bossWarningFired = false;
+  state.bossEntranceTimer = 0;
+  state.lastCritPopAt = 0;
+  state.lastStatusPopAt = {};
+  state.toastQueue = [];
+  state.activeToast = null;
+  state.justLandedDrawIdx = -1;
+  state.justLandedTimer = 0;
+  state.justMergedDrawIdx = -1;
+  state.justMergedTimer = 0;
   state.eliteWaveWarned = {};
   state.killsTotal = 0;
   state.killsByEnemy = {};
@@ -1244,6 +1540,13 @@ function resetGame(opts = {}) {
   state.shakeTimer = 0;
   state.onboardingDone = false;
   state.toasts = [];
+  state.prevWallLinkCount = 0;
+  state.prevWallTier = 0;
+  state.wallLinkFeedbackShown = false;
+  state.wallUnlinkFeedbackShown = false;
+  state.lastSlotResultText = "";
+  state.lastSlotMatchType = "";
+  state.lastLethalEnemy = null;
 
   closeAllModals();
   closeSpotPopover();
@@ -1289,15 +1592,31 @@ function rollOpeningBuffChoices(levelId, excludeIds = []) {
   return src.slice(0, 3);
 }
 
+const BUFF_THEME_MAP = {
+  buff_arrow_wind: "arrow",
+  buff_gold_merchant: "merchant",
+  buff_rapid_volley: "arrow",
+  buff_frost_tide: "frost",
+  buff_element_melt: "element",
+  buff_tide_bastion: "shield",
+  buff_star_master: "star",
+  buff_lava_pierce: "fire",
+  buff_war_academy: "drill",
+};
+
 function renderLordPickCards(choices) {
   state.offeredBuffIds = choices.map((c) => c.buff_id);
   DOM.lordPickList.innerHTML = "";
   choices.forEach((b, idx) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `perk-card rarity-${b.rarity}`;
+    const theme = b.theme || BUFF_THEME_MAP[b.buff_id] || "frost";
+    btn.className = `perk-card theme-${theme}`;
     btn.dataset.testid = `lord-pick-${idx}`;
-    btn.innerHTML = `<div class="perk-head"><span class="perk-name">${b.name}</span><span class="perk-badge">${b.rarity_label}</span></div><div class="perk-desc">${b.base_desc}</div>`;
+    btn.dataset.buffId = b.buff_id;
+    const lv1Desc = getLordBuffNumbers(b.buff_id, 1).cardDesc;
+    const tIcon = THEME_ICON_MAP[theme] || "assets/icons/star.svg";
+    btn.innerHTML = `<div class="perk-head"><span class="perk-title-wrap"><img src="${tIcon}?v=${ASSET_VER}" alt="" class="perk-ico" /><span class="perk-name">${b.name}</span></span><span class="perk-badge">${b.rarity_label}</span></div><div class="perk-desc">${lv1Desc}</div>`;
     btn.addEventListener("click", () => {
       sound.unlock();
       pickOpeningLordBuff(idx);
@@ -1312,11 +1631,7 @@ function renderLordPickCards(choices) {
 
 function openOpeningLordPicker() {
   DOM.lobbyScreen.classList.add("hidden");
-  const lvl = getActiveLevelDef();
-  const waveCnt = (lvl.waves && lvl.waves.length) || config.waves.length;
-  if (DOM.lordPickStageBadge) {
-    DOM.lordPickStageBadge.textContent = `第 ${lvl.level_id} 关 · ${lvl.name}（${waveCnt}波）`;
-  }
+  if (DOM.bottomTray) DOM.bottomTray.classList.add("hidden");
 
   renderLordPickCards(rollOpeningBuffChoices(state.currentLevelId));
   DOM.lordPickModal.classList.remove("hidden");
@@ -1327,14 +1642,17 @@ function pickOpeningLordBuff(idx) {
   const b = (chosenId && config.lord.buffs.find((it) => it.buff_id === chosenId)) || config.lord.buffs[idx];
   if (!b) return false;
   state.lordBuffId = b.buff_id;
-  if (b.buff_id === "buff_tide_bastion") {
-    state.wallShield = 2;
+  const chosenNums = getLordBuffNumbers(b.buff_id, state.lordLevel);
+  if (chosenNums.openingShieldSet !== undefined) {
+    state.wallShield = chosenNums.openingShieldSet;
   }
   DOM.lordPickModal.classList.add("hidden");
+  if (DOM.bottomTray) DOM.bottomTray.classList.remove("hidden");
   state.phase = "PREP";
   state.waitingFirstUnit = state.currentLevelId === 1;
   state.prepTimer = getTuningVal("wave_prep_sec", config.economy.wave_prep_sec);
   sound.playPerk();
+  sound.playBgm("battle");
   syncHud();
   return true;
 }
@@ -1347,6 +1665,8 @@ function openLobby() {
   DOM.pauseMiniBar.classList.add("hidden");
   DOM.waveSurgeBanner.classList.add("hidden");
   DOM.bossHpWrap.classList.add("hidden");
+  sound.stopBossChargeScrape();
+  sound.playBgm("lobby");
   renderLobby();
   DOM.lobbyScreen.classList.remove("hidden");
 }
@@ -1362,11 +1682,24 @@ function getUnclaimedBestiaryCount() {
 }
 
 function getIdleRewardInfo() {
+  const cleared7 = (saveData?.stars_by_level?.[7] || 0) > 0 || state.currentLevelId >= 8;
+  const cleared6 = (saveData?.stars_by_level?.[6] || 0) > 0 || state.currentLevelId >= 7;
+  const cleared5 = (saveData?.stars_by_level?.[5] || 0) > 0 || state.currentLevelId >= 6;
   const cleared4 = (saveData?.stars_by_level?.[4] || 0) > 0 || state.currentLevelId >= 5;
   const cleared3 = (saveData?.stars_by_level?.[3] || 0) > 0 || state.currentLevelId >= 4;
   const baseRate = config?.meta?.idle_shells_per_min || config?.meta?.mine_rate_per_min || 3;
-  const rate = cleared4 ? Math.max(baseRate, 4.83) : cleared3 ? Math.max(baseRate, 4.0) : baseRate;
-  const cap = cleared4 ? 220 : cleared3 ? 170 : (config?.meta?.idle_max_cap || config?.meta?.mine_max_cap || 120);
+  const rate = cleared7
+    ? Math.max(baseRate, 7.0)
+    : cleared6
+    ? Math.max(baseRate, 6.17)
+    : cleared5
+    ? Math.max(baseRate, 5.5)
+    : cleared4
+    ? Math.max(baseRate, 4.83)
+    : cleared3
+    ? Math.max(baseRate, 4.0)
+    : baseRate;
+  const cap = cleared7 ? 320 : cleared6 ? 280 : cleared5 ? 250 : cleared4 ? 220 : cleared3 ? 170 : (config?.meta?.idle_max_cap || config?.meta?.mine_max_cap || 120);
   const shardEvery = config?.meta?.idle_shard_every_min || 10;
   const totemEvery = config?.meta?.idle_totem_every_min || 30;
   const elapsedSec = Math.max(0, Math.floor((Date.now() - (saveData.mine_last_ts || Date.now())) / 1000));
@@ -1523,7 +1856,7 @@ function claimIdleRewards() {
   }
   saveData.mine_last_ts = Date.now();
   persistSave();
-  sound.playCoin();
+  sound.playChestOpen();
   if (DOM.idleRewardModal) DOM.idleRewardModal.classList.add("hidden");
   openGachaRevealModal(`挂机巡逻收获（累计 ${info.elapsedText}）`, drops, 0);
   renderLobby();
@@ -1550,7 +1883,7 @@ function performQuickSweep() {
   saveData.hero_shards[h1] = (saveData.hero_shards[h1] || 0) + 5;
   saveData.hero_shards[h2] = (saveData.hero_shards[h2] || 0) + 5;
   persistSave();
-  sound.playUltimate();
+  sound.playChestOpen();
   if (DOM.idleRewardModal) DOM.idleRewardModal.classList.add("hidden");
   openGachaRevealModal("快速巡逻收获！", [
     { sprite: "assets/shared/coin.png", qtyText: `+${bonusShells}`, label: "珊瑚贝壳", rarity: "orange" },
@@ -1698,7 +2031,7 @@ function performHeroGacha(pullCount) {
   }
 
   persistSave();
-  sound.playUltimate();
+  sound.playGachaReveal(pullCount >= 10 || drops.some((d) => d.isUp));
   openGachaRevealModal(
     `珊瑚秘藏开启！ · 距本期 UP 保底还差 ${pityMax - (saveData.gacha_pity || 0)} 抽`,
     drops,
@@ -1799,7 +2132,7 @@ function openHeroDetailModal(towerId) {
     saveData.shells -= req.shellsNeed;
     saveData.hero_levels[towerId] = req.lv + 1;
     persistSave();
-    sound.playLevelUp();
+    sound.playGearForge();
     openHeroDetailModal(towerId);
     renderLobby();
   });
@@ -1830,8 +2163,12 @@ function openTerritoryDrawer(kind) {
       const wd = WALL_DEFS[wKey];
       const isActive = activeWall === wKey;
       const isFrost = wKey === "frost";
+      const match = getWallHeroMatchInfo(wKey);
+      const squadHintHtml = match.inSquad
+        ? `<div class="wall-card-status is-ready" data-testid="wall-squad-status-${wKey}">出征已带${match.shortHeroName} · 可连墙共鸣</div>`
+        : `<button class="wall-equip-btn" data-equip-wall-hero="${wKey}" data-testid="btn-wall-equip-${wKey}" type="button">出征缺${match.shortHeroName} · 点此一键编入</button>`;
       return `
-        <div class="wall-card ${isActive ? "active" : ""} ${isFrost ? "is-frost" : "is-reef"}" data-testid="wall-card-${wKey}">
+        <div class="wall-card ${isActive ? "active" : ""} ${isFrost ? "is-frost" : "is-reef"}" data-testid="wall-card-${wKey}" data-hero-in-squad="${match.inSquad ? "true" : "false"}">
           <div class="wall-card-head">
             <span class="wall-card-name">${wd.name}</span>
             <span class="wall-card-tag">${wd.tag}</span>
@@ -1839,6 +2176,7 @@ function openTerritoryDrawer(kind) {
           <div class="wall-card-row"><strong>基础：</strong>${wd.baseDesc}</div>
           <div class="wall-card-row"><strong>连墙：</strong>${wd.linkDesc}</div>
           <div class="wall-card-row"><strong>支持兵种：</strong>${wd.heroName}</div>
+          ${squadHintHtml}
           <button class="wall-card-switch ${isActive ? "is-using" : ""}" data-select-wall="${wKey}" data-testid="btn-select-wall-${wKey}" type="button" ${isActive ? "disabled" : ""}>${isActive ? "出战中" : `切换${wd.name}`}</button>
         </div>`;
     };
@@ -1859,7 +2197,7 @@ function openTerritoryDrawer(kind) {
       saveData.reefs -= cost;
       saveData.wall_common_lv = lv + 1;
       persistSave();
-      sound.playLevelUp();
+      sound.playGearForge();
       openTerritoryDrawer("wall");
       renderLobby();
     });
@@ -1870,6 +2208,33 @@ function openTerritoryDrawer(kind) {
         saveData.active_wall_id = wKey;
         persistSave();
         sound.playPlace();
+        const match = getWallHeroMatchInfo(wKey);
+        if (!match.inSquad) {
+          showToast(`已切换${match.wd.name}：可点上方「一键编入${match.shortHeroName}」触发完整流派`);
+        }
+        openTerritoryDrawer("wall");
+        renderLobby();
+      });
+    });
+    DOM.territoryDrawerBody.querySelectorAll("[data-equip-wall-hero]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const wKey = btn.dataset.equipWallHero;
+        const match = getWallHeroMatchInfo(wKey);
+        if (!match || match.inSquad) return;
+        const pIdx = saveData.active_hero_preset || 0;
+        if (!Array.isArray(saveData.hero_presets?.[pIdx])) return;
+        const curPool = saveData.hero_presets[pIdx].slice(0, 4);
+        let replaceIdx = 3;
+        if (curPool[3] === "tower_frost" || curPool[3] === "tower_shield") {
+          const altIdx = curPool.findIndex((id) => id !== "tower_frost" && id !== "tower_shield");
+          if (altIdx >= 0) replaceIdx = altIdx;
+        }
+        curPool[replaceIdx] = match.targetTowerId;
+        saveData.hero_presets[pIdx] = curPool;
+        saveData.active_wall_id = wKey;
+        persistSave();
+        sound.playPlace();
+        showToast(`已将${match.shortHeroName}编入当前出征阵容并选用${match.wd.name}`);
         openTerritoryDrawer("wall");
         renderLobby();
       });
@@ -2085,6 +2450,9 @@ function renderLobby() {
       3: "assets/scenes/mini_island_3.png",
       4: "assets/scenes/mini_island_4.png",
       5: "assets/scenes/mini_island_5.png",
+      6: "assets/scenes/mini_island_6.png",
+      7: "assets/scenes/mini_island_7.png",
+      8: "assets/scenes/mini_island_8.png",
     };
     const bossSpriteMap = {
       1: "assets/items/enemy_boss.png",
@@ -2092,6 +2460,9 @@ function renderLobby() {
       3: "assets/items/enemy_boss_volcano.png",
       4: "assets/items/enemy_boss_abyss.png",
       5: "assets/items/enemy_boss_leviathan.png",
+      6: "assets/items/enemy_boss_frost.png",
+      7: "assets/items/enemy_boss_clockwork.png",
+      8: "assets/items/enemy_boss_astral.png",
     };
     if (DOM.dioramaIslandImg) {
       DOM.dioramaIslandImg.src = `${miniIslandMap[lvl.level_id] || miniIslandMap[1]}?v=${ASSET_VER}`;
@@ -2101,13 +2472,19 @@ function renderLobby() {
     }
     DOM.campaignStageTitle.textContent = `第 ${lvl.level_id} 关 · ${lvl.name}`;
     DOM.campaignStageBoss.textContent = `${wavesCnt}波 · 首领 ${lvl.boss_name}`;
+    if (DOM.campaignStageThreat) DOM.campaignStageThreat.textContent = lvl.threat_hint || "";
     if (DOM.campaignPowerVal) DOM.campaignPowerVal.textContent = String(power);
     if (DOM.btnCampaignWall) {
       const wId = getActiveWallId();
       const wLv = getWallCommonLv();
-      DOM.btnCampaignWall.textContent = `当前城墙：${WALL_DEFS[wId].name} Lv.${wLv} · 切换`;
+      const match = getWallHeroMatchInfo(wId);
+      DOM.btnCampaignWall.textContent = match.inSquad
+        ? `当前城墙：${WALL_DEFS[wId].name} Lv.${wLv} · 切换`
+        : `当前城墙：${WALL_DEFS[wId].name} Lv.${wLv} · 缺${match.shortHeroName}`;
+      DOM.btnCampaignWall.dataset.wallMissingHero = match.inSquad ? "false" : "true";
       DOM.btnCampaignWall.classList.toggle("is-frost", wId === "frost");
       DOM.btnCampaignWall.classList.toggle("is-reef", wId === "reef");
+      DOM.btnCampaignWall.classList.toggle("is-missing-hero", !match.inSquad);
     }
 
     const chestStyleMap = {
@@ -2153,7 +2530,7 @@ function renderLobby() {
           drops.push({ sprite: "assets/shared-kit/icons/key.png", qtyText: "+1", label: "招募券", rarity: "purple", isUp: true });
         }
         persistSave();
-        sound.playCoin();
+        sound.playChestOpen();
         openGachaRevealModal(`第 ${lvl.level_id} 关 · ${starReq} 星里程碑宝箱开启！`, drops, 0);
         renderLobby();
       });
@@ -2347,7 +2724,7 @@ function renderLobby() {
             saveData.totem_presets[pIdx][state.selectedGearSlot] = t.uid;
           }
           persistSave();
-          sound.playPlace();
+          sound.playTotemMerge();
           renderLobby();
         });
         DOM.lordBagGrid.appendChild(cell);
@@ -2536,6 +2913,7 @@ function gotoScene(name) {
   if (name === "lobby") {
     openLobby();
   } else if (name === "win") {
+    if (DOM.bottomTray) DOM.bottomTray.classList.add("hidden");
     state.waveIndex = getActiveWaves().length - 1;
     state.killsTotal = Math.max(state.killsTotal, 75);
     for (const e of config.enemies) {
@@ -2543,9 +2921,11 @@ function gotoScene(name) {
     }
     triggerVictory();
   } else if (name === "fail") {
+    if (DOM.bottomTray) DOM.bottomTray.classList.add("hidden");
     state.lives = 0;
     triggerDefeat();
   } else if (name === "figures") {
+    if (DOM.bottomTray) DOM.bottomTray.classList.remove("hidden");
     state.scene = "figures";
     state.paused = true;
     renderFiguresOverlay();
@@ -2555,10 +2935,13 @@ function gotoScene(name) {
     pickOpeningLordBuff(0);
     state.paused = false;
   } else if (name === "level") {
+    if (DOM.bottomTray) DOM.bottomTray.classList.remove("hidden");
     state.scene = "gameplay";
     if (state.phase === "LORD_PICK") pickOpeningLordBuff(0);
+    sound.playBgm("battle");
     state.paused = false;
   } else {
+    if (DOM.bottomTray) DOM.bottomTray.classList.remove("hidden");
     state.scene = "gameplay";
     if (state.phase === "VICTORY" || state.phase === "DEFEAT") resetGame();
     else state.paused = false;
@@ -2605,16 +2988,26 @@ function gainXp(amount) {
     need = getXpNeededForLevel(state.lordLevel);
 
     const chancePct = Math.round(getTwoStarChance() * 100);
-    const nextUnlockSpot =
-      state.spots.find((s) => !s.unlocked && s.unlockLevel === state.lordLevel) ||
-      state.spots.find((s) => !s.unlocked);
-    const unlockedCount = state.spots.filter((s) => s.unlocked).length;
+    let newlyUnlocked = state.spots.filter((s) => !s.unlocked && s.unlockLevel <= state.lordLevel);
+    if (newlyUnlocked.length === 0) {
+      const fallback = state.spots.find((s) => !s.unlocked);
+      if (fallback) newlyUnlocked = [fallback];
+    }
 
-    if (nextUnlockSpot) {
-      nextUnlockSpot.unlocked = true;
-      state.fxRings.push({ x: nextUnlockSpot.x, y: nextUnlockSpot.y, maxR: 1.4, color: "#34d399", life: 0.65, maxLife: 0.65 });
-      pushPopText(nextUnlockSpot.x, nextUnlockSpot.y - 0.35, "扩包+1格", "#10b981");
-      showSurgeBanner(`领主 Lv.${state.lordLevel} · 背包扩至 ${unlockedCount + 1}/18格 · 2星率 ${chancePct}%`, false, 2.2);
+    if (newlyUnlocked.length > 0) {
+      for (const sp of newlyUnlocked) {
+        sp.unlocked = true;
+        state.fxRings.push({ x: sp.x, y: sp.y, maxR: 1.4, color: "#34d399", life: 0.65, maxLife: 0.65 });
+      }
+      const firstSp = newlyUnlocked[0];
+      const unlockedNow = state.spots.filter((s) => s.unlocked).length;
+      if (newlyUnlocked.length >= 2) {
+        pushPopText(firstSp.x, firstSp.y + 0.4, "整列扩包+2格", "#10b981");
+        showSurgeBanner(`领主 Lv.${state.lordLevel} · 开放前两排整列 (${unlockedNow}/18格) · 2星率 ${chancePct}%`, false, 2.2);
+      } else {
+        pushPopText(firstSp.x, firstSp.y - 0.35, "扩包+1格", "#10b981");
+        showSurgeBanner(`领主 Lv.${state.lordLevel} · 背包扩至 ${unlockedNow}/18格 · 2星率 ${chancePct}%`, false, 2.2);
+      }
     } else {
       state.gold += 20;
       showSurgeBanner(`领主 Lv.${state.lordLevel} · 2星率 ${chancePct}% · +20币`, false, 2.0);
@@ -2648,6 +3041,10 @@ function resetSlotReelsVisual() {
     el.className = "slot-reel";
     el.innerHTML = `<span class="reel-q">?</span>`;
   });
+  if (DOM.slotMarquee) {
+    DOM.slotMarquee.querySelectorAll(".marquee-badge").forEach((b) => b.classList.remove("is-hit"));
+  }
+  if (DOM.slotResultLabel) DOM.slotResultLabel.textContent = "";
 }
 
 function renderReelCell(reelIdx, towerId, mode = "idle") {
@@ -2655,7 +3052,8 @@ function renderReelCell(reelIdx, towerId, mode = "idle") {
   if (!el) return;
   const def = getTowerDef(towerId);
   if (!def) return;
-  el.className = `slot-reel ${mode === "spin" ? "spinning" : mode === "winner" ? "winner" : ""}`;
+  const cls = mode === "spin" ? "spinning" : mode === "winner" ? "winner" : mode === "dimmed" ? "dimmed" : "";
+  el.className = `slot-reel ${cls}`.trim();
   el.innerHTML = `<img src="${def.sprite}?v=${ASSET_VER}" alt="${def.name}" /><span class="reel-shape">${def.shape_label}</span>`;
 }
 
@@ -2744,7 +3142,10 @@ function advanceSlotSpin(dt) {
   sp.tickClock += dt;
 
   const shouldStep = sp.tickClock >= 0.06;
-  if (shouldStep) sp.tickClock = 0;
+  if (shouldStep) {
+    sp.tickClock = 0;
+    sound.playSlotTick();
+  }
 
   for (let i = 0; i < 3; i++) {
     if (sp.elapsed >= sp.stopTimes[i]) {
@@ -2761,10 +3162,26 @@ function advanceSlotSpin(dt) {
 
   if (sp.elapsed >= sp.duration) {
     for (let i = 0; i < 3; i++) {
-      const isWin = sp.matchType === "jackpot" || (sp.matchType === "pair" && sp.reels[i] === sp.finalTowerId) || (sp.matchType === "single" && i === 1);
-      renderReelCell(i, sp.reels[i], isWin ? "winner" : "stopped");
+      const isWin = sp.matchType === "jackpot"
+        ? true
+        : sp.matchType === "pair"
+        ? sp.reels[i] === sp.finalTowerId
+        : i === 1;
+      renderReelCell(i, sp.reels[i], isWin ? "winner" : "dimmed");
     }
     state.drawTray[sp.drawIdx] = createDrawUnitData(sp.finalTowerId, sp.finalLevel, sp.cost);
+    const wonDef = getTowerDef(sp.finalTowerId);
+    const matchLabel = sp.matchType === "jackpot" ? "3连升星" : sp.matchType === "pair" ? "2连锁定" : "中格抽中";
+    state.lastSlotMatchType = sp.matchType;
+    state.lastSlotResultText = `${matchLabel} · ${sp.finalLevel}星${wonDef ? wonDef.name : ""}`;
+    if (DOM.slotMarquee) {
+      DOM.slotMarquee.querySelectorAll(".marquee-badge").forEach((b) => {
+        b.classList.toggle("is-hit", b.dataset.match === sp.matchType);
+      });
+    }
+    if (DOM.slotResultLabel) {
+      DOM.slotResultLabel.textContent = state.lastSlotResultText;
+    }
     if (sp.matchType === "jackpot") {
       sound.playUltimate();
     } else if (sp.finalLevel >= 2) {
@@ -2788,6 +3205,49 @@ function findAnySpotForShape(w, h) {
     }
   }
   return { r: 0, c: 0, valid: false };
+}
+
+function checkWallLinkTransitionFeedback() {
+  const bp = computeBackpackContext();
+  const prev = state.prevWallLinkCount || 0;
+  const cur = bp.wallLinkCount || 0;
+  const prevT = state.prevWallTier || 0;
+  const curT = bp.wallTier || 0;
+  state.prevWallLinkCount = cur;
+  state.prevWallTier = curT;
+  const wName = bp.wallId === "frost" ? "冰墙" : "礁岩墙";
+  const tName = bp.wallId === "frost" ? bp.wallTierCfg.frostName : bp.wallTierCfg.reefName;
+
+  // P0-1: 第二个寒霜祭司落到前排时的专属联动演出（双束连墙 -> 墙体结霜 -> 霜域扩张 -> 冰锥齐射呈现）
+  if (bp.wallId === "frost" && bp.wallLinks.length >= 2 && !state.firstFrostShowcaseDone && state.scene === "gameplay") {
+    state.firstFrostShowcaseDone = true;
+    const wy = (config.map.seawall_y || 9.65) - 0.1;
+    state.wallLinkPulses = state.wallLinkPulses || [];
+    for (const wl of bp.wallLinks) {
+      state.wallLinkPulses.push({ x1: wl.x, y1: wl.y, x2: wl.x, y2: wl.wallY, color: "#22d3ee", life: 0.8, maxLife: 0.8 });
+    }
+    state.wallFreezeSweep = 0.85;
+    state.frostStripActive = Math.max(state.frostStripActive, 3.6);
+    state.pendingWallShowcase = true;
+    state.wallVolleyTimer = Math.min(state.wallVolleyTimer, 0.34);
+    state.fxRings.push({ x: 5.0, y: wy, maxR: 2.8, color: "#67e8f9", life: 0.52, maxLife: 0.52, kind: "frost" });
+    pushPopText(5.0, wy - 0.65, "冰墙联动 · 霜域扩张!", "#22d3ee", 3);
+    sound.playWallFrostLink();
+  } else if (curT > prevT && state.scene === "gameplay") {
+    const wy = (config.map.seawall_y || 9.65) - 0.65;
+    if (bp.wallId === "frost") state.wallFreezeSweep = Math.max(state.wallFreezeSweep || 0, 0.55);
+    pushPopText(5.0, wy, `${wName}${curT}阶·${tName}!`, bp.wallId === "frost" ? "#22d3ee" : "#fbbf24", 3);
+    state.fxRings.push({ x: 5.0, y: config.map.seawall_y || 9.65, maxR: 2.2 + curT * 0.4, color: bp.wallId === "frost" ? "#67e8f9" : "#fde047", life: 0.45, maxLife: 0.45 });
+    if (bp.wallId === "frost") {
+      sound.playWallFrostLink();
+    } else {
+      sound.playReefShockwave();
+    }
+  }
+  if (prev === 0 && cur > 0 && !state.wallLinkFeedbackShown) {
+    state.wallLinkFeedbackShown = true;
+    showToast(bp.wallId === "frost" ? "前排连霜激活 · 放2位寒霜扩展全滩霜域" : "前排连盾激活 · 铁卫触发流沙减甲与震退");
+  }
 }
 
 function resolveRandomEvolveOnBoard(targetUnit, consumedUnit, anchorR, anchorC, freedDrawIdx = null) {
@@ -2829,6 +3289,7 @@ function resolveRandomEvolveOnBoard(targetUnit, consumedUnit, anchorR, anchorC, 
       ultFreezeTimer: 0,
       paralyzeTimer: 0,
       recoil: 1,
+      mergeCelebrateTimer: 0.95,
       attackCount: 0,
       damageDealt: (targetUnit.damageDealt || 0) + (consumedUnit?.damageDealt || 0),
       kills: (targetUnit.kills || 0) + (consumedUnit?.kills || 0),
@@ -2843,8 +3304,9 @@ function resolveRandomEvolveOnBoard(targetUnit, consumedUnit, anchorR, anchorC, 
   const traySlot = freedDrawIdx !== null ? freedDrawIdx : state.drawTray.findIndex((s) => s === null);
   if (traySlot >= 0) {
     state.drawTray[traySlot] = createDrawUnitData(evolvedId, newLevel, investedSum);
+    state.justMergedDrawIdx = traySlot;
+    state.justMergedTimer = 0.65;
     sound.playMerge();
-    showToast(`随机进化出 ${newLevel}星 ${def.name} (${def.shape_label})，当前背包放不下已存入暂存位`);
     return true;
   }
   return false;
@@ -2897,15 +3359,15 @@ function deployDrawToCell(drawIdx, hitR, hitC) {
         kills: 0,
       });
       syncCellOccupancy();
+      checkWallLinkTransitionFeedback();
       state.selectedDrawIdx = null;
       sound.playPlace();
-      showToast(`已替换上阵，原【${oldDef.name}】自动回到暂存位`);
       markOnboardingProgress();
       syncHud();
       renderDrawTray();
       return true;
     }
-    showToast(`此处空间放不下 ${unit.w}x${unit.h} 替换【${getTowerDef(targetUnit.tower_id).name}】`);
+    showToast(`此处放不下 ${unit.w}x${unit.h} 替换`);
     return false;
   }
 
@@ -2936,6 +3398,7 @@ function deployDrawToCell(drawIdx, hitR, hitC) {
   };
   state.placedUnits.push(placed);
   syncCellOccupancy();
+  checkWallLinkTransitionFeedback();
   state.drawTray[drawIdx] = null;
   state.selectedDrawIdx = null;
   state.waitingFirstUnit = false;
@@ -2957,16 +3420,12 @@ function mergeDrawSlots(fromIdx, toIdx) {
   }
   const newLevel = b.level + 1;
   const evolvedId = pickEqualRandomTowerId(false);
-  const def = getTowerDef(evolvedId);
   state.drawTray[toIdx] = createDrawUnitData(evolvedId, newLevel, a.invested + b.invested);
   state.drawTray[fromIdx] = null;
   state.selectedDrawIdx = null;
+  state.justMergedDrawIdx = toIdx;
+  state.justMergedTimer = 0.65;
   sound.playMerge();
-  showToast(
-    newLevel === 4
-      ? `暂存槽满星随机觉醒：4星 ${def.name} (${def.shape_label})`
-      : `2合1随机进化：${newLevel}星 ${def.faction_label}·${def.name} (${def.shape_label})`
-  );
   renderDrawTray();
   return true;
 }
@@ -2980,6 +3439,7 @@ function moveOrMergeBoardUnit(fromUid, hitR, hitC) {
     // 同种同星 2 合 1 -> 变成高 1 星随机兵种
     if (targetUnit.tower_id === src.tower_id && targetUnit.level === src.level && targetUnit.level < 4) {
       resolveRandomEvolveOnBoard(targetUnit, src, targetUnit.anchorR, targetUnit.anchorC, null);
+      checkWallLinkTransitionFeedback();
       syncHud();
       renderDrawTray();
       return true;
@@ -2994,6 +3454,7 @@ function moveOrMergeBoardUnit(fromUid, hitR, hitC) {
       src.anchorR = tr;
       src.anchorC = tc;
       syncCellOccupancy();
+      checkWallLinkTransitionFeedback();
       sound.playPlace();
       syncHud();
       return true;
@@ -3011,6 +3472,7 @@ function moveOrMergeBoardUnit(fromUid, hitR, hitC) {
   src.anchorR = snap.r;
   src.anchorC = snap.c;
   syncCellOccupancy();
+  checkWallLinkTransitionFeedback();
   sound.playPlace();
   syncHud();
   return true;
@@ -3034,6 +3496,7 @@ function stashPlacedUnitToTray(uid) {
   };
   state.placedUnits = state.placedUnits.filter((u) => u.uid !== uid);
   syncCellOccupancy();
+  checkWallLinkTransitionFeedback();
   closeSpotPopover();
   sound.playPlace();
   syncHud();
@@ -3049,6 +3512,7 @@ function sellPlacedUnit(uid) {
   state.gold += refund;
   state.placedUnits = state.placedUnits.filter((u) => u.uid !== uid);
   syncCellOccupancy();
+  checkWallLinkTransitionFeedback();
   closeSpotPopover();
   sound.playCoin();
   showToast(`已回收腾出 ${unit.w}x${unit.h} 格位，返还 ${refund} 银币`);
@@ -3058,15 +3522,13 @@ function sellPlacedUnit(uid) {
 
 function onUnitMergedFx(gx, gy, evolved) {
   const def = getTowerDef(evolved.tower_id);
-  state.fxRings.push({ x: gx, y: gy, maxR: 1.5, color: "#ffd166", life: 0.45, maxLife: 0.45 });
-  spawnBurstParticles(gx, gy, "#ffd166", 10);
-  pushPopText(gx, gy - 0.45, `${evolved.level}星 ${def.name}`, "#f59e0b");
+  state.fxRings.push({ x: gx, y: gy, maxR: 1.65, color: "#ffd166", life: 0.48, maxLife: 0.48 });
+  spawnBurstParticles(gx, gy, "#fde047", 12, "spark");
+  pushPopText(gx, gy - 0.5, `升至${evolved.level}星 ${def.name}`, "#f59e0b", 2);
   if (evolved.level >= 4) {
     sound.playUltimate();
-    showToast(`满星觉醒！4星 ${def.name} 解锁【${def.ultimate_name}】`);
   } else {
     sound.playMerge();
-    showToast(`2合1升星：${evolved.level}星 ${def.name}（占地 ${evolved.w}x${evolved.h}）`);
   }
   markOnboardingProgress();
 }
@@ -3076,7 +3538,8 @@ function markOnboardingProgress() {
 }
 
 function pushPopText(gx, gy, text, color, priority = 1) {
-  if (state.popTexts.length >= 12) {
+  const maxPop = 7;
+  if (state.popTexts.length >= maxPop) {
     let evictIdx = -1;
     let lowestPrio = Infinity;
     for (let i = 0; i < state.popTexts.length; i++) {
@@ -3092,27 +3555,81 @@ function pushPopText(gx, gy, text, color, priority = 1) {
       return;
     }
   }
-  const jitter = (rand() - 0.5) * 0.4;
-  state.popTexts.push({ x: gx + jitter, y: gy, text, color, priority, life: 0.85, maxLife: 0.85 });
+  const jitter = (rand() - 0.5) * 0.28;
+  state.popTexts.push({ x: gx + jitter, y: gy, text, color, priority, life: 0.78, maxLife: 0.78 });
+}
+
+function pushStatusPopText(gx, gy, key, text, color, priority = 2, cooldownSec = 0.95) {
+  const nowSec = state.animClock || 0;
+  state.lastStatusPopAt = state.lastStatusPopAt || {};
+  if (nowSec - (state.lastStatusPopAt[key] || -99) < cooldownSec) return;
+  state.lastStatusPopAt[key] = nowSec;
+  pushPopText(gx, gy, text, color, priority);
 }
 
 function spawnBurstParticles(gx, gy, color, count = 6, kind = "spark") {
   for (let i = 0; i < count; i++) {
-    if (state.particles.length >= 100) state.particles.shift();
+    if (state.particles.length >= 160) state.particles.shift();
     const ang = rand() * Math.PI * 2;
-    const spd = 0.8 + rand() * 2.1;
+    const spd = kind === "smoke" ? 0.4 + rand() * 1.1 : 1.0 + rand() * 2.6;
     state.particles.push({
       x: gx,
       y: gy,
       vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd,
+      vy: Math.sin(ang) * spd - (kind === "smoke" || kind === "flame" ? 0.55 : 0),
+      rot: rand() * Math.PI * 2,
+      vRot: (rand() - 0.5) * 10,
       color,
       kind,
-      size: 2 + rand() * 2.4,
-      life: 0.25 + rand() * 0.25,
-      maxLife: 0.5,
+      size: kind === "smoke" ? 3.5 + rand() * 3.5 : 2.2 + rand() * 2.8,
+      life: kind === "smoke" ? 0.35 + rand() * 0.25 : 0.24 + rand() * 0.26,
+      maxLife: kind === "smoke" ? 0.6 : 0.5,
     });
   }
+}
+
+function spawnLightningBolt(x1, y1, x2, y2, opts = {}) {
+  const segs = opts.segments || 6;
+  const jitter = opts.jitter || 0.36;
+  const pts = [{ x: x1, y: y1 }];
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.max(0.01, Math.hypot(dx, dy));
+  const nx = -dy / len;
+  const ny = dx / len;
+  for (let s = 1; s < segs; s++) {
+    const t = s / segs;
+    const off = (rand() - 0.5) * 2 * jitter;
+    pts.push({ x: x1 + dx * t + nx * off, y: y1 + dy * t + ny * off });
+  }
+  pts.push({ x: x2, y: y2 });
+  const branches = [];
+  if (opts.branch) {
+    const midIdx = Math.max(1, Math.floor(pts.length * 0.45));
+    const anchor = pts[midIdx];
+    const bAng = Math.atan2(dy, dx) + (rand() < 0.5 ? 0.75 : -0.75);
+    const bLen = Math.min(1.2, len * 0.45);
+    const mx = anchor.x + Math.cos(bAng) * bLen * 0.5 + (rand() - 0.5) * 0.2;
+    const my = anchor.y + Math.sin(bAng) * bLen * 0.5 + (rand() - 0.5) * 0.2;
+    branches.push([anchor, { x: mx, y: my }, { x: anchor.x + Math.cos(bAng) * bLen, y: anchor.y + Math.sin(bAng) * bLen }]);
+  }
+  state.fxBolts = state.fxBolts || [];
+  if (state.fxBolts.length >= 28) state.fxBolts.shift();
+  state.fxBolts.push({
+    points: pts,
+    branches,
+    color: opts.color || "#6366f1",
+    coreColor: opts.coreColor || "#f8fafc",
+    width: opts.width || 3.2,
+    life: opts.life || 0.26,
+    maxLife: opts.life || 0.26,
+  });
+}
+
+function spawnGroundDecal(x, y, radius, kind) {
+  state.fxGroundDecals = state.fxGroundDecals || [];
+  if (state.fxGroundDecals.length >= 22) state.fxGroundDecals.shift();
+  state.fxGroundDecals.push({ x, y, radius, kind, rot: rand() * Math.PI * 2, life: 1.6, maxLife: 1.6 });
 }
 
 // --- 兵种详情、放回暂存与回收浮层 ---
@@ -3209,34 +3726,43 @@ function launchWaveIndex(idx) {
     remaining: g.count,
     interval: g.spawn_interval,
     nextAt: g.delay_sec,
+    spawn_mode: g.spawn_mode || "",
+    flankToggle: 0,
   }));
 
-  if (idx > 0 && getActiveWallId() === "reef") {
-    state.wallShield = Math.min(6, (state.wallShield || 0) + 1);
-    pushPopText(5.0, (config.map.seawall_y || 9.65) - 0.55, "礁岩护盾 +1", "#fbbf24", 2);
+  if (idx > 0 && getActiveWallId() === "reef" && (state.wallShield || 0) < 1) {
+    state.wallShield = 1;
+    pushPopText(5.0, (config.map.seawall_y || 9.65) - 0.55, "礁岩护盾补满", "#fbbf24", 2);
   }
 
+  sound.setAmbienceLevel(true);
   if (waveDef.is_boss_wave) {
-    showSurgeBanner(waveDef.title, true, 2.8);
-    sound.playBossAlarm();
+    if (state.currentLevelId !== 1) {
+      showSurgeBanner(waveDef.title, true, 2.2);
+    }
   } else {
-    showSurgeBanner(waveDef.title || `第 ${idx + 1} 波海怪潮压境`, false, 1.8);
+    showSurgeBanner(waveDef.title || `第 ${idx + 1} 波海怪潮`, false, idx === 3 ? 1.25 : 1.45);
     sound.playWaveHorn();
   }
   syncHud();
 }
 
-function spawnEnemy(enemyId) {
+function spawnEnemy(enemyId, spawnOpts = {}) {
   const def = getEnemyDef(enemyId);
   if (!def) return;
   const lvl = getActiveLevelDef();
   const lanes = lvl.flank_lanes
     ? [1.5, 2.7, 5.0, 7.3, 8.5]
     : (config.map.lanes_x || [2.0, 4.0, 6.0, 8.0]);
-  const laneX =
-    def.role === "boss"
-      ? 5.0
-      : lanes[Math.floor(rand() * lanes.length)] + (rand() - 0.5) * 0.65;
+  let laneX;
+  if (def.role === "boss" || spawnOpts.spawnMode === "center") {
+    laneX = 5.0;
+  } else if (spawnOpts.spawnMode === "flank") {
+    const side = (spawnOpts.flankToggle || 0) % 2;
+    laneX = side === 0 ? 1.65 + (rand() - 0.5) * 0.45 : 8.35 + (rand() - 0.5) * 0.45;
+  } else {
+    laneX = lanes[Math.floor(rand() * lanes.length)] + (rand() - 0.5) * 0.65;
+  }
 
   const waveHpScale =
     def.role === "boss"
@@ -3276,6 +3802,10 @@ function spawnEnemy(enemyId) {
     burnTimer: 0,
     burnDps: 0,
     burnTick: 0,
+    poisonStacks: 0,
+    poisonDps: 0,
+    poisonTimer: 0,
+    poisonTick: 0,
     windMarks: 0,
     windTowerUid: 0,
     hitFlash: 0,
@@ -3287,23 +3817,37 @@ function spawnEnemy(enemyId) {
     castTimer: 0,
     castMax: 0,
     castSkillName: "",
-    phaseShiftPct: 0.75,
+    castTargetX: 5.0,
+    castDamageTaken: 0,
+    staggerTimer: 0,
+    recentHitBarTimer: 0,
+    partTargetX: null,
+    phaseShiftPct: def.enemy_id === "enemy_boss_astral" ? 0.8 : 0.75,
     bossStepCount: 0,
     moltenArmorTimer: 0,
     hasteTimer: 0,
+    wallFrostTimer: 0,
+    wallSandTimer: 0,
+    voidStepDist: 0,
+    voidDodgeReady: false,
   });
 
   if (def.role === "boss" && !state.bossWarningFired) {
     state.bossWarningFired = true;
-    showSurgeBanner(`Boss 压境：${displayName}！`, true, 3.0);
-    sound.playBossAlarm();
-    if (getTuningVal("screen_shake_enabled", true)) {
-      state.shakeTimer = Math.max(state.shakeTimer, 0.3);
+    state.bossEntranceTimer = 1.45;
+    for (const other of state.enemies) {
+      if (other.role === "boss") continue;
+      if (Math.abs(other.x - 5.0) < 2.25) {
+        other.partTargetX = other.x < 5.0 ? Math.max(1.3, other.x - 1.9) : Math.min(8.7, other.x + 1.9);
+      }
     }
+    state.fxRings.push({ x: 5.0, y: 1.4, maxR: 2.8, color: "#67e8f9", life: 0.65, maxLife: 0.65 });
+    sound.playBossSpawn(def.enemy_id);
   } else if (def.role === "elite" && !state.eliteWaveWarned?.[state.waveIndex]) {
     state.eliteWaveWarned = state.eliteWaveWarned || {};
     state.eliteWaveWarned[state.waveIndex] = true;
-    showSurgeBanner(`精英登岸：${displayName}`, false, 2.0);
+    showSurgeBanner(`精英登岸：${displayName}`, false, 1.35);
+    sound.playEliteSpawn();
   }
 }
 
@@ -3314,11 +3858,45 @@ function stepFixed(dt) {
     state.stageElapsedSec += dt;
   }
   if (state.bossStatusTimer > 0) state.bossStatusTimer = Math.max(0, state.bossStatusTimer - dt);
+  if (state.bossEntranceTimer > 0) state.bossEntranceTimer = Math.max(0, state.bossEntranceTimer - dt);
+  if (state.wallFreezeSweep > 0) state.wallFreezeSweep = Math.max(0, state.wallFreezeSweep - dt);
+  if (state.justLandedTimer > 0) {
+    state.justLandedTimer = Math.max(0, state.justLandedTimer - dt);
+    if (state.justLandedTimer <= 0 && state.justLandedDrawIdx >= 0) {
+      state.justLandedDrawIdx = -1;
+      renderDrawTray();
+    }
+  }
+  if (state.justMergedTimer > 0) {
+    state.justMergedTimer = Math.max(0, state.justMergedTimer - dt);
+    if (state.justMergedTimer <= 0 && state.justMergedDrawIdx >= 0) {
+      state.justMergedDrawIdx = -1;
+      renderDrawTray();
+    }
+  }
+  if (state.activeToast || state.toastQueue.length > 0) renderToasts();
+  if (state.frostBurstCd > 0) state.frostBurstCd = Math.max(0, state.frostBurstCd - dt);
+  if (state.wallAssistCd > 0) state.wallAssistCd = Math.max(0, state.wallAssistCd - dt);
   if (state.slotSpin) advanceSlotSpin(dt);
   if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
   if (state.surgeBannerTimer > 0) {
     state.surgeBannerTimer -= dt;
     if (state.surgeBannerTimer <= 0) DOM.waveSurgeBanner.classList.add("hidden");
+  }
+  for (const u of state.placedUnits) {
+    if ((u.mergeCelebrateTimer || 0) > 0) u.mergeCelebrateTimer = Math.max(0, u.mergeCelebrateTimer - dt);
+  }
+  for (let i = (state.wallLinkPulses || []).length - 1; i >= 0; i--) {
+    state.wallLinkPulses[i].life -= dt;
+    if (state.wallLinkPulses[i].life <= 0) state.wallLinkPulses.splice(i, 1);
+  }
+  for (let i = (state.fxKnockbacks || []).length - 1; i >= 0; i--) {
+    const kb = state.fxKnockbacks[i];
+    kb.life -= dt;
+    kb.x += kb.vx * dt;
+    kb.y += kb.vy * dt;
+    kb.rot += kb.vRot * dt;
+    if (kb.life <= 0) state.fxKnockbacks.splice(i, 1);
   }
 
   for (let i = state.fxRings.length - 1; i >= 0; i--) {
@@ -3337,11 +3915,29 @@ function stepFixed(dt) {
     state.fxSlashes[i].life -= dt;
     if (state.fxSlashes[i].life <= 0) state.fxSlashes.splice(i, 1);
   }
+  for (let i = (state.fxBolts || []).length - 1; i >= 0; i--) {
+    state.fxBolts[i].life -= dt;
+    if (state.fxBolts[i].life <= 0) state.fxBolts.splice(i, 1);
+  }
+  for (let i = (state.fxWhirlwinds || []).length - 1; i >= 0; i--) {
+    state.fxWhirlwinds[i].life -= dt;
+    if (state.fxWhirlwinds[i].life <= 0) state.fxWhirlwinds.splice(i, 1);
+  }
+  for (let i = (state.fxGroundDecals || []).length - 1; i >= 0; i--) {
+    state.fxGroundDecals[i].life -= dt;
+    if (state.fxGroundDecals[i].life <= 0) state.fxGroundDecals.splice(i, 1);
+  }
+  for (let i = (state.reefWaves || []).length - 1; i >= 0; i--) {
+    state.reefWaves[i].life -= dt;
+    if (state.reefWaves[i].life <= 0) state.reefWaves.splice(i, 1);
+  }
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const pt = state.particles[i];
     pt.life -= dt;
     pt.x += pt.vx * dt;
     pt.y += pt.vy * dt;
+    if (pt.kind === "steam") pt.size += dt * 7.5;
+    pt.rot = (pt.rot || 0) + (pt.vRot || 0) * dt;
     if (pt.life <= 0) state.particles.splice(i, 1);
   }
   for (let i = state.popTexts.length - 1; i >= 0; i--) {
@@ -3357,18 +3953,107 @@ function stepFixed(dt) {
   const bpCtx = computeBackpackContext();
   const buffNums = getLordBuffNumbers();
 
+  const wTier = bpCtx.wallTier || 0;
+  const wCfg = bpCtx.wallTierCfg || WALL_TIER_CONFIGS[0];
+  const targetFrostD = wCfg.frostDepth || 3.2;
+  state.frostDepthVisual = state.frostDepthVisual + (targetFrostD - (state.frostDepthVisual || targetFrostD)) * Math.min(1, dt * 6.5);
+
   if (getActiveWallId() === "frost") {
-    if (state.frostStripActive > 0) {
+    if (wTier >= 2) {
+      state.frostStripActive = 2.8;
+    } else if (state.frostStripActive > 0) {
       state.frostStripActive = Math.max(0, state.frostStripActive - dt);
     } else {
       state.frostStripTimer -= dt;
       if (state.frostStripTimer <= 0) {
-        state.frostStripTimer = 3.5;
-        state.frostStripActive = 2.2;
+        state.frostStripTimer = wTier === 1 ? 3.5 : 3.8;
+        state.frostStripActive = wTier === 1 ? 2.8 : 2.5;
       }
     }
   } else {
     state.frostStripActive = 0;
+  }
+
+  // 冰墙专属：寒霜冰锥齐射（随0~5阶从2枚升至12枚；支持初次双祭司连墙联动立即演出）
+  const beachTargets = state.enemies.filter((e) => e.y >= 2.8);
+  const canFireShowcase = Boolean(state.pendingWallShowcase && getActiveWallId() === "frost");
+  if (getActiveWallId() === "frost" && ((beachTargets.length > 0 && (state.phase === "SPAWNING" || state.phase === "CLEARING")) || canFireShowcase)) {
+    const wLv = getWallCommonLv();
+    const wallY = config.map.seawall_y || 9.65;
+    state.wallVolleyTimer -= dt;
+    if (state.wallVolleyTimer <= 0) {
+      state.pendingWallShowcase = false;
+      const sorted = [...beachTargets].sort((a, b) => b.y - a.y);
+      state.wallVolleyTimer = wCfg.iceCd;
+      const cnt = wCfg.iceCount;
+      const spikeDmg = 24 + wLv * 10 + wTier * 14;
+      if (wTier >= 2) {
+        state.fxRings.push({ x: 5.0, y: wallY - 1.2, maxR: 2.6 + wTier * 0.35, color: "#67e8f9", life: 0.42, maxLife: 0.42, kind: "frost" });
+      }
+      sound.playWallIceVolley();
+      for (let k = 0; k < cnt; k++) {
+        const tgt = sorted.length > 0 ? sorted[k % sorted.length] : null;
+        const sx = 1.3 + ((k + 0.5) / cnt) * 7.4;
+        const tx = tgt ? tgt.x : 1.5 + ((k + 0.5) / cnt) * 7.0;
+        const ty = tgt ? tgt.y : wallY - wCfg.frostDepth * 0.68;
+        state.fxFlashes.push({ x: sx, y: wallY - 0.12, color: "#67e8f9", life: 0.24, maxLife: 0.24, r: 0.42 + wTier * 0.04 });
+        state.projectiles.push({
+          towerUid: 0,
+          towerId: "wall_ice",
+          wallTier: wTier,
+          x: sx,
+          y: wallY - 0.15,
+          startX: sx,
+          startY: wallY - 0.15,
+          arcHeight: 0.58 + wTier * 0.08,
+          totalDist: Math.max(1.2, Math.hypot(tx - sx, ty - (wallY - 0.15))),
+          vx: 0,
+          vy: -1,
+          trail: [],
+          targetUid: tgt ? tgt.uid : -1,
+          lastX: tx,
+          lastY: ty,
+          speed: 13.5 + wTier * 0.5,
+          damage: spikeDmg,
+          armorPierce: true,
+          splashRadius: 1.2 + wTier * 0.18,
+          slowPct: wCfg.frostSlow,
+          slowSec: 1.6,
+          critChance: 0,
+          critMult: 1.5,
+          canWallFreeze: wTier >= 1,
+        });
+      }
+    }
+  }
+
+  // 礁岩墙专属：前排护盾光环周期补盾（最高6层） + 盾反震退冲击波
+  if (getActiveWallId() === "reef" && (state.phase === "SPAWNING" || state.phase === "CLEARING")) {
+    const wallY = config.map.seawall_y || 9.65;
+    const maxShieldCap = (state.lordBuffId === "buff_tide_bastion" ? 3 : 2) + Math.min(4, wTier);
+    if (wTier >= 1 && (wCfg.shieldRegenCd || 0) > 0) {
+      state.reefShieldRegenTimer -= dt;
+      if (state.reefShieldRegenTimer <= 0) {
+        state.reefShieldRegenTimer = wCfg.shieldRegenCd;
+        if ((state.wallShield || 0) < maxShieldCap) {
+          state.wallShield = Math.min(maxShieldCap, (state.wallShield || 0) + 1);
+          state.fxRings.push({ x: 5.0, y: wallY - 0.1, maxR: 2.3 + wTier * 0.25, color: "#fde047", life: 0.4, maxLife: 0.4 });
+          pushPopText(5.0, wallY - 0.55, "金盾光环+1盾", "#fbbf24", 2);
+        }
+      }
+    }
+    const pulseNearY = Math.max(3.6, wallY - Math.min(5.0, (wCfg.sandDepth || 3.2) * 0.85));
+    if (state.wallShield > 0 && state.enemies.some((e) => e.y >= pulseNearY)) {
+      state.reefPulseTimer -= dt;
+      if (state.reefPulseTimer <= 0) {
+        state.reefPulseTimer = wCfg.pulseCd || 4.4;
+        const pulseDmg = 52 + getWallCommonLv() * 16 + wTier * 26;
+        triggerReefShockwave(5.0, 4.4, Math.max(3.2, pulseNearY - 0.6), 0.42 + wTier * 0.1, pulseDmg, wTier >= 2, bpCtx);
+        pushPopText(5.0, wallY - 0.5, wTier >= 3 ? "重砾盾反震!" : "盾反震退!", "#fbbf24", 2);
+      }
+    } else {
+      state.reefPulseTimer = Math.min(wCfg.pulseCd || 4.4, state.reefPulseTimer || 4.4);
+    }
   }
 
   for (let i = state.magmaZones.length - 1; i >= 0; i--) {
@@ -3391,6 +4076,27 @@ function stepFixed(dt) {
     if (mz.life <= 0) state.magmaZones.splice(i, 1);
   }
 
+  for (let i = (state.poisonZones || []).length - 1; i >= 0; i--) {
+    const pz = state.poisonZones[i];
+    pz.life -= dt;
+    pz.tick -= dt;
+    if (pz.tick <= 0) {
+      pz.tick = 0.4;
+      spawnBurstParticles(pz.x, pz.y, "#4ade80", 3, "spark");
+      for (let j = state.enemies.length - 1; j >= 0; j--) {
+        const e = state.enemies[j];
+        if (Math.hypot(e.x - pz.x, e.y - pz.y) <= pz.radius) {
+          e.armorDebuff = Math.min(16, Math.max(e.armorDebuff || 0, 6));
+          e.poisonStacks = Math.min(pz.maxStacks || 4, Math.max(e.poisonStacks || 0, 2) + 1);
+          e.poisonDps = Math.max(e.poisonDps || 0, pz.dpsTick * 1.15);
+          e.poisonTimer = Math.max(e.poisonTimer || 0, 3.2);
+          applyDamageToEnemy(e, pz.dpsTick, true, 0, 0, pz.sourceUnit, false, { x: e.x, y: e.y }, bpCtx, true);
+        }
+      }
+    }
+    if (pz.life <= 0) state.poisonZones.splice(i, 1);
+  }
+
   if (state.phase === "PREP") {
     if (state.waitingFirstUnit && state.placedUnits.length === 0) return;
     state.prepTimer -= dt;
@@ -3409,7 +4115,8 @@ function stepFixed(dt) {
         if (grp.remaining > 0) {
           anyLeft = true;
           if (state.waveElapsed >= grp.nextAt) {
-            spawnEnemy(grp.enemy_id);
+            spawnEnemy(grp.enemy_id, { spawnMode: grp.spawn_mode || "", flankToggle: grp.flankToggle || 0 });
+            grp.flankToggle = (grp.flankToggle || 0) + 1;
             grp.remaining -= 1;
             grp.nextAt += grp.interval;
           }
@@ -3427,6 +4134,17 @@ function stepFixed(dt) {
     for (let i = state.enemies.length - 1; i >= 0; i--) {
       const e = state.enemies[i];
       if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+      if ((e.recentHitBarTimer || 0) > 0) e.recentHitBarTimer = Math.max(0, e.recentHitBarTimer - dt);
+      if ((e.staggerTimer || 0) > 0) e.staggerTimer = Math.max(0, e.staggerTimer - dt);
+      if (e.partTargetX !== null && e.partTargetX !== undefined) {
+        const diffX = e.partTargetX - e.x;
+        if (Math.abs(diffX) <= 0.08) {
+          e.x = e.partTargetX;
+          e.partTargetX = null;
+        } else {
+          e.x += Math.sign(diffX) * Math.min(Math.abs(diffX), dt * 3.8);
+        }
+      }
       if (e.ghostDelay > 0) e.ghostDelay -= dt;
       else if (e.ghostHp > e.hp) e.ghostHp = Math.max(e.hp, e.ghostHp - e.maxHp * 0.9 * dt);
 
@@ -3440,6 +4158,9 @@ function stepFixed(dt) {
           e.castTimer -= dt;
           if (e.castTimer <= 0) {
             e.castTimer = 0;
+            if (e.role === "boss") {
+              sound.stopBossChargeScrape();
+            }
             if (e.enemy_id === "enemy_elite") {
               e.skillTimer = 8.0;
               for (const ally of state.enemies) {
@@ -3457,7 +4178,8 @@ function stepFixed(dt) {
                   ally.slowPct = 0;
                   ally.slowTimer = 0;
                   ally.freezeTimer = 0;
-                  ally.hp = Math.min(ally.maxHp, ally.hp + Math.round(ally.maxHp * 0.12));
+                  const healCut = ally.poisonTimer > 0 ? 0.55 : 1.0;
+                  ally.hp = Math.min(ally.maxHp, ally.hp + Math.round(ally.maxHp * 0.12 * healCut));
                 }
               }
               state.fxRings.push({ x: e.x, y: e.y, maxR: 2.5, color: "#a855f7", life: 0.5, maxLife: 0.5 });
@@ -3469,25 +4191,50 @@ function stepFixed(dt) {
               if (hitUnit) hitUnit.paralyzeTimer = Math.max(hitUnit.paralyzeTimer || 0, 0.8);
               state.fxRings.push({ x: e.x, y: e.y, maxR: 2.0, color: "#fde047", life: 0.4, maxLife: 0.4 });
               pushPopText(e.x, e.y - 0.55, "闪电疾闪!", "#facc15");
-            } else if (e.enemy_id === "enemy_boss") {
+            } else if (e.enemy_id === "enemy_frost_crab") {
+              e.skillTimer = 8.0;
+              e.whiteShield = Math.max(e.whiteShield || 0, 240);
+              const frontUnits = [...state.placedUnits].sort((a, b) => a.anchorR - b.anchorR).slice(0, 2);
+              for (const fu of frontUnits) fu.ultFreezeTimer = Math.max(fu.ultFreezeTimer || 0, 1.4);
+              state.fxRings.push({ x: e.x, y: e.y, maxR: 2.4, color: "#38bdf8", life: 0.48, maxLife: 0.48, kind: "frost" });
+              pushPopText(e.x, e.y - 0.55, "极寒封阵!", "#0ea5e9");
+            } else if (e.enemy_id === "enemy_clockwork_turtle") {
+              e.skillTimer = 8.5;
+              e.moltenArmorTimer = Math.max(e.moltenArmorTimer || 0, 2.5);
+              const nearby = state.enemies.filter((ally) => Math.hypot(ally.x - e.x, ally.y - e.y) <= 2.6).slice(0, 5);
+              for (const ally of nearby) ally.whiteShield = Math.max(ally.whiteShield || 0, 160);
+              state.fxRings.push({ x: e.x, y: e.y, maxR: 2.5, color: "#f59e0b", life: 0.5, maxLife: 0.5 });
+              pushPopText(e.x, e.y - 0.55, "齿轮铁幕!", "#d97706");
+            } else if (e.enemy_id === "enemy_void_eel") {
               e.skillTimer = 7.5;
-              e.moltenArmorTimer = 2.0;
+              for (const ally of state.enemies) {
+                if (Math.hypot(ally.x - e.x, ally.y - e.y) <= 2.8) ally.hasteTimer = Math.max(ally.hasteTimer || 0, 2.2);
+              }
+              const colUnits = state.placedUnits.filter((u) => Math.abs(getUnitCenterGrid(u).x - e.x) <= 1.35).slice(0, 2);
+              for (const cu of colUnits) cu.ultFreezeTimer = Math.max(cu.ultFreezeTimer || 0, 1.6);
+              state.fxRings.push({ x: e.x, y: e.y, maxR: 2.3, color: "#c084fc", life: 0.48, maxLife: 0.48 });
+              pushPopText(e.x, e.y - 0.55, "虚空蚀能!", "#a855f7");
+            } else if (e.enemy_id === "enemy_boss") {
+              e.skillTimer = 8.8;
+              e.moltenArmorTimer = 1.4;
               e.slowPct = 0;
-              for (let k = 0; k < 3; k++) {
+              for (const ox of [-1.25, 1.25]) {
                 spawnEnemy("enemy_slime");
                 const spawned = state.enemies[state.enemies.length - 1];
                 if (spawned) {
-                  spawned.x = Math.max(1.5, Math.min(8.5, e.x + (k - 1) * 0.9));
-                  spawned.y = Math.max(1.0, e.y - 0.45);
+                  spawned.x = Math.max(1.4, Math.min(8.6, e.x + ox));
+                  spawned.y = Math.max(1.0, e.y - 0.35);
                 }
               }
-              state.fxRings.push({ x: e.x, y: e.y, maxR: 2.6, color: "#ef4444", life: 0.5, maxLife: 0.5 });
-              pushPopText(e.x, e.y - 0.55, "巨螯砸地!", "#ef4444");
+              const slamX = e.castTargetX ?? e.x;
+              state.fxRings.push({ x: slamX, y: Math.min(wallY - 0.4, e.y + 0.5), maxR: 2.3, color: "#ef4444", life: 0.45, maxLife: 0.45 });
+              pushPopText(e.x, e.y - 0.55, "巨螯砸地!", "#ef4444", 3);
             } else if (e.enemy_id === "enemy_boss_tidal") {
               e.skillTimer = 7.2;
               const healsUsed = e.healCount || 0;
               if (healsUsed < 4 && e.hp < e.maxHp) {
-                const healAmt = Math.max(120, Math.round(e.maxHp * 0.032 * Math.pow(0.7, healsUsed)));
+                const healCut = e.poisonTimer > 0 ? 0.55 : 1.0;
+                const healAmt = Math.max(120, Math.round(e.maxHp * 0.032 * Math.pow(0.7, healsUsed) * healCut));
                 e.hp = Math.min(e.maxHp, e.hp + healAmt);
                 e.healCount = healsUsed + 1;
                 pushPopText(e.x, e.y - 0.55, `幽灵号角 回血+${healAmt}`, "#22d3ee", 3);
@@ -3542,6 +4289,46 @@ function stepFixed(dt) {
                 state.fxRings.push({ x: cPt.x, y: cPt.y, maxR: 1.8, color: "#facc15", life: 0.5, maxLife: 0.5 });
                 pushPopText(cPt.x, cPt.y - 0.4, "海神落雷!", "#eab308");
               }
+            } else if (e.enemy_id === "enemy_boss_frost") {
+              e.skillTimer = 6.8;
+              e.whiteShield = Math.max(e.whiteShield || 0, 2200);
+              const frontUnits = [...state.placedUnits].sort((a, b) => a.anchorR - b.anchorR).slice(0, 2);
+              for (const fu of frontUnits) fu.ultFreezeTimer = Math.max(fu.ultFreezeTimer || 0, 1.6);
+              spawnEnemy("enemy_frost_crab");
+              const sp = state.enemies[state.enemies.length - 1];
+              if (sp) sp.y = Math.max(1.0, e.y - 0.4);
+              state.fxRings.push({ x: e.x, y: e.y, maxR: 3.2, color: "#22d3ee", life: 0.55, maxLife: 0.55, kind: "frost" });
+              pushPopText(e.x, e.y - 0.55, "冰山葬阵!", "#06b6d4", 3);
+            } else if (e.enemy_id === "enemy_boss_clockwork") {
+              e.skillTimer = 6.5;
+              for (const ally of state.enemies) ally.whiteShield = Math.max(ally.whiteShield || 0, 350);
+              const backUnits = [...state.placedUnits].sort((a, b) => b.anchorR - a.anchorR).slice(0, 2);
+              for (const bu of backUnits) {
+                bu.paralyzeTimer = Math.max(bu.paralyzeTimer || 0, 1.4);
+                const cPt = getUnitCenterGrid(bu);
+                state.fxRings.push({ x: cPt.x, y: cPt.y, maxR: 1.5, color: "#f59e0b", life: 0.45, maxLife: 0.45 });
+              }
+              state.fxRings.push({ x: e.x, y: e.y, maxR: 3.2, color: "#f59e0b", life: 0.55, maxLife: 0.55 });
+              pushPopText(e.x, e.y - 0.55, "超载磁暴齿轮!", "#d97706", 3);
+            } else if (e.enemy_id === "enemy_boss_astral") {
+              e.skillTimer = 6.0;
+              e.bossStepCount = (e.bossStepCount || 0) + 1;
+              if (e.bossStepCount % 2 === 1) {
+                const healCut = e.poisonTimer > 0 ? 0.55 : 1.0;
+                const healAmt = Math.max(200, Math.round(e.maxHp * 0.036 * healCut));
+                e.hp = Math.min(e.maxHp, e.hp + healAmt);
+                for (const ally of state.enemies) ally.hasteTimer = Math.max(ally.hasteTimer || 0, 2.2);
+                state.fxRings.push({ x: e.x, y: e.y, maxR: 3.4, color: "#e879f9", life: 0.55, maxLife: 0.55 });
+                pushPopText(e.x, e.y - 0.55, `星蚀逆流 +${healAmt}`, "#c084fc", 3);
+              } else {
+                const highUnits = [...state.placedUnits].sort((a, b) => (b.level || 1) - (a.level || 1)).slice(0, 2);
+                for (const hu of highUnits) hu.ultFreezeTimer = Math.max(hu.ultFreezeTimer || 0, 2.2);
+                spawnEnemy("enemy_void_eel");
+                const sp = state.enemies[state.enemies.length - 1];
+                if (sp) sp.y = Math.max(1.0, e.y - 0.4);
+                state.fxRings.push({ x: e.x, y: e.y, maxR: 3.4, color: "#fde047", life: 0.55, maxLife: 0.55 });
+                pushPopText(e.x, e.y - 0.55, "星渊陨爆!", "#a855f7", 3);
+              }
             }
           }
         } else {
@@ -3551,16 +4338,27 @@ function stepFixed(dt) {
               enemy_elite: "战吼蓄力",
               enemy_siren_guard: "净潮吟唱",
               enemy_leviathan_eel: "闪电跃迁",
+              enemy_frost_crab: "寒阵蓄力",
+              enemy_clockwork_turtle: "铁幕蓄力",
+              enemy_void_eel: "蚀能吟唱",
               enemy_boss: "巨螯蓄力",
               enemy_boss_tidal: "号角蓄力",
               enemy_boss_volcano: "熔岩蓄力",
               enemy_boss_abyss: "魔音吟唱",
               enemy_boss_leviathan: "海皇威压",
+              enemy_boss_frost: "冰山葬阵",
+              enemy_boss_clockwork: "磁暴蓄力",
+              enemy_boss_astral: "星渊咏叹",
             };
-            e.castMax = e.role === "boss" ? 1.25 : 1.0;
+            e.castMax = e.role === "boss" ? 1.85 : 1.15;
             e.castTimer = e.castMax;
+            e.castDamageTaken = 0;
+            e.castTargetX = Math.max(2.0, Math.min(8.0, e.x));
             e.castSkillName = labelMap[e.enemy_id] || "大招蓄力";
-            pushPopText(e.x, e.y - 0.6, `${e.castSkillName}...`, "#fde047", 3);
+            pushPopText(e.x, e.y - 0.6, `${e.castSkillName}!`, "#fde047", 3);
+            if (e.role === "boss") {
+              sound.startBossChargeScrape(e.enemy_id);
+            }
           }
         }
       }
@@ -3573,6 +4371,20 @@ function stepFixed(dt) {
           spawnBurstParticles(e.x, e.y - 0.1, "#fb923c", 2, "flame");
           const burnDmg = Math.max(2, Math.round(e.burnDps * 0.55 * (bpCtx.firePair ? 1.45 : 1.0)));
           applyDamageToEnemy(e, burnDmg, true, 0, 0, null, false, { x: e.x, y: e.y }, bpCtx);
+          if (e.hp <= 0) continue;
+        }
+      }
+
+      if (e.poisonTimer > 0) {
+        e.poisonTimer -= dt;
+        e.poisonTick -= dt;
+        if (e.poisonTick <= 0) {
+          e.poisonTick = 0.5;
+          spawnBurstParticles(e.x, e.y - 0.1, "#4ade80", 2, "spark");
+          const chilledMult = (e.slowTimer > 0 || e.freezeTimer > 0 || e.wallFrostTimer > 0) && bpCtx.iceToxPair ? 1.65 : 1.0;
+          const stk = Math.max(1, e.poisonStacks || 1);
+          const pDmg = Math.max(3, Math.round((e.poisonDps || 18) * (0.55 + stk * 0.35) * chilledMult));
+          applyDamageToEnemy(e, pDmg, true, 0, 0, null, false, { x: e.x, y: e.y }, bpCtx, true);
           if (e.hp <= 0) continue;
         }
       }
@@ -3598,16 +4410,36 @@ function stepFixed(dt) {
         }
         const slowFactor = 1 - Math.min(0.62, e.slowPct);
         const rageFactor = e.enemy_id === "enemy_boss_tidal" && e.hp < e.maxHp * 0.5 ? 1.18 : 1.0;
-        const hasteFactor = (e.hasteTimer > 0 ? 1.3 : 1.0) * rageFactor * (e.castTimer > 0 ? 0.25 : 1.0);
-        e.y += e.speed * slowFactor * hasteFactor * dt;
+        const stagFactor = (e.staggerTimer || 0) > 2.0 ? 0 : (e.staggerTimer || 0) > 0 ? 0.45 : 1.0;
+        const hasteFactor = (e.hasteTimer > 0 ? 1.3 : 1.0) * rageFactor * stagFactor * (e.castTimer > 0 ? 0.22 : 1.0);
+        const stepDelta = e.speed * slowFactor * hasteFactor * dt;
+        e.y += stepDelta;
+        if (e.enemy_id === "enemy_void_eel") {
+          e.voidStepDist = (e.voidStepDist || 0) + stepDelta;
+          if (e.voidStepDist >= 2.5) {
+            e.voidStepDist -= 2.5;
+            e.voidDodgeReady = true;
+          }
+        }
       }
 
+      if (e.wallFrostTimer > 0) e.wallFrostTimer = Math.max(0, e.wallFrostTimer - dt);
+      if (e.wallSandTimer > 0) e.wallSandTimer = Math.max(0, e.wallSandTimer - dt);
       if (getActiveWallId() === "frost" && state.frostStripActive > 0 && !(e.ccImmuneTimer > 0)) {
-        const stripDepth = bpCtx.wallLinkCount > 0 ? 2.55 : 1.55;
+        const stripDepth = wCfg.frostDepth;
         if (e.y >= wallY - stripDepth && e.y <= wallY + 0.1) {
-          const stripSlow = bpCtx.wallLinkCount > 0 ? 0.36 : 0.24;
-          e.slowPct = Math.max(e.slowPct || 0, stripSlow);
-          e.slowTimer = Math.max(e.slowTimer || 0, 0.75);
+          e.slowPct = Math.max(e.slowPct || 0, wCfg.frostSlow);
+          e.slowTimer = Math.max(e.slowTimer || 0, 0.85);
+          if (wTier >= 1) e.wallFrostTimer = 0.45;
+        }
+      } else if (getActiveWallId() === "reef") {
+        const sandDepth = wCfg.sandDepth || 3.2;
+        if (e.y >= wallY - sandDepth && e.y <= wallY + 0.1) {
+          e.wallSandTimer = 0.45;
+          if (!(e.ccImmuneTimer > 0) && (wCfg.sandSlow || 0) > 0) {
+            e.slowPct = Math.max(e.slowPct || 0, wCfg.sandSlow);
+            e.slowTimer = Math.max(e.slowTimer || 0, 0.5);
+          }
         }
       }
 
@@ -3627,20 +4459,12 @@ function stepFixed(dt) {
             e.stunTimer = Math.max(e.stunTimer, 0.7);
             state.fxRings.push({ x: e.x, y: wallY, maxR: 1.5, color: "#38bdf8", life: 0.35, maxLife: 0.35 });
             pushPopText(e.x, wallY - 0.4, "护盾抵挡!", "#0ea5e9", 2);
+            sound.playWallShieldBlock();
           }
-          if (getActiveWallId() === "reef" && bpCtx.wallLinkCount > 0) {
-            const shockDmg = 110 + bpCtx.wallLinkCount * 55 + getWallCommonLv() * 20;
-            state.fxRings.push({ x: e.x, y: wallY - 0.2, maxR: 2.8, color: "#fbbf24", life: 0.42, maxLife: 0.42 });
-            pushPopText(e.x, wallY - 0.8, "礁岩反震!", "#fbbf24", 3);
-            for (let j = state.enemies.length - 1; j >= 0; j--) {
-              const other = state.enemies[j];
-              if (Math.abs(other.x - e.x) <= 2.9 && Math.abs(other.y - wallY) <= 2.4) {
-                if (other.uid !== e.uid && !(other.ccImmuneTimer > 0)) {
-                  other.y = Math.max(1.2, other.y - (other.role === "boss" ? 0.3 : 0.95));
-                }
-                applyDamageToEnemy(other, shockDmg, true, 0, 0, null, false, { x: other.x, y: other.y }, bpCtx);
-              }
-            }
+          if (getActiveWallId() === "reef") {
+            const shockDmg = 100 + wTier * 48 + bpCtx.wallLinkCount * 40 + getWallCommonLv() * 20;
+            triggerReefShockwave(e.x, 2.8 + wTier * 0.25, wallY - 2.6 - wTier * 0.2, 0.85 + wTier * 0.12, shockDmg, true, bpCtx);
+            pushPopText(e.x, wallY - 0.8, "礁岩盾反!", "#fbbf24", 3);
           }
           continue;
         }
@@ -3655,6 +4479,14 @@ function stepFixed(dt) {
         }
 
         state.lives = Math.max(0, state.lives - e.leakDamage);
+        const leakedSnapshot = {
+          enemy_id: e.enemy_id,
+          name: e.name,
+          role: e.role,
+          hp: e.hp,
+          maxHp: e.maxHp,
+          healCount: e.healCount || 0,
+        };
         state.fxRings.push({ x: e.x, y: wallY, maxR: 1.2, color: "#ef4444", life: 0.35, maxLife: 0.35 });
         state.enemies.splice(i, 1);
         sound.playAlert();
@@ -3662,6 +4494,7 @@ function stepFixed(dt) {
           state.shakeTimer = Math.max(state.shakeTimer, 0.16);
         }
         if (state.lives <= 0) {
+          state.lastLethalEnemy = leakedSnapshot;
           triggerDefeat();
           return;
         }
@@ -3693,7 +4526,7 @@ function stepFixed(dt) {
         const ultReady = (u.ultCd || 0) <= 0;
 
         const flashColor =
-          u.tower_id === "tower_cannon" ? "#fb923c" : u.tower_id === "tower_frost" ? "#67e8f9" : u.tower_id === "tower_lightning" ? "#a5b4fc" : u.tower_id === "tower_blade" ? "#2dd4bf" : u.tower_id === "tower_shield" ? "#38bdf8" : "#86efac";
+          u.tower_id === "tower_cannon" ? "#fb923c" : u.tower_id === "tower_frost" ? "#67e8f9" : u.tower_id === "tower_lightning" ? "#a5b4fc" : u.tower_id === "tower_blade" ? "#2dd4bf" : u.tower_id === "tower_poison" ? "#4ade80" : u.tower_id === "tower_shield" ? "#38bdf8" : "#86efac";
         state.fxFlashes.push({ x: center.x, y: center.y - 0.35, color: flashColor, life: 0.16, maxLife: 0.16, r: u.tower_id === "tower_cannon" ? 0.52 : 0.4 });
 
         if (u.tower_id === "tower_shield") {
@@ -3702,7 +4535,7 @@ function stepFixed(dt) {
         } else if (ultReady && u.tower_id === "tower_arrow") {
           u.ultCd = st.ultMaxCd;
           pushPopText(center.x, center.y - 0.5, "飓风连射!", "#0ea5e9");
-          sound.playUltimate();
+          sound.playHeroUlt("tower_arrow");
           const arrowCount = 5 + Math.min(2, Math.max(0, u.level - 1));
           for (let k = 0; k < arrowCount; k++) {
             const tgt = state.enemies[k % state.enemies.length];
@@ -3734,81 +4567,135 @@ function stepFixed(dt) {
           const hitCenter = targets[0];
           const isAwakened = u.level >= 4;
           const ultR = st.splashRadius * (isAwakened ? 1.45 : 1.25);
-          pushPopText(hitCenter.x, hitCenter.y - 0.5, isAwakened ? "绝对零度!" : "极寒新星!", "#06b6d4");
-          sound.playUltimate();
+          pushPopText(hitCenter.x, hitCenter.y - 0.5, isAwakened ? "绝对零度!" : "极寒新星!", "#06b6d4", 2);
+          spawnGroundDecal(hitCenter.x, hitCenter.y, ultR * 0.85, "frost");
           state.fxRings.push({ x: hitCenter.x, y: hitCenter.y, maxR: ultR, color: "#67e8f9", life: 0.55, maxLife: 0.55, kind: "frost" });
-          spawnBurstParticles(hitCenter.x, hitCenter.y, "#a5f3fc", 16, "shard");
+          state.fxRings.push({ x: hitCenter.x, y: hitCenter.y, maxR: ultR * 0.65, color: "#ffffff", life: 0.4, maxLife: 0.4, kind: "frost" });
+          spawnLightningBolt(hitCenter.x, hitCenter.y - 3.0, hitCenter.x, hitCenter.y, { color: "#22d3ee", coreColor: "#ffffff", width: 5.5, segments: 4, jitter: 0.12, life: 0.28 });
+          spawnBurstParticles(hitCenter.x, hitCenter.y, "#a5f3fc", 20, "shard");
+          spawnBurstParticles(hitCenter.x, hitCenter.y, "#ffffff", 8, "spark");
+          let anyNewlyFrozen = false;
           for (let j = state.enemies.length - 1; j >= 0; j--) {
             const e = state.enemies[j];
             if (Math.hypot(e.x - hitCenter.x, e.y - hitCenter.y) <= ultR) {
+              if ((e.castTimer || 0) > 0) interruptEnemyCast(e, "冰封打断!");
               if ((e.ccImmuneTimer || 0) <= 0 && e.moltenArmorTimer <= 0) {
                 let frDur = isAwakened ? 1.8 : 1.5;
                 if (e.enemy_id === "enemy_lava") frDur *= 0.5;
                 else if (e.enemy_id === "enemy_boss_leviathan") frDur = 0.5;
                 else if (e.role === "boss") frDur = 0.7;
                 else if (e.role === "elite") frDur *= 0.65;
+                const wasFrozen = (e.freezeTimer || 0) > 0;
                 e.freezeTimer = Math.max(e.freezeTimer, frDur);
                 e.frostStacks = 3;
+                if (!wasFrozen && e.freezeTimer > 0) anyNewlyFrozen = true;
               }
               applyDamageToEnemy(e, st.damage * 1.45, true, 0.42, 2.6, u, false, { x: e.x, y: e.y }, bpCtx);
             }
           }
+          if (anyNewlyFrozen) {
+            sound.playFreezeCrack();
+          } else {
+            sound.playUltimate();
+          }
         } else if (ultReady && u.tower_id === "tower_lightning") {
           u.ultCd = st.ultMaxCd;
           const hitCenter = targets[0];
-          pushPopText(center.x, center.y - 0.5, "万雷潮汐!", "#818cf8");
-          sound.playUltimate();
+          pushPopText(center.x, center.y - 0.5, "万雷潮汐!", "#818cf8", 2);
+          sound.playHeroUlt("tower_lightning");
           const chainList = state.enemies
             .filter((e) => Math.hypot(e.x - hitCenter.x, e.y - hitCenter.y) <= st.splashRadius * 1.65)
             .sort((a, b) => Math.hypot(a.x - hitCenter.x, a.y - hitCenter.y) - Math.hypot(b.x - hitCenter.x, b.y - hitCenter.y));
           const maxChains = (bpCtx.shockPair ? 7 : 5) + (u.level >= 4 ? 2 : 0);
           state.fxRings.push({ x: hitCenter.x, y: hitCenter.y, maxR: st.splashRadius * 1.3, color: "#818cf8", life: 0.45, maxLife: 0.45 });
+          let prevX = center.x;
+          let prevY = center.y - 0.35;
           for (const targetE of chainList.slice(0, maxChains)) {
             let bonusMult = 1.35;
+            spawnLightningBolt(prevX, prevY, targetE.x, targetE.y, { color: "#818cf8", coreColor: "#ffffff", width: 4.2, segments: 6, jitter: 0.32, branch: true, life: 0.32 });
+            prevX = targetE.x;
+            prevY = targetE.y;
             if ((targetE.castTimer || 0) > 0) {
-              targetE.castTimer = 0;
-              targetE.skillTimer = targetE.role === "boss" ? 10.5 : 8.5;
+              interruptEnemyCast(targetE, "雷霆打断!");
               bonusMult = 1.65;
-              pushPopText(targetE.x, targetE.y - 0.65, "雷霆打断!", "#facc15", 3);
-              if (targetE.role === "boss") {
-                state.bossStatusText = "蓄力被打断!";
-                state.bossStatusKind = "interrupted";
-                state.bossStatusTimer = 2.2;
-              }
+              spawnLightningBolt(targetE.x, targetE.y - 3.2, targetE.x, targetE.y, { color: "#facc15", coreColor: "#ffffff", width: 5.5, segments: 5, jitter: 0.2, branch: true, life: 0.38 });
             }
             if ((targetE.ccImmuneTimer || 0) <= 0) {
               const stunDur = targetE.role === "boss" ? 0.5 : 0.9;
               targetE.stunTimer = Math.max(targetE.stunTimer, stunDur);
             }
+            spawnBurstParticles(targetE.x, targetE.y, "#a5b4fc", 7, "spark");
             state.fxSlashes.push({ x: targetE.x, y: targetE.y, color: "#fde047", angle: rand() * Math.PI, life: 0.24, maxLife: 0.24 });
             applyDamageToEnemy(targetE, st.damage * bonusMult, true, 0, 0, u, false, { x: targetE.x, y: targetE.y }, bpCtx);
           }
         } else if (ultReady && u.tower_id === "tower_blade") {
           u.ultCd = st.ultMaxCd;
           const hitCenter = targets[0];
-          pushPopText(hitCenter.x, hitCenter.y - 0.5, "珊瑚旋风斩!", "#2dd4bf");
-          sound.playUltimate();
+          pushPopText(hitCenter.x, hitCenter.y - 0.5, "珊瑚旋风斩!", "#2dd4bf", 2);
+          sound.playHeroUlt("tower_blade");
           const spinR = st.splashRadius * 1.65;
+          state.fxWhirlwinds = state.fxWhirlwinds || [];
+          state.fxWhirlwinds.push({
+            x: hitCenter.x,
+            y: hitCenter.y,
+            radius: spinR,
+            color: bpCtx.blazePair ? "#fb923c" : "#2dd4bf",
+            secondaryColor: bpCtx.blazePair ? "#fef08a" : "#cffafe",
+            life: 0.56,
+            maxLife: 0.56,
+          });
           state.fxRings.push({ x: hitCenter.x, y: hitCenter.y, maxR: spinR, color: bpCtx.blazePair ? "#fb923c" : "#2dd4bf", life: 0.42, maxLife: 0.42 });
-          spawnBurstParticles(hitCenter.x, hitCenter.y, bpCtx.blazePair ? "#fb923c" : "#5eead4", 12, "wind");
+          spawnBurstParticles(hitCenter.x, hitCenter.y, bpCtx.blazePair ? "#fb923c" : "#5eead4", 16, "wind");
           for (let j = state.enemies.length - 1; j >= 0; j--) {
             const e = state.enemies[j];
             if (Math.hypot(e.x - hitCenter.x, e.y - hitCenter.y) <= spinR) {
               e.armorDebuff = Math.min(14, (e.armorDebuff || 0) + 6);
-              state.fxSlashes.push({ x: e.x, y: e.y, color: "#5eead4", angle: rand() * Math.PI, life: 0.22, maxLife: 0.22 });
+              state.fxSlashes.push({ x: e.x, y: e.y, color: bpCtx.blazePair ? "#fb923c" : "#5eead4", angle: rand() * Math.PI, life: 0.28, maxLife: 0.28 });
               applyDamageToEnemy(e, st.damage * 1.4, true, 0, 0, u, false, { x: e.x, y: e.y }, bpCtx);
             }
           }
+        } else if (ultReady && u.tower_id === "tower_poison") {
+          u.ultCd = st.ultMaxCd;
+          const tgt = targets[0];
+          pushPopText(center.x, center.y - 0.5, "剧毒酸潮!", "#22c55e", 2);
+          sound.playShoot("tower_poison");
+          state.projectiles.push({
+            towerUid: u.uid,
+            towerId: "tower_poison",
+            isUltPoison: true,
+            x: center.x,
+            y: center.y - 0.3,
+            startX: center.x,
+            startY: center.y - 0.3,
+            arcHeight: 1.5,
+            totalDist: Math.max(1.2, Math.hypot(tgt.x - center.x, tgt.y - (center.y - 0.3))),
+            vx: 0,
+            vy: -1,
+            trail: [],
+            targetUid: tgt.uid,
+            lastX: tgt.x,
+            lastY: tgt.y,
+            speed: 10.2,
+            damage: Math.round(st.damage * 1.45),
+            armorPierce: true,
+            splashRadius: st.splashRadius,
+            slowPct: 0,
+            slowSec: 0,
+            critChance: st.critChance,
+            critMult: st.critMult,
+          });
         } else {
           const isCannonUlt = ultReady && u.tower_id === "tower_cannon";
           if (isCannonUlt) {
             u.ultCd = st.ultMaxCd;
-            pushPopText(center.x, center.y - 0.5, "爆裂熔岩弹!", "#f97316");
-            sound.playUltimate();
+            pushPopText(center.x, center.y - 0.5, "爆裂熔岩弹!", "#f97316", 2);
           }
           for (let m = 0; m < st.multishot; m++) {
             const tgt = targets[m % targets.length];
             const spreadX = (m - (st.multishot - 1) / 2) * 0.12;
+            const sx = center.x + spreadX;
+            const sy = center.y - 0.3;
+            const arcH = u.tower_id === "tower_cannon" ? (isCannonUlt ? 1.65 : 0.78) : u.tower_id === "tower_poison" ? 0.5 : u.tower_id === "tower_frost" ? 0.35 : 0;
             state.projectiles.push({
               towerUid: u.uid,
               towerId: u.tower_id,
@@ -3816,15 +4703,20 @@ function stepFixed(dt) {
               isBasicFrost: u.tower_id === "tower_frost",
               isBasicLightning: u.tower_id === "tower_lightning",
               ricochet: st.ricochet,
-              x: center.x + spreadX,
-              y: center.y - 0.3,
+              poisonCoated: st.poisonCoated,
+              x: sx,
+              y: sy,
+              startX: sx,
+              startY: sy,
+              arcHeight: arcH,
+              totalDist: Math.max(1.2, Math.hypot(tgt.x - sx, tgt.y - sy)),
               vx: 0,
               vy: -1,
               trail: [],
               targetUid: tgt.uid,
               lastX: tgt.x,
               lastY: tgt.y,
-              speed: u.tower_id === "tower_cannon" ? 9.2 : 14.5,
+              speed: u.tower_id === "tower_cannon" ? 9.0 : 14.5,
               damage: isCannonUlt ? Math.round(st.damage * 1.3) : st.damage,
               armorPierce: isCannonUlt ? true : st.armorPierce,
               splashRadius: isCannonUlt ? st.splashRadius * 1.3 : st.splashRadius,
@@ -3857,13 +4749,23 @@ function stepFixed(dt) {
         p.vx = dx / dist;
         p.vy = dy / dist;
       }
-      p.trail.push({ x: p.x, y: p.y });
-      if (p.trail.length > 6) p.trail.shift();
+      const distTraveled = p.startX !== undefined ? Math.hypot(p.x - p.startX, p.y - p.startY) : 0;
+      const tot = Math.max(0.6, p.totalDist || (distTraveled + dist));
+      const prog = Math.max(0, Math.min(1, distTraveled / tot));
+      p.arcProg = prog;
+      const lift = p.arcHeight ? 4 * p.arcHeight * prog * (1 - prog) : 0;
+      p.trail.push({ x: p.x, y: p.y - lift });
+      const maxTrail = (p.towerId === "tower_cannon" || p.isUltArrow || p.isUltPoison || p.towerId === "wall_ice" || p.towerId === "wall_boulder") ? 7 : 3;
+      if (p.trail.length > maxTrail) p.trail.shift();
 
-      if (p.towerId === "tower_cannon" && rand() < 0.55) {
-        spawnBurstParticles(p.x, p.y, rand() < 0.5 ? "#fb923c" : "#fde047", 1, "flame");
-      } else if (p.towerId === "tower_frost" && rand() < 0.45) {
-        spawnBurstParticles(p.x, p.y, "#bae6fd", 1, "ice");
+      if (p.towerId === "tower_cannon" && rand() < 0.65) {
+        spawnBurstParticles(p.x, p.y - lift, rand() < 0.5 ? "#fb923c" : "#fde047", 1, "flame");
+      } else if (p.towerId === "tower_frost" && rand() < 0.5) {
+        spawnBurstParticles(p.x, p.y - lift, "#bae6fd", 1, "shard");
+      } else if (p.towerId === "tower_poison" && rand() < 0.65) {
+        spawnBurstParticles(p.x, p.y - lift, "#4ade80", 1, "spark");
+      } else if (p.towerId === "wall_ice" && rand() < 0.55) {
+        spawnBurstParticles(p.x, p.y - lift, "#67e8f9", 1, "shard");
       }
 
       const move = p.speed * dt;
@@ -3895,9 +4797,61 @@ function stepFixed(dt) {
   }
 }
 
+function triggerReefShockwave(originX, halfWidth, topY, knockDist, dmg, isLinkedUlt, bpCtx) {
+  const wallY = config.map.seawall_y || 9.65;
+  sound.playReefShockwave();
+  state.reefWaves = state.reefWaves || [];
+  state.reefWaves.push({
+    x: originX,
+    halfW: halfWidth,
+    yFrom: wallY,
+    yTo: topY,
+    life: 0.48,
+    maxLife: 0.48,
+    isLinked: isLinkedUlt,
+  });
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    const e = state.enemies[i];
+    if (Math.abs(e.x - originX) <= halfWidth && e.y >= topY && e.y <= wallY + 0.15) {
+      if (!(e.ccImmuneTimer > 0)) {
+        const push = e.role === "boss" ? knockDist * 0.32 : knockDist;
+        e.y = Math.max(2.6, e.y - push);
+      }
+      if (isLinkedUlt) {
+        e.armorDebuff = Math.min(12, (e.armorDebuff || 0) + 4);
+      }
+      spawnBurstParticles(e.x, e.y, "#fbbf24", 4, "spark");
+      applyDamageToEnemy(e, dmg, true, 0, 0, null, false, { x: e.x, y: e.y }, bpCtx);
+    }
+  }
+}
+
+function interruptEnemyCast(targetE, label = "破招打断!") {
+  if (!targetE || (targetE.castTimer || 0) <= 0) return false;
+  targetE.castTimer = 0;
+  targetE.castDamageTaken = 0;
+  targetE.moltenArmorTimer = 0;
+  targetE.skillTimer = targetE.role === "boss" ? 10.5 : 8.5;
+  targetE.staggerTimer = targetE.role === "boss" ? 3.2 : 1.8;
+  targetE.stunTimer = Math.max(targetE.stunTimer || 0, targetE.role === "boss" ? 0.9 : 0.65);
+  state.fxRings.push({ x: targetE.x, y: targetE.y, maxR: targetE.role === "boss" ? 2.1 : 1.4, color: "#fde047", life: 0.42, maxLife: 0.42 });
+  spawnBurstParticles(targetE.x, targetE.y, "#fde047", targetE.role === "boss" ? 14 : 8, "spark");
+  spawnBurstParticles(targetE.x, targetE.y, "#67e8f9", targetE.role === "boss" ? 8 : 4, "shard");
+  pushPopText(targetE.x, targetE.y - 0.68, label, "#facc15", 3);
+  if (targetE.role === "boss") {
+    state.bossStatusText = "破招踉跄 · 反攻+45%伤";
+    state.bossStatusKind = "interrupted";
+    state.bossStatusTimer = 3.2;
+    sound.stopBossChargeScrape();
+    sound.playBossInterruptClunk(targetE.enemy_id);
+  }
+  return true;
+}
+
 function executeShieldAttack(center, unit, st, primaryTarget, bpCtx, isUlt = false) {
   const radius = isUlt ? st.splashRadius * 1.48 : st.splashRadius * 0.88;
-  const maxShieldCap = state.lordBuffId === "buff_tide_bastion" ? 3 : 2;
+  const wTier = bpCtx?.wallTier || 0;
+  const maxShieldCap = (state.lordBuffId === "buff_tide_bastion" ? 3 : 2) + (bpCtx?.wallId === "reef" ? Math.min(4, wTier) : 0);
   const knockDist = isUlt ? (bpCtx.shieldPair || st.fastShield ? 0.85 : 0.72) : 0.22;
   const stunDur = isUlt ? 0.9 : 0.25;
 
@@ -3914,12 +4868,21 @@ function executeShieldAttack(center, unit, st, primaryTarget, bpCtx, isUlt = fal
   if (isUlt && getTuningVal("screen_shake_enabled", true)) {
     state.shakeTimer = Math.max(state.shakeTimer, 0.12);
   }
-  sound.playShoot("tower_cannon");
+  sound.playShoot("tower_shield");
 
+  const linkedReef = getActiveWallId() === "reef" && isUnitLinkedToWall(unit, "reef");
   if (isUlt) {
     pushPopText(center.x, center.y - 0.5, "海皇圣盾!", "#0284c7");
     sound.playUltimate();
     if (state.wallShield < maxShieldCap) state.wallShield = Math.min(maxShieldCap, state.wallShield + 1);
+    if (linkedReef) {
+      const waveDmg = 95 + wTier * 40 + getWallCommonLv() * 25;
+      triggerReefShockwave(center.x, 2.2 + wTier * 0.25, Math.max(3.2, 4.2 - wTier * 0.2), 0.75 + wTier * 0.1, waveDmg, true, bpCtx);
+      pushPopText(center.x, (config.map.seawall_y || 9.65) - 0.75, "礁岩冲击波!", "#f59e0b", 3);
+    }
+  } else if (linkedReef && (wTier >= 2 || unit.attackCount % 2 === 0)) {
+    const miniDmg = 38 + wTier * 14 + getWallCommonLv() * 12;
+    triggerReefShockwave(center.x, 1.55 + wTier * 0.12, 4.6, 0.42 + wTier * 0.06, miniDmg, false, bpCtx);
   }
 
   const dmgBoost = isUlt ? 1.55 : 1.0;
@@ -3927,7 +4890,9 @@ function executeShieldAttack(center, unit, st, primaryTarget, bpCtx, isUlt = fal
     const e = state.enemies[i];
     if (Math.hypot(e.x - primaryTarget.x, e.y - primaryTarget.y) <= radius) {
       e.y = Math.max(1.1, e.y - knockDist);
-      if (isUlt || e.role !== "boss") {
+      if (isUlt && (e.castTimer || 0) > 0) {
+        interruptEnemyCast(e, "盾击打断!");
+      } else if (isUlt || e.role !== "boss") {
         if ((e.ccImmuneTimer || 0) <= 0) e.stunTimer = Math.max(e.stunTimer, stunDur);
       }
       state.fxSlashes.push({ x: e.x, y: e.y, color: "#fbbf24", angle: rand() * Math.PI, life: 0.22, maxLife: 0.22 });
@@ -3939,8 +4904,8 @@ function executeShieldAttack(center, unit, st, primaryTarget, bpCtx, isUlt = fal
 function findFrontTargets(center, range, maxCount) {
   const inRange = [];
   for (const e of state.enemies) {
-    // 怪走入浅海滩岸（y >= 2.2）再开始索敌，避免在最顶端屏外秒怪
-    if (e.y < 2.2) continue;
+    // 怪走入浅海滩岸（y >= 2.9）进入中场交火区后再开始索敌
+    if (e.y < 2.9) continue;
     if (Math.hypot(e.x - center.x, e.y - center.y) <= range) inRange.push(e);
   }
   inRange.sort((a, b) => b.y - a.y);
@@ -3952,6 +4917,21 @@ function resolveProjectileHit(p, hx, hy, directTarget, bpCtx) {
   const isCrit = p.critChance > 0 && rand() < p.critChance;
   const critMult = isCrit ? (p.critMult || 1.75) : 1.0;
   const buffNums = getLordBuffNumbers();
+
+  if (
+    directTarget &&
+    directTarget.voidDodgeReady &&
+    !p.isUltMagma &&
+    !p.isUltPoison &&
+    !p.isUltArrow &&
+    p.towerId !== "tower_cannon" &&
+    p.towerId !== "tower_lightning"
+  ) {
+    directTarget.voidDodgeReady = false;
+    state.fxRings.push({ x: directTarget.x, y: directTarget.y, maxR: 0.9, color: "#c084fc", life: 0.25, maxLife: 0.25 });
+    pushPopText(directTarget.x, directTarget.y - 0.35, "星移闪避!", "#c084fc");
+    return;
+  }
 
   if (p.isUltMagma) {
     state.magmaZones.push({
@@ -3966,52 +4946,165 @@ function resolveProjectileHit(p, hx, hy, directTarget, bpCtx) {
     });
   }
 
+  if (p.towerId === "tower_poison") {
+    const isUlt = Boolean(p.isUltPoison);
+    const maxStacks = sourceUnit && sourceUnit.level >= 4 ? 5 : 3;
+    if (isUlt) {
+      sound.playPoisonUltBreak();
+      state.poisonZones = state.poisonZones || [];
+      state.poisonZones.push({
+        x: hx,
+        y: hy,
+        radius: p.splashRadius || 2.3,
+        life: 3.6,
+        maxLife: 3.6,
+        tick: 0.1,
+        dpsTick: Math.max(12, Math.round(p.damage * 0.38)),
+        maxStacks,
+        sourceUnit,
+      });
+      spawnGroundDecal(hx, hy, (p.splashRadius || 2.3) * 0.9, "acid");
+      state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius || 2.3, color: "#22c55e", life: 0.45, maxLife: 0.45 });
+      spawnBurstParticles(hx, hy, "#4ade80", 18, "spark");
+      for (let j = state.enemies.length - 1; j >= 0; j--) {
+        const e = state.enemies[j];
+        if (Math.hypot(e.x - hx, e.y - hy) <= (p.splashRadius || 2.3)) {
+          e.armorDebuff = Math.min(16, (e.armorDebuff || 0) + 6);
+          e.poisonStacks = Math.min(maxStacks, (e.poisonStacks || 0) + 2);
+          e.poisonDps = Math.max(e.poisonDps || 0, Math.round(p.damage * 0.42));
+          e.poisonTimer = Math.max(e.poisonTimer || 0, 3.6);
+          applyDamageToEnemy(e, p.damage * critMult, true, 0, 0, sourceUnit, isCrit, { x: e.x, y: e.y }, bpCtx, true);
+        }
+      }
+    } else if (directTarget && state.enemies.includes(directTarget)) {
+      spawnBurstParticles(hx, hy, "#4ade80", 6, "spark");
+      state.fxRings.push({ x: hx, y: hy, maxR: 0.72, color: "#22c55e", life: 0.24, maxLife: 0.24 });
+      directTarget.poisonStacks = Math.min(maxStacks, (directTarget.poisonStacks || 0) + 1);
+      directTarget.poisonDps = Math.max(directTarget.poisonDps || 0, Math.round(p.damage * 0.65));
+      directTarget.poisonTimer = 3.2;
+      applyDamageToEnemy(directTarget, p.damage * critMult, true, 0, 0, sourceUnit, isCrit, { x: directTarget.x, y: directTarget.y }, bpCtx, false);
+    }
+    return;
+  }
+
   if (p.towerId === "tower_cannon") {
-    spawnBurstParticles(hx, hy, "#fb923c", 11, "flame");
-    spawnBurstParticles(hx, hy, "#fef08a", 5, "spark");
-    spawnBurstParticles(hx, hy, "rgba(75, 52, 42, 0.72)", 4, "smoke");
-    state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius, color: "#ef4444", life: 0.36, maxLife: 0.36, kind: "blast" });
+    sound.playCannonHit();
+    spawnGroundDecal(hx, hy, p.splashRadius * (p.isUltMagma ? 0.92 : 0.72), "blast");
+    spawnBurstParticles(hx, hy, "#fb923c", p.isUltMagma ? 14 : 9, "flame");
+    spawnBurstParticles(hx, hy, "#fef08a", p.isUltMagma ? 8 : 4, "spark");
+    spawnBurstParticles(hx, hy, "rgba(75, 52, 42, 0.72)", p.isUltMagma ? 6 : 3, "smoke");
+    state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius, color: "#ef4444", life: 0.4, maxLife: 0.4, kind: "blast" });
+    if (p.isUltMagma) {
+      state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius * 1.25, color: "#f97316", life: 0.5, maxLife: 0.5, kind: "blast" });
+    }
     if (getTuningVal("screen_shake_enabled", true)) {
       state.shakeTimer = Math.max(state.shakeTimer, 0.08);
     }
+    const blastTargets = state.enemies.filter((e) => Math.hypot(e.x - hx, e.y - hy) <= p.splashRadius);
+    let anyChilledMelt = false;
+    let clearedCount = 0;
+    for (const e of blastTargets) {
+      e.hitFlash = 0.22;
+      const dxOut = e.x - hx;
+      const dyOut = e.y - hy;
+      const dLen = Math.max(0.15, Math.hypot(dxOut, dyOut));
+      if (e.role !== "boss") {
+        e.x = Math.max(1.1, Math.min(8.9, e.x + (dxOut / dLen) * 0.14));
+        e.y = Math.max(1.1, e.y - 0.12);
+      }
+      if (p.isUltMagma && (e.castTimer || 0) > 0) interruptEnemyCast(e, "爆轰打断!");
+      let hitDmg = p.damage * critMult;
+      if (e.freezeTimer > 0 || e.frostStacks > 0 || e.slowTimer > 0) {
+        anyChilledMelt = true;
+        hitDmg *= buffNums.meltMult || 1.45;
+        e.frostStacks = 0;
+        spawnBurstParticles(e.x, e.y, "#a5f3fc", 4, "shard");
+      }
+      e.armorDebuff = Math.max(e.armorDebuff, 3);
+      e.burnTimer = Math.max(e.burnTimer, 3.0);
+      e.burnDps = Math.max(e.burnDps, Math.round(p.damage * 0.36));
+      applyDamageToEnemy(e, hitDmg, p.armorPierce, p.slowPct, p.slowSec, sourceUnit, isCrit, { x: e.x, y: e.y }, bpCtx, false, false, true);
+      if (e.hp <= 0) clearedCount += 1;
+    }
+    // 冰火联动专属视觉闭环：冻住 -> 炮弹落地 -> 白金蒸汽滚滚升腾散开（不刷文字）
+    if (anyChilledMelt) {
+      sound.playMeltSteam(0.065);
+      state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius * 1.12, color: "#e0f2fe", life: 0.45, maxLife: 0.45 });
+      for (let sm = 0; sm < 8; sm++) {
+        if (state.particles.length >= 160) state.particles.shift();
+        const ang = (sm / 8) * Math.PI * 2 + (rand() - 0.5) * 0.4;
+        state.particles.push({
+          x: hx + Math.cos(ang) * 0.25,
+          y: hy + Math.sin(ang) * 0.18,
+          vx: Math.cos(ang) * (0.45 + rand() * 0.6),
+          vy: -0.95 - rand() * 0.75,
+          rot: 0,
+          vRot: 0,
+          color: sm % 2 === 0 ? "rgba(248, 250, 252, 0.85)" : "rgba(186, 230, 253, 0.78)",
+          kind: "steam",
+          size: 5.5 + rand() * 3.5,
+          life: 0.58 + rand() * 0.22,
+          maxLife: 0.8,
+        });
+      }
+    }
+    if (clearedCount >= 2) {
+      state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius * 1.15, color: "#fde047", life: 0.34, maxLife: 0.34 });
+    }
+  } else if (p.towerId === "wall_ice") {
+    spawnBurstParticles(hx, hy, "#67e8f9", 7, "shard");
+    state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius || 1.3, color: "#22d3ee", life: 0.3, maxLife: 0.3, kind: "frost" });
+    let anyWallFrozen = false;
     for (let i = state.enemies.length - 1; i >= 0; i--) {
       const e = state.enemies[i];
-      if (Math.hypot(e.x - hx, e.y - hy) <= p.splashRadius) {
-        let hitDmg = p.damage * critMult;
-        if (e.freezeTimer > 0 || e.frostStacks > 0 || e.slowTimer > 0) {
-          hitDmg *= buffNums.meltMult || 1.45;
-          e.frostStacks = 0;
-          state.fxRings.push({ x: e.x, y: e.y, maxR: 1.4, color: "#bae6fd", life: 0.32, maxLife: 0.32 });
-          pushPopText(e.x, e.y - 0.35, "蒸汽融化!", "#f97316");
+      if (Math.hypot(e.x - hx, e.y - hy) <= (p.splashRadius || 1.3)) {
+        if (p.canWallFreeze && e.wallFrostTimer > 0 && (e.ccImmuneTimer || 0) <= 0 && e.role !== "boss") {
+          const wasFrozen = (e.freezeTimer || 0) > 0;
+          e.freezeTimer = Math.max(e.freezeTimer || 0, 0.55);
+          if (!wasFrozen && e.freezeTimer > 0) anyWallFrozen = true;
         }
-        e.armorDebuff = Math.max(e.armorDebuff, 3);
-        e.burnTimer = Math.max(e.burnTimer, 3.0);
-        e.burnDps = Math.max(e.burnDps, Math.round(p.damage * 0.36));
-        applyDamageToEnemy(e, hitDmg, p.armorPierce, p.slowPct, p.slowSec, sourceUnit, isCrit, { x: e.x, y: e.y }, bpCtx);
+        applyDamageToEnemy(e, p.damage, true, p.slowPct, p.slowSec, null, false, { x: e.x, y: e.y }, bpCtx);
+      }
+    }
+    if (anyWallFrozen) sound.playFreezeCrack();
+  } else if (p.towerId === "wall_boulder") {
+    spawnBurstParticles(hx, hy, "#fbbf24", 10, "spark");
+    state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius || 1.65, color: "#f59e0b", life: 0.34, maxLife: 0.34 });
+    for (let i = state.enemies.length - 1; i >= 0; i--) {
+      const e = state.enemies[i];
+      if (Math.hypot(e.x - hx, e.y - hy) <= (p.splashRadius || 1.65)) {
+        if (!(e.ccImmuneTimer > 0)) {
+          const push = e.role === "boss" ? (p.knockDist || 0.45) * 0.3 : (p.knockDist || 0.5);
+          e.y = Math.max(2.6, e.y - push);
+        }
+        e.armorDebuff = Math.min(12, (e.armorDebuff || 0) + 3);
+        applyDamageToEnemy(e, p.damage, true, 0, 0, null, false, { x: e.x, y: e.y }, bpCtx);
       }
     }
   } else if (p.towerId === "tower_frost" && directTarget && state.enemies.includes(directTarget)) {
-    // 寒霜平A改为单体轻寒冰晶（仅15%微弱减速，不再无限群体冻结）
-    spawnBurstParticles(hx, hy, "#67e8f9", 5, "shard");
-    state.fxRings.push({ x: hx, y: hy, maxR: 0.65, color: "#5ce1e6", life: 0.22, maxLife: 0.22, kind: "frost" });
+    spawnBurstParticles(hx, hy, "#67e8f9", 3, "shard");
+    state.fxRings.push({ x: hx, y: hy, maxR: 0.45, color: "#5ce1e6", life: 0.16, maxLife: 0.16, kind: "frost" });
     applyDamageToEnemy(directTarget, p.damage * critMult, p.armorPierce, p.slowPct, p.slowSec, sourceUnit, isCrit, { x: directTarget.x, y: directTarget.y }, bpCtx);
   } else if (p.towerId === "tower_lightning") {
-    // 电鳗平A仅短距2跳电弧，无麻痹控场（大招【万雷潮汐】负责麻痹打断）
-    spawnBurstParticles(hx, hy, "#818cf8", 6, "spark");
-    state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius * 0.55, color: "#6366f1", life: 0.22, maxLife: 0.22 });
+    spawnBurstParticles(hx, hy, "#818cf8", 3, "spark");
+    state.fxRings.push({ x: hx, y: hy, maxR: p.splashRadius * 0.42, color: "#6366f1", life: 0.16, maxLife: 0.16 });
     const chainList = [];
     for (const e of state.enemies) {
       if (Math.hypot(e.x - hx, e.y - hy) <= p.splashRadius) chainList.push(e);
     }
     chainList.sort((a, b) => Math.hypot(a.x - hx, a.y - hy) - Math.hypot(b.x - hx, b.y - hy));
     const maxBounces = bpCtx.shockPair ? 3 : 2;
+    let bPrevX = sourceUnit ? getUnitCenterGrid(sourceUnit).x : hx;
+    let bPrevY = sourceUnit ? getUnitCenterGrid(sourceUnit).y - 0.3 : hy + 1.0;
     for (const targetE of chainList.slice(0, maxBounces)) {
-      state.fxSlashes.push({ x: targetE.x, y: targetE.y, color: "#a5b4fc", angle: rand() * Math.PI, life: 0.14, maxLife: 0.14 });
+      spawnLightningBolt(bPrevX, bPrevY, targetE.x, targetE.y, { color: "#818cf8", coreColor: "#f8fafc", width: 2.0, segments: 4, jitter: 0.16, life: 0.14 });
+      bPrevX = targetE.x;
+      bPrevY = targetE.y;
       applyDamageToEnemy(targetE, p.damage * critMult, p.armorPierce, 0, 0, sourceUnit, isCrit, { x: targetE.x, y: targetE.y }, bpCtx);
     }
   } else if (p.towerId === "tower_blade" && directTarget && state.enemies.includes(directTarget)) {
-    spawnBurstParticles(hx, hy, "#2dd4bf", 7, "wind");
-    state.fxSlashes.push({ x: hx, y: hy, color: "#5eead4", angle: Math.atan2(p.vy, p.vx) + 0.4, life: 0.2, maxLife: 0.2 });
+    spawnBurstParticles(hx, hy, "#2dd4bf", 3, "wind");
+    state.fxSlashes.push({ x: hx, y: hy, color: "#5eead4", angle: Math.atan2(p.vy, p.vx) + 0.4, life: 0.14, maxLife: 0.14 });
     directTarget.armorDebuff = Math.min(12, (directTarget.armorDebuff || 0) + (bpCtx.blazePair ? 4 : 2));
     applyDamageToEnemy(directTarget, p.damage * critMult, true, 0, 0, sourceUnit, isCrit, { x: directTarget.x, y: directTarget.y }, bpCtx);
     for (const cleaveE of state.enemies) {
@@ -4021,8 +5114,8 @@ function resolveProjectileHit(p, hx, hy, directTarget, bpCtx) {
       }
     }
   } else if (directTarget && state.enemies.includes(directTarget)) {
-    spawnBurstParticles(hx, hy, p.isUltArrow ? "#38bdf8" : "#86efac", 6, "wind");
-    state.fxSlashes.push({ x: hx, y: hy, color: p.isUltArrow ? "#38bdf8" : "#fef08a", angle: Math.atan2(p.vy, p.vx), life: 0.18, maxLife: 0.18 });
+    spawnBurstParticles(hx, hy, p.isUltArrow ? "#38bdf8" : "#86efac", p.isUltArrow ? 6 : 2, "wind");
+    state.fxSlashes.push({ x: hx, y: hy, color: p.isUltArrow ? "#38bdf8" : "#fef08a", angle: Math.atan2(p.vy, p.vx), life: p.isUltArrow ? 0.18 : 0.11, maxLife: p.isUltArrow ? 0.18 : 0.11 });
     if (p.isUltArrow) directTarget.y = Math.max(1.1, directTarget.y - 0.45);
     if (directTarget.windTowerUid === p.towerUid) {
       directTarget.windMarks = Math.min(4, (directTarget.windMarks || 0) + 1);
@@ -4032,6 +5125,11 @@ function resolveProjectileHit(p, hx, hy, directTarget, bpCtx) {
     }
     let arrowDmg = p.damage * critMult * (1 + directTarget.windMarks * 0.06);
     if (bpCtx.shieldArrowCombo && directTarget.stunTimer > 0) arrowDmg *= 1.15;
+    if (p.poisonCoated) {
+      directTarget.poisonStacks = Math.min(4, (directTarget.poisonStacks || 0) + 1);
+      directTarget.poisonDps = Math.max(directTarget.poisonDps || 0, Math.round(p.damage * 0.45));
+      directTarget.poisonTimer = Math.max(directTarget.poisonTimer || 0, 2.8);
+    }
 
     // 铁壁护射联动：风刃弹射旁边另 1 只海怪
     if (p.ricochet && state.enemies.length > 1) {
@@ -4066,24 +5164,40 @@ function resolveProjectileHit(p, hx, hy, directTarget, bpCtx) {
   }
 }
 
-function applyDamageToEnemy(enemy, rawDmg, armorPierce, slowPct, slowSec, sourceUnit, isCrit, pos, bpCtx = null) {
+function applyDamageToEnemy(enemy, rawDmg, armorPierce, slowPct, slowSec, sourceUnit, isCrit, pos, bpCtx = null, doubleShieldBreak = false, _skipShare = false, isHeavyBlast = false) {
   const buffNums = getLordBuffNumbers();
   if (enemy.enemy_id === "enemy_siren_guard" && !armorPierce && rand() < 0.15) {
-    pushPopText(pos.x, pos.y - 0.25, "闪避", "#c084fc");
+    pushStatusPopText(pos.x, pos.y - 0.25, "dodge", "闪避", "#c084fc", 1, 1.0);
     return;
   }
-  const baseArmor = Math.max(0, enemy.armor - (enemy.armorDebuff || 0));
-  const effArmor = armorPierce ? baseArmor * 0.45 : baseArmor;
+  const sandFactor = enemy.wallSandTimer > 0 && bpCtx && bpCtx.wallId === "reef"
+    ? Math.max(0.15, 1 - (bpCtx.wallTierCfg?.sandArmorShred || 0.25))
+    : 1.0;
+  const baseArmor = Math.max(0, enemy.armor * sandFactor - (enemy.armorDebuff || 0));
+  const armorIgnorePct = armorPierce ? (buffNums.armorIgnorePct || 55) : 0;
+  const effArmor = baseArmor * (1 - armorIgnorePct / 100);
 
   let vulnMult = 1.0;
   if (enemy.freezeTimer > 0 || enemy.frostStacks > 0 || enemy.slowTimer > 0) {
     vulnMult += (bpCtx && bpCtx.frostPair ? 0.28 : 0.15) + (buffNums.slowVulnBonus || 0);
   }
+  if (enemy.wallFrostTimer > 0 && bpCtx && bpCtx.wallId === "frost" && bpCtx.wallTier >= 1) {
+    vulnMult += bpCtx.wallTierCfg?.frostVuln || 0.14;
+  }
+  if (enemy.wallSandTimer > 0 && bpCtx && bpCtx.wallId === "reef" && bpCtx.wallTier >= 1) {
+    vulnMult += bpCtx.wallTierCfg?.sandVuln || 0.08;
+  }
   if ((enemy.role === "armored" || enemy.role === "juggernaut" || enemy.role === "boss" || enemy.role === "elite") && buffNums.heavyBonusMult) {
     vulnMult *= buffNums.heavyBonusMult;
   }
   if (enemy.moltenArmorTimer > 0) {
-    vulnMult *= enemy.enemy_id === "enemy_boss_abyss" ? 0.8 : 0.6;
+    vulnMult *= enemy.enemy_id === "enemy_boss_abyss" || enemy.enemy_id === "enemy_boss_astral" ? 0.72 : 0.6;
+  }
+  if ((enemy.staggerTimer || 0) > 0) {
+    vulnMult += 0.45;
+  }
+  if (enemy.enemy_id === "enemy_boss_clockwork" && !isCrit && !armorPierce) {
+    vulnMult *= 0.8;
   }
   if (enemy.enemy_id === "enemy_runner" && enemy.shellIntact && !armorPierce) {
     enemy.shellIntact = false;
@@ -4091,31 +5205,136 @@ function applyDamageToEnemy(enemy, rawDmg, armorPierce, slowPct, slowSec, source
   }
 
   let actual = Math.max(1, Math.round(rawDmg * vulnMult - effArmor));
+  if (!_skipShare && enemy.enemy_id !== "enemy_clockwork_turtle" && actual >= 10) {
+    const guardian = state.enemies.find(
+      (g) => g.enemy_id === "enemy_clockwork_turtle" && g.hp > 0 && Math.hypot(g.x - enemy.x, g.y - enemy.y) <= 1.8
+    );
+    if (guardian) {
+      const shareAmt = Math.round(actual * 0.3);
+      actual -= shareAmt;
+      applyDamageToEnemy(guardian, shareAmt, true, 0, 0, sourceUnit, false, { x: guardian.x, y: guardian.y }, bpCtx, doubleShieldBreak, true);
+    }
+  }
+
   if ((enemy.whiteShield || 0) > 0) {
-    const absorbed = Math.min(enemy.whiteShield, actual);
+    const shieldPow = doubleShieldBreak ? actual * 2 : actual;
+    const absorbed = Math.min(enemy.whiteShield, shieldPow);
     enemy.whiteShield -= absorbed;
-    actual -= absorbed;
+    actual = Math.max(0, doubleShieldBreak ? actual - Math.ceil(absorbed * 0.5) : actual - absorbed);
   }
   enemy.hp -= actual;
-  if (enemy.enemy_id === "enemy_boss_abyss" && enemy.hp > 0 && enemy.hp / enemy.maxHp <= (enemy.phaseShiftPct || 0)) {
-    enemy.phaseShiftPct = Math.max(0, (enemy.phaseShiftPct || 0.75) - 0.25);
+  if ((enemy.enemy_id === "enemy_boss_abyss" || enemy.enemy_id === "enemy_boss_astral") && enemy.hp > 0 && enemy.hp / enemy.maxHp <= (enemy.phaseShiftPct || 0)) {
+    const stepFrac = enemy.enemy_id === "enemy_boss_astral" ? 0.2 : 0.25;
+    enemy.phaseShiftPct = Math.max(0, (enemy.phaseShiftPct || 0.75) - stepFrac);
     enemy.moltenArmorTimer = Math.max(enemy.moltenArmorTimer, 2.0);
-    pushPopText(enemy.x, enemy.y - 0.5, "深海幻雾!", "#c084fc");
+    pushPopText(enemy.x, enemy.y - 0.5, enemy.enemy_id === "enemy_boss_astral" ? "虚空星幕!" : "深海幻雾!", "#c084fc");
   }
   enemy.hitFlash = 0.14;
+  enemy.recentHitBarTimer = 1.85;
   enemy.ghostDelay = 0.5;
+  if ((enemy.castTimer || 0) > 0) {
+    enemy.castDamageTaken = (enemy.castDamageTaken || 0) + actual;
+    if (enemy.castDamageTaken >= Math.max(120, enemy.maxHp * 0.045)) {
+      interruptEnemyCast(enemy, "集火打断!");
+    }
+  }
   if (slowPct > 0) {
-    const immuneBasicSlow = (enemy.enemy_id === "enemy_lava" || enemy.enemy_id === "enemy_boss_volcano" || enemy.enemy_id === "enemy_leviathan_eel") && slowPct <= 0.22;
+    const immuneBasicSlow = (enemy.enemy_id === "enemy_lava" || enemy.enemy_id === "enemy_boss_volcano" || enemy.enemy_id === "enemy_leviathan_eel" || enemy.enemy_id === "enemy_frost_crab") && slowPct <= 0.22;
     if (!immuneBasicSlow) {
-      const effSlow = enemy.enemy_id === "enemy_squid" ? Math.min(0.3, slowPct * 0.5) : slowPct;
+      const effSlow = enemy.enemy_id === "enemy_squid" || enemy.enemy_id === "enemy_boss_frost" ? Math.min(0.3, slowPct * 0.5) : slowPct;
       enemy.slowPct = Math.max(enemy.slowPct, Math.min(0.62, effSlow));
       enemy.slowTimer = Math.max(enemy.slowTimer, slowSec);
     }
   }
   if (sourceUnit) sourceUnit.damageDealt += actual;
-  if (isCrit && actual > 0) pushPopText(pos.x, pos.y - 0.25, `暴击 ${actual}`, "#dc2626");
+  if (isCrit && actual > 0) {
+    const nowSec = state.animClock || 0;
+    const isImportantTarget = enemy.role === "boss" || enemy.role === "elite";
+    if (isImportantTarget || nowSec - (state.lastCritPopAt || -99) >= 0.32) {
+      state.lastCritPopAt = nowSec;
+      pushPopText(pos.x, pos.y - 0.25, `暴击 ${actual}`, "#dc2626", isImportantTarget ? 2 : 1);
+    }
+  }
+
+  // 碧毒墨章巫 4星觉醒【深渊蚀骨】：暴击命中毒雾区内的敌人触发绿色毒爆溅射
+  if (isCrit && enemy.poisonTimer > 0 && (state.poisonZones || []).length > 0 && !_skipShare) {
+    const awPoison = state.placedUnits.find((u) => u.tower_id === "tower_poison" && u.level >= 4);
+    const inPool = awPoison && state.poisonZones.some((pz) => Math.hypot(enemy.x - pz.x, enemy.y - pz.y) <= pz.radius);
+    if (inPool) {
+      const toxPopDmg = Math.round(rawDmg * 0.45);
+      state.fxRings.push({ x: pos.x, y: pos.y, maxR: 1.45, color: "#4ade80", life: 0.28, maxLife: 0.28 });
+      pushPopText(pos.x, pos.y - 0.45, "深渊毒爆!", "#22c55e", 2);
+      for (let j = state.enemies.length - 1; j >= 0; j--) {
+        const nb = state.enemies[j];
+        if (Math.hypot(nb.x - pos.x, nb.y - pos.y) <= 1.45) {
+          applyDamageToEnemy(nb, toxPopDmg, true, 0, 0, awPoison, false, { x: nb.x, y: nb.y }, bpCtx, true, true);
+        }
+      }
+    }
+  }
+
+  // 礁岩流沙区「地刺裂甲」：1阶起，游侠/双刃/铁卫暴击流沙区内敌人引发地刺破甲与微震退
+  if (
+    bpCtx &&
+    bpCtx.wallId === "reef" &&
+    bpCtx.wallTier >= 1 &&
+    isCrit &&
+    enemy.wallSandTimer > 0 &&
+    sourceUnit &&
+    enemy.hp > 0 &&
+    (state.wallAssistCd || 0) <= 0
+  ) {
+    const srcDef = getTowerDef(sourceUnit.tower_id);
+    if (srcDef && (srcDef.faction === "arrow" || srcDef.faction === "blade" || srcDef.faction === "shield")) {
+      state.wallAssistCd = bpCtx.wallTierCfg?.critAssistCd || 0.55;
+      const spikeR = 1.45 + bpCtx.wallTier * 0.15;
+      const spikeDmg = 34 + bpCtx.wallTier * 18 + getWallCommonLv() * 12;
+      state.fxRings.push({ x: pos.x, y: pos.y, maxR: spikeR, color: "#f59e0b", life: 0.34, maxLife: 0.34 });
+      spawnBurstParticles(pos.x, pos.y, "#fbbf24", 8, "spark");
+      pushStatusPopText(pos.x, pos.y - 0.45, "sand", "流沙碎岩!", "#f59e0b", 2, 1.0);
+      sound.playReefShockwave();
+      for (let j = state.enemies.length - 1; j >= 0; j--) {
+        const nb = state.enemies[j];
+        if (Math.hypot(nb.x - pos.x, nb.y - pos.y) <= spikeR) {
+          nb.armorDebuff = Math.min(14, (nb.armorDebuff || 0) + 3);
+          if (!(nb.ccImmuneTimer > 0)) {
+            nb.y = Math.max(2.6, nb.y - (nb.role === "boss" ? 0.12 : 0.32));
+          }
+          applyDamageToEnemy(nb, spikeDmg, true, 0, 0, sourceUnit, false, { x: nb.x, y: nb.y }, bpCtx);
+        }
+      }
+    }
+  }
+
+  // 冰墙流派核心「碎冰爆裂」：2阶起，火/冰/电攻击霜域内敌人引爆大范围冰棱溅射
+  if (
+    bpCtx &&
+    bpCtx.wallId === "frost" &&
+    bpCtx.wallTier >= 2 &&
+    enemy.wallFrostTimer > 0 &&
+    sourceUnit &&
+    (state.frostBurstCd || 0) <= 0
+  ) {
+    const srcDef = getTowerDef(sourceUnit.tower_id);
+    if (srcDef && (srcDef.faction === "frost" || srcDef.faction === "fire" || srcDef.faction === "lightning")) {
+      state.frostBurstCd = Math.max(0.24, 0.5 - bpCtx.wallTier * 0.05);
+      const shatterR = bpCtx.wallTierCfg?.shatterR || 1.65;
+      const shatterDmg = 24 + bpCtx.wallTier * 14 + getWallCommonLv() * 10;
+      state.fxRings.push({ x: pos.x, y: pos.y, maxR: shatterR, color: "#38bdf8", life: 0.34, maxLife: 0.34, kind: "frost" });
+      spawnBurstParticles(pos.x, pos.y, "#67e8f9", 6 + bpCtx.wallTier, "shard");
+      pushStatusPopText(pos.x, pos.y - 0.45, "shatter", "碎冰!", "#0ea5e9", 2, 0.95);
+      sound.playFrostShatter();
+      for (let j = state.enemies.length - 1; j >= 0; j--) {
+        const nb = state.enemies[j];
+        if (Math.hypot(nb.x - pos.x, nb.y - pos.y) <= shatterR) {
+          applyDamageToEnemy(nb, shatterDmg, true, 0.28, 1.0, sourceUnit, false, { x: nb.x, y: nb.y }, bpCtx);
+        }
+      }
+    }
+  }
 
   if (enemy.hp <= 0) {
+    if (enemy.role === "boss") sound.stopBossChargeScrape();
     const idx = state.enemies.indexOf(enemy);
     if (idx >= 0) state.enemies.splice(idx, 1);
     if (enemy.enemy_id === "enemy_slime" && rand() < 0.25) {
@@ -4125,9 +5344,26 @@ function applyDamageToEnemy(enemy, rawDmg, armorPierce, slowPct, slowSec, source
         }
       }
     }
-    spawnBurstParticles(pos.x, pos.y, "#fff8e8", 7, "spark");
-    spawnBurstParticles(pos.x, pos.y, "#67e8f9", 5, "spark");
-    state.fxRings.push({ x: pos.x, y: pos.y, maxR: 0.9, color: "#fef08a", life: 0.26, maxLife: 0.26 });
+    spawnBurstParticles(pos.x, pos.y, "#fff8e8", isHeavyBlast ? 9 : 4, "spark");
+    spawnBurstParticles(pos.x, pos.y, "#67e8f9", isHeavyBlast ? 5 : 2, "spark");
+    state.fxRings.push({ x: pos.x, y: pos.y, maxR: isHeavyBlast ? 1.1 : 0.72, color: "#fef08a", life: 0.24, maxLife: 0.24 });
+    if (isHeavyBlast) {
+      state.fxKnockbacks = state.fxKnockbacks || [];
+      if (state.fxKnockbacks.length < 18) {
+        state.fxKnockbacks.push({
+          enemy_id: enemy.enemy_id,
+          x: pos.x,
+          y: pos.y,
+          vx: (rand() - 0.5) * 3.8,
+          vy: -2.2 - rand() * 1.4,
+          sz: enemy.role === "elite" ? 44 : 32,
+          rot: 0,
+          vRot: (rand() - 0.5) * 14,
+          life: 0.36,
+          maxLife: 0.36,
+        });
+      }
+    }
     state.gold += enemy.reward;
     state.killsTotal += 1;
     state.killsByEnemy[enemy.enemy_id] = (state.killsByEnemy[enemy.enemy_id] || 0) + 1;
@@ -4135,7 +5371,9 @@ function applyDamageToEnemy(enemy, rawDmg, armorPierce, slowPct, slowSec, source
     saveData.bestiary_kills[enemy.enemy_id] = (saveData.bestiary_kills[enemy.enemy_id] || 0) + 1;
     if (sourceUnit) sourceUnit.kills += 1;
     state.flyCoins.push({ sx: pos.x, sy: pos.y, t: 0 });
-    pushPopText(pos.x, pos.y - 0.2, `+${enemy.reward}`, "#d97706");
+    if (enemy.role === "boss" || enemy.role === "elite") {
+      pushPopText(pos.x, pos.y - 0.25, `+${enemy.reward}币`, "#f59e0b", 2);
+    }
     sound.playCoin();
     if (enemy.role === "boss" && getTuningVal("screen_shake_enabled", true)) {
       state.shakeTimer = 0.3;
@@ -4153,19 +5391,91 @@ function formatDuration(sec) {
 
 function buildEndAdviceHtml(isVictory, stars, waves) {
   if (isVictory && stars >= 3) return "";
-  const boss = state.enemies.find((e) => e.role === "boss");
+  const liveBoss = state.enemies.find((e) => e.role === "boss" && e.hp > 0);
+  const boss = liveBoss || (state.lastLethalEnemy && state.lastLethalEnemy.role === "boss" && state.lastLethalEnemy.hp > 0 ? state.lastLethalEnemy : null);
   const wId = getActiveWallId();
+  const wallDef = WALL_DEFS[wId] || WALL_DEFS.frost;
+  const wallMatch = getWallHeroMatchInfo(wId);
+  const bpCtx = computeBackpackContext();
+
   if (isVictory) {
     const gap = Math.max(1, state.maxLives - state.lives);
-    const tip = wId === "frost"
-      ? `失血 ${gap} 点：前排蓝框放寒霜祭司可加宽霜带防漏怪`
-      : `失血 ${gap} 点：前排橙框竖放铁卫破盾击退，稳守满血三星`;
+    let tip;
+    if (!wallMatch.inSquad) {
+      tip = `失血 ${gap} 点：回大厅「英雄」编入${wallMatch.shortHeroName}即可激活${wallDef.name}连携。`;
+    } else if (wId === "frost") {
+      tip = `失血 ${gap} 点：把寒霜祭司放到前排蓝框加宽霜带即可稳守三星。`;
+    } else {
+      tip = `失血 ${gap} 点：把潮汐铁卫竖放到前排橙框触发反震即可稳守三星。`;
+    }
     return `<div class="advice-row"><span class="advice-tag is-tip">提示</span><span>${tip}</span></div>`;
   }
-  const bossPct = boss ? Math.max(1, Math.ceil((boss.hp / Math.max(1, boss.maxHp)) * 100)) : 0;
-  const tip = boss && boss.hp > boss.maxHp * 0.45
-    ? `首领余血 ${bossPct}%：多凑「冰+火」「电+冰」，并留电鳗打断回血读条`
-    : `止步第 ${state.waveIndex + 1}/${waves.length} 波：利用前排连墙位或在大厅强化城墙耐久`;
+
+  let tip = "";
+  if (boss) {
+    const bossPct = Math.max(1, Math.ceil((boss.hp / Math.max(1, boss.maxHp)) * 100));
+    const bossName = boss.name || getActiveLevelDef()?.boss_name || "首领";
+    if (boss.enemy_id === "enemy_boss_tidal") {
+      if ((boss.healCount || 0) < 4) {
+        tip = `首领${bossName}余血 ${bossPct}%：读条幽灵号角会回血，留雷霆电鳗打断回血读条。`;
+      } else {
+        tip = `首领${bossName}余血 ${bossPct}%：回血次数已耗尽但残血狂暴加速，前排补寒霜祭司持续减速控线。`;
+      }
+    } else if (boss.enemy_id === "enemy_boss_volcano") {
+      tip = `首领${bossName}余血 ${bossPct}%：它会清控减伤并召熔岩兵，优先堆高星破甲直伤压低首领血线。`;
+    } else if (boss.enemy_id === "enemy_boss_abyss") {
+      tip = `首领${bossName}余血 ${bossPct}%：它会套白盾并冻结前排大招，把主力分散到中后排集中破盾。`;
+    } else if (boss.enemy_id === "enemy_boss_leviathan") {
+      tip = `首领${bossName}余血 ${bossPct}%：它会全军加速并落雷麻痹，分散培养多名高星输出防单核被控。`;
+    } else if (boss.enemy_id === "enemy_boss_frost") {
+      tip = `首领${bossName}余血 ${bossPct}%：抗寒且套2200极寒白盾，建议编入碧毒墨章巫双倍破盾或用电鳗打断读条。`;
+    } else if (boss.enemy_id === "enemy_boss_clockwork") {
+      tip = `首领${bossName}余血 ${bossPct}%：重铸合金护甲极厚，切换礁岩墙用碎石流沙大幅减甲后再集火输出。`;
+    } else if (boss.enemy_id === "enemy_boss_astral") {
+      tip = `首领${bossName}余血 ${bossPct}%：会星蚀回血并锁高星大招，上阵碧毒墨章巫压制回血并配多核输出。`;
+    } else {
+      tip = `首领${bossName}余血 ${bossPct}%：它会减伤护壳并召唤小怪，优先补烈焰炮手清理群怪。`;
+    }
+  } else {
+    const summonCost = getSummonCost();
+    const unlockedCount = state.spots.filter((s) => s.unlocked).length;
+    const occupiedCells = state.spots.filter((s) => s.unlocked && s.unitUid).length;
+    const freeCells = Math.max(0, unlockedCount - occupiedCells);
+    const trayUnits = state.drawTray.filter(Boolean);
+    const trayFull = trayUnits.length >= state.drawTray.length;
+    const placedCount = state.placedUnits.length;
+    const allUnits = [...state.placedUnits, ...trayUnits];
+    const seenKey = new Set();
+    let hasMergePair = false;
+    for (const u of allUnits) {
+      if (u.level >= 4) continue;
+      const k = `${u.tower_id}_${u.level}`;
+      if (seenKey.has(k)) { hasMergePair = true; break; }
+      seenKey.add(k);
+    }
+
+    if (freeCells === 0 && trayFull) {
+      tip = hasMergePair
+        ? `背包与暂存槽已满（${occupiedCells}/${unlockedCount}格）：先把同种同星 2 合 1 腾出空格。`
+        : `背包与暂存槽已满且无对子（${occupiedCells}/${unlockedCount}格）：先卖掉 1 个低星兵种腾出空格。`;
+    } else if (trayFull && freeCells >= 1) {
+      tip = `暂存槽已满且阵地空余 ${freeCells} 格：先把暂存槽兵种拖入背包上阵。`;
+    } else if (state.gold >= Math.max(120, summonCost * 2) && freeCells >= 2) {
+      tip = `本局余留 ${state.gold} 银币且阵地仅 ${placedCount} 名兵种（空余 ${freeCells} 格）：波间继续拉杆抽兵铺满防线。`;
+    } else if (!wallMatch.inSquad) {
+      tip = `当前启用${wallDef.name}但出征阵容缺少${wallMatch.shortHeroName}：回大厅「英雄」把${wallMatch.shortHeroName}编入出征队。`;
+    } else if (state.gold < summonCost && freeCells <= 1) {
+      tip = hasMergePair
+        ? `银币仅剩 ${state.gold} 且背包近满（${occupiedCells}/${unlockedCount}格）：先把同种同星 2 合 1 腾格升星。`
+        : `银币仅剩 ${state.gold} 且背包已满无对子（${occupiedCells}/${unlockedCount}格）：调整相邻站位触发「冰+火」或「盾+箭」星标。`;
+    } else if (bpCtx.wallLinkCount === 0) {
+      tip = `止步第 ${state.waveIndex + 1}/${waves.length} 波：把${wallMatch.shortHeroName}摆到前排连墙高亮格激活${wallDef.name}。`;
+    } else if (hasMergePair) {
+      tip = `止步第 ${state.waveIndex + 1}/${waves.length} 波：把场上同种同星 2 合 1 升星提升火力。`;
+    } else {
+      tip = `止步第 ${state.waveIndex + 1}/${waves.length} 波：调整站位凑齐「冰+火」或「盾+箭」相邻星标。`;
+    }
+  }
   return `<div class="advice-row"><span class="advice-tag is-tip">建议</span><span>${tip}</span></div>`;
 }
 
@@ -4178,6 +5488,7 @@ function triggerVictory() {
   DOM.pauseMiniBar.classList.add("hidden");
   DOM.waveSurgeBanner.classList.add("hidden");
   DOM.bossHpWrap.classList.add("hidden");
+  if (DOM.bottomTray) DOM.bottomTray.classList.add("hidden");
 
   const lvl = getActiveLevelDef();
   const waves = getActiveWaves();
@@ -4206,7 +5517,7 @@ function triggerVictory() {
   DOM.victoryStars.innerHTML = "";
   for (let i = 0; i < 3; i++) {
     const img = document.createElement("img");
-    img.src = `assets/shared/star.png?v=${ASSET_VER}`;
+    img.src = `assets/icons/star.svg?v=${ASSET_VER}`;
     img.alt = "星级";
     img.className = `victory-star ${i < stars ? "" : "dimmed"}`;
     DOM.victoryStars.appendChild(img);
@@ -4247,10 +5558,15 @@ function triggerVictory() {
     DOM.bestiaryGrid.appendChild(card);
   }
 
+  if (DOM.victoryBestiaryDetails) DOM.victoryBestiaryDetails.open = false;
+  if (DOM.victoryBestiarySummary) {
+    DOM.victoryBestiarySummary.textContent = `查看本局击退明细（共 ${state.killsTotal} 只） ▾`;
+  }
   const maxStage = (config.levels || []).length || 5;
   DOM.btnVictoryNext.textContent = state.currentLevelId < maxStage ? `挑战第 ${state.currentLevelId + 1} 关` : "重温第 1 关";
 
   DOM.victoryModal.classList.remove("hidden");
+  sound.stopBgm();
   sound.playVictory();
   syncHud();
 }
@@ -4262,6 +5578,7 @@ function triggerDefeat() {
   DOM.pauseMiniBar.classList.add("hidden");
   DOM.waveSurgeBanner.classList.add("hidden");
   DOM.bossHpWrap.classList.add("hidden");
+  if (DOM.bottomTray) DOM.bottomTray.classList.add("hidden");
   const waves = getActiveWaves();
   const shellReward = 12 + state.waveIndex * 6 + Math.floor(state.killsTotal / 10);
   saveData.shells = (saveData.shells || 0) + shellReward;
@@ -4270,6 +5587,7 @@ function triggerDefeat() {
   if (DOM.defeatShellReward) DOM.defeatShellReward.textContent = `+${shellReward} 珊瑚贝壳`;
   if (DOM.defeatAdviceBox) DOM.defeatAdviceBox.innerHTML = buildEndAdviceHtml(false, 0, waves);
   DOM.defeatModal.classList.remove("hidden");
+  sound.stopBgm();
   sound.playDefeat();
   syncHud();
 }
@@ -4293,8 +5611,16 @@ function syncHud() {
 
   DOM.btnSpeed.textContent = state.isFastForward ? "2x" : "1x";
   DOM.btnSpeed.classList.toggle("active-speed", state.isFastForward);
-  DOM.btnPause.textContent = state.paused ? "继续" : "暂停";
+  if (DOM.pauseIconImg) {
+    DOM.pauseIconImg.src = `assets/icons/${state.paused ? "play" : "pause"}.svg`;
+    DOM.pauseIconImg.alt = state.paused ? "继续" : "暂停";
+  }
+  DOM.btnPause.setAttribute("aria-label", state.paused ? "继续" : "暂停");
   DOM.btnPause.classList.toggle("active-speed", state.paused);
+  if (DOM.muteIconImg) {
+    DOM.muteIconImg.src = `assets/icons/${sound.muted ? "sound_off" : "sound_on"}.svg`;
+    DOM.muteIconImg.alt = sound.muted ? "已静音" : "音效开启";
+  }
   DOM.btnMute.classList.toggle("muted", sound.muted);
 
   const b = getLordBuffNumbers();
@@ -4310,12 +5636,19 @@ function syncHud() {
   const bpCtx = computeBackpackContext();
   DOM.synergyBar.innerHTML = "";
   if (bpCtx.chips.length === 0) {
-    DOM.synergyBar.innerHTML = `<span class="syn-hint-pill">星标：冰+火</span><span class="syn-hint-pill">星标：盾+箭</span>`;
+    DOM.synergyBar.innerHTML = `<span class="syn-hint-pill"><img src="assets/icons/frost.svg" alt="" class="syn-ico" />星标：冰+火</span><span class="syn-hint-pill"><img src="assets/icons/shield.svg" alt="" class="syn-ico" />星标：盾+箭</span>`;
   } else {
     for (const ch of bpCtx.chips) {
       const span = document.createElement("span");
-      span.className = `syn-chip ${ch.cls === "star" ? "shield" : ch.cls}`;
-      span.textContent = ch.text;
+      const clsKey = ch.cls === "star" ? "shield" : ch.cls;
+      const chipIcon =
+        ch.cls === "combo"
+          ? "assets/icons/star.svg"
+          : ch.cls === "star"
+          ? "assets/icons/star.svg"
+          : FACTION_META[ch.cls]?.icon || "assets/icons/shield.svg";
+      span.className = `syn-chip ${clsKey}`;
+      span.innerHTML = `<img src="${chipIcon}" alt="" class="syn-ico" /><span>${ch.text}</span>`;
       DOM.synergyBar.appendChild(span);
     }
   }
@@ -4350,6 +5683,9 @@ function syncHud() {
   }
 
   const boss = state.enemies.find((e) => e.role === "boss");
+  if (DOM.stageWrap) {
+    DOM.stageWrap.classList.toggle("has-boss", Boolean(boss && state.scene === "gameplay"));
+  }
   if (boss && state.scene === "gameplay") {
     DOM.bossHpWrap.classList.remove("hidden");
     DOM.bossTitleText.textContent = boss.name || lvl.boss_name || "巨螯蟹王";
@@ -4376,9 +5712,65 @@ function syncHud() {
   }
 }
 
+function getActiveHandContext() {
+  if (state.drag && state.drag.active && state.drag.unit) {
+    return {
+      unit: state.drag.unit,
+      source: state.drag.source,
+      drawIdx: state.drag.source === "draw" ? state.drag.drawIdx : null,
+      unitUid: state.drag.source === "board" ? state.drag.unitUid : null,
+    };
+  }
+  if (state.selectedDrawIdx !== null && state.drawTray[state.selectedDrawIdx]) {
+    return {
+      unit: state.drawTray[state.selectedDrawIdx],
+      source: "draw",
+      drawIdx: state.selectedDrawIdx,
+      unitUid: null,
+    };
+  }
+  return null;
+}
+
+function getMergeHighlightInfo() {
+  const hand = getActiveHandContext();
+  if (!hand || hand.unit.level >= 4) {
+    return { active: false, boardUids: [], trayIndices: [] };
+  }
+  const boardUids = state.placedUnits
+    .filter((u) => u.uid !== hand.unitUid && u.tower_id === hand.unit.tower_id && u.level === hand.unit.level && u.level < 4)
+    .map((u) => u.uid);
+  const trayIndices = [];
+  // 只有从暂存槽拖拽/选中时才允许与另一暂存槽 2 合 1；从阵地往已占用暂存位拖不支持合成
+  if (hand.source === "draw") {
+    state.drawTray.forEach((u, idx) => {
+      if (!u || idx === hand.drawIdx) return;
+      if (u.tower_id === hand.unit.tower_id && u.level === hand.unit.level && u.level < 4) trayIndices.push(idx);
+    });
+  }
+  return { active: true, boardUids, trayIndices };
+}
+
+function syncMergeDragHint() {
+  if (!DOM.mergeDragHint) return;
+  const info = getMergeHighlightInfo();
+  if (!info.active) {
+    DOM.mergeDragHint.classList.add("hidden");
+    DOM.mergeDragHint.classList.remove("has-target");
+    return;
+  }
+  const hasTarget = info.boardUids.length > 0 || info.trayIndices.length > 0;
+  DOM.mergeDragHint.textContent = hasTarget
+    ? "可合成目标已高亮 · 同种同星，升星后兵种随机"
+    : "同种同星，升星后兵种随机";
+  DOM.mergeDragHint.classList.toggle("has-target", hasTarget);
+  DOM.mergeDragHint.classList.remove("hidden");
+}
+
 function renderDrawTray() {
   DOM.drawSlots.innerHTML = "";
-  const selUnit = state.selectedDrawIdx !== null ? state.drawTray[state.selectedDrawIdx] : null;
+  const hand = getActiveHandContext();
+  const selUnit = hand ? hand.unit : null;
   state.drawTray.forEach((unit, idx) => {
     const el = document.createElement("div");
     el.className = "draw-slot";
@@ -4387,10 +5779,14 @@ function renderDrawTray() {
 
     if (unit) {
       el.classList.add("filled");
+      if (state.justLandedDrawIdx === idx && (state.justLandedTimer || 0) > 0) el.classList.add("just-landed");
+      if (state.justMergedDrawIdx === idx && (state.justMergedTimer || 0) > 0) el.classList.add("just-merged");
       if (state.selectedDrawIdx === idx) el.classList.add("selected");
       if (
+        hand &&
+        hand.source === "draw" &&
         selUnit &&
-        idx !== state.selectedDrawIdx &&
+        idx !== hand.drawIdx &&
         selUnit.tower_id === unit.tower_id &&
         selUnit.level === unit.level &&
         unit.level < 4
@@ -4400,7 +5796,10 @@ function renderDrawTray() {
       const def = getTowerDef(unit.tower_id);
       const tag = document.createElement("span");
       tag.className = `draw-faction-tag ${def.faction}`;
-      tag.textContent = FACTION_META[def.faction]?.label || "";
+      const fInfo = FACTION_META[def.faction];
+      tag.innerHTML = fInfo?.icon
+        ? `<img src="${fInfo.icon}" alt="${fInfo.label}" class="draw-faction-ico" />`
+        : (fInfo?.label || "");
       el.appendChild(tag);
 
       const shp = document.createElement("span");
@@ -4418,7 +5817,7 @@ function renderDrawTray() {
       stars.className = "draw-stars";
       for (let s = 0; s < unit.level; s++) {
         const stImg = document.createElement("img");
-        stImg.src = `assets/shared/star.png?v=${ASSET_VER}`;
+        stImg.src = `assets/icons/star.svg?v=${ASSET_VER}`;
         stImg.alt = "星";
         stImg.className = "draw-star-img";
         stars.appendChild(stImg);
@@ -4432,6 +5831,7 @@ function renderDrawTray() {
     }
     DOM.drawSlots.appendChild(el);
   });
+  syncMergeDragHint();
 }
 
 // --- Canvas 渲染（6x3 背包多格方阵 + 相邻星标 + 四大流派特效） ---
@@ -4451,17 +5851,36 @@ function drawSpriteCentered(img, cx, cy, size, flipX = false, scaleY = 1) {
 
 function drawSnowflakeRing(cx, cy, radius, color, alpha) {
   ctx.save();
+  ctx.globalCompositeOperation = "lighter";
   ctx.strokeStyle = color;
-  ctx.globalAlpha = alpha;
-  ctx.lineWidth = 2.4;
+  ctx.globalAlpha = alpha * 0.88;
+  ctx.lineWidth = 2.8;
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.stroke();
+
+  ctx.strokeStyle = "#ffffff";
+  ctx.globalAlpha = alpha * 0.72;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.68, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.2;
   for (let i = 0; i < 6; i++) {
-    const a = (i * Math.PI) / 3;
+    const a = (i * Math.PI) / 3 + (state.animClock * 0.6);
+    const tipX = cx + Math.cos(a) * radius;
+    const tipY = cy + Math.sin(a) * radius;
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * radius * 0.4, cy + Math.sin(a) * radius * 0.4);
-    ctx.lineTo(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+    ctx.moveTo(cx + Math.cos(a) * radius * 0.25, cy + Math.sin(a) * radius * 0.25);
+    ctx.lineTo(tipX, tipY);
+    const brX = cx + Math.cos(a) * radius * 0.72;
+    const brY = cy + Math.sin(a) * radius * 0.72;
+    ctx.moveTo(brX, brY);
+    ctx.lineTo(brX + Math.cos(a + 0.6) * radius * 0.18, brY + Math.sin(a + 0.6) * radius * 0.18);
+    ctx.moveTo(brX, brY);
+    ctx.lineTo(brX + Math.cos(a - 0.6) * radius * 0.18, brY + Math.sin(a - 0.6) * radius * 0.18);
     ctx.stroke();
   }
   ctx.restore();
@@ -4496,7 +5915,7 @@ function render() {
   }
 
   // 海面动态海浪亮线与浪花反光
-  const waveRgb = activeLvl.boss_aura === "magma" ? "253, 186, 116" : activeLvl.boss_aura === "abyss" ? "216, 180, 254" : activeLvl.boss_aura === "leviathan" ? "254, 240, 138" : activeLvl.boss_aura === "tidal" ? "165, 243, 252" : "255, 255, 255";
+  const waveRgb = activeLvl.boss_aura === "magma" ? "253, 186, 116" : activeLvl.boss_aura === "abyss" ? "216, 180, 254" : activeLvl.boss_aura === "astral" ? "232, 121, 249" : activeLvl.boss_aura === "leviathan" ? "254, 240, 138" : activeLvl.boss_aura === "frost" ? "186, 230, 253" : activeLvl.boss_aura === "clockwork" ? "253, 224, 71" : activeLvl.boss_aura === "tidal" ? "165, 243, 252" : "255, 255, 255";
   for (let w = 0; w < 3; w++) {
     const wy = 2.6 + w * 0.48 + Math.sin(state.animClock * 1.8 + w * 1.4) * 0.12;
     const wPt = gridToScreen(1.2, wy);
@@ -4514,19 +5933,110 @@ function render() {
     ctx.restore();
   }
 
+  for (const gd of state.fxGroundDecals || []) {
+    const pt = gridToScreen(gd.x, gd.y);
+    const rPx = rangeToPx(gd.radius);
+    const alpha = Math.min(0.65, (gd.life / gd.maxLife) * 0.75);
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    ctx.rotate(gd.rot || 0);
+    ctx.globalAlpha = alpha;
+    if (gd.kind === "frost") {
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.2;
+      for (let k = 0; k < 6; k++) {
+        const ang = (k * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(ang + 0.12) * rPx * 0.55, Math.sin(ang + 0.12) * rPx * 0.45);
+        ctx.lineTo(Math.cos(ang) * rPx * 0.92, Math.sin(ang) * rPx * 0.72);
+        ctx.stroke();
+      }
+    } else if (gd.kind === "acid") {
+      const gr = ctx.createRadialGradient(0, 0, 2, 0, 0, rPx);
+      gr.addColorStop(0, "rgba(74, 222, 128, 0.55)");
+      gr.addColorStop(0.65, "rgba(126, 34, 206, 0.3)");
+      gr.addColorStop(1, "rgba(126, 34, 206, 0)");
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rPx, rPx * 0.72, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      const gr = ctx.createRadialGradient(0, 0, 2, 0, 0, rPx);
+      gr.addColorStop(0, "rgba(69, 26, 3, 0.65)");
+      gr.addColorStop(0.55, "rgba(234, 88, 12, 0.25)");
+      gr.addColorStop(1, "rgba(69, 26, 3, 0)");
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rPx, rPx * 0.75, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   for (const mz of state.magmaZones) {
     const pt = gridToScreen(mz.x, mz.y);
     const rPx = rangeToPx(mz.radius);
-    const pulse = 0.92 + Math.sin(state.animClock * 12) * 0.08;
-    const alpha = Math.min(0.45, (mz.life / mz.maxLife) * 0.55);
+    const pulse = 0.94 + Math.sin(state.animClock * 10 + mz.x) * 0.06;
+    const fade = Math.min(1, mz.life / Math.max(0.1, mz.maxLife * 0.35));
+    const curR = rPx * pulse;
     ctx.save();
-    ctx.fillStyle = `rgba(249, 115, 22, ${alpha})`;
-    ctx.strokeStyle = `rgba(239, 68, 68, ${alpha * 1.5})`;
-    ctx.lineWidth = 2.5;
+    ctx.globalAlpha = fade;
+    const mg = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, curR);
+    mg.addColorStop(0, "rgba(254, 240, 138, 0.65)");
+    mg.addColorStop(0.45, "rgba(249, 115, 22, 0.48)");
+    mg.addColorStop(0.85, "rgba(185, 28, 28, 0.32)");
+    mg.addColorStop(1, "rgba(127, 29, 29, 0)");
+    ctx.fillStyle = mg;
     ctx.beginPath();
-    ctx.arc(pt.x, pt.y, rPx * pulse, 0, Math.PI * 2);
+    ctx.ellipse(pt.x, pt.y, curR, curR * 0.76, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
+
+    // 岩浆气泡沸腾与裂缝弧
+    ctx.strokeStyle = "rgba(254, 215, 170, 0.68)";
+    ctx.lineWidth = 1.6;
+    for (let b = 0; b < 4; b++) {
+      const bt = (state.animClock * 1.8 + b * 0.25) % 1;
+      const bx = pt.x + Math.cos(b * 2.1 + mz.x) * curR * 0.48;
+      const by = pt.y + Math.sin(b * 1.9 + mz.y) * curR * 0.35;
+      ctx.beginPath();
+      ctx.arc(bx, by, 2 + bt * 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  for (const pz of state.poisonZones || []) {
+    const pt = gridToScreen(pz.x, pz.y);
+    const rPx = rangeToPx(pz.radius);
+    const pulse = 0.94 + Math.sin(state.animClock * 8 + pz.x) * 0.06;
+    const fade = Math.min(1, pz.life / Math.max(0.1, pz.maxLife * 0.35));
+    const curR = rPx * pulse;
+    ctx.save();
+    ctx.globalAlpha = fade;
+    const pg = ctx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, curR);
+    pg.addColorStop(0, "rgba(190, 242, 100, 0.58)");
+    pg.addColorStop(0.5, "rgba(34, 197, 94, 0.42)");
+    pg.addColorStop(0.85, "rgba(126, 34, 206, 0.34)");
+    pg.addColorStop(1, "rgba(107, 33, 168, 0)");
+    ctx.fillStyle = pg;
+    ctx.beginPath();
+    ctx.ellipse(pt.x, pt.y, curR, curR * 0.76, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 毒沼涡环与破裂气泡
+    ctx.strokeStyle = "rgba(217, 249, 157, 0.72)";
+    ctx.lineWidth = 1.6;
+    for (let b = 0; b < 5; b++) {
+      const bt = (state.animClock * 2.1 + b * 0.2) % 1;
+      const bx = pt.x + Math.cos(b * 1.7 + pz.y) * curR * 0.52;
+      const by = pt.y + Math.sin(b * 2.3 + pz.x) * curR * 0.38 - bt * 4;
+      ctx.fillStyle = `rgba(163, 230, 53, ${0.75 * (1 - bt)})`;
+      ctx.beginPath();
+      ctx.arc(bx, by, 2 + bt * 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -4557,51 +6067,319 @@ function render() {
     ctx.restore();
   }
 
-  // 珊瑚城墙实机大血条（直接嵌在城墙正中上方，城墙耐久与潮汐护盾一眼可见）
+  const bpCtx = computeBackpackContext();
+
+  // 城墙本体实体视觉差异（0~5阶逐级进化：冰晶尖刺墙/冰柱/水晶冰川 vs 金褐磐石墙/金盾光幕/实体悬浮盾牌）
+  {
+    const wL = gridToScreen(0.75, config.map.seawall_y);
+    const wR = gridToScreen(9.25, config.map.seawall_y);
+    const wallSpan = wR.x - wL.x;
+    const wy = wL.y;
+    const wT = bpCtx.wallTier || 0;
+    const wCfg = bpCtx.wallTierCfg || WALL_TIER_CONFIGS[0];
+    ctx.save();
+    if (bpCtx.wallId === "frost") {
+      const glow = 0.65 + Math.sin(state.animClock * (3 + wT * 0.7)) * 0.16;
+      const barH = 12 + wT * 2;
+      ctx.fillStyle = `rgba(34, 211, 238, ${0.18 + wT * 0.06})`;
+      ctx.fillRect(wL.x, wy - barH / 2, wallSpan, barH);
+      ctx.strokeStyle = `rgba(165, 243, 252, ${glow})`;
+      ctx.lineWidth = 2.2 + wT * 0.45;
+      ctx.beginPath();
+      ctx.moveTo(wL.x, wy);
+      ctx.lineTo(wR.x, wy);
+      ctx.stroke();
+
+      const spikeCnt = wCfg.spikeCount;
+      const sweepElapsed = state.wallFreezeSweep > 0 ? 1 - state.wallFreezeSweep / 0.85 : 1;
+      for (let sk = 0; sk < spikeCnt; sk++) {
+        const skFrac = (sk + 0.5) / spikeCnt;
+        const sx = wL.x + skFrac * wallSpan;
+        const isFrozenLit = state.wallFreezeSweep > 0 ? Math.abs(skFrac - sweepElapsed) < 0.22 || skFrac <= sweepElapsed : false;
+        const sh = (sk % 2 === 0 ? 11 : 7) + wT * 2.4 + (isFrozenLit ? 3 : 0);
+        ctx.fillStyle = isFrozenLit ? "#ffffff" : sk % 2 === 0 ? "#e0f2fe" : "#67e8f9";
+        ctx.strokeStyle = isFrozenLit ? "#38bdf8" : wT >= 3 ? "#0284c7" : "#0891b2";
+        ctx.lineWidth = isFrozenLit ? 2.0 : 1.4;
+        ctx.beginPath();
+        ctx.moveTo(sx - (5 + wT * 0.35), wy + 2);
+        ctx.lineTo(sx, wy - sh);
+        ctx.lineTo(sx + (5 + wT * 0.35), wy + 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (state.wallFreezeSweep > 0) {
+        const swX = wL.x + sweepElapsed * wallSpan;
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const fg = ctx.createRadialGradient(swX, wy, 2, swX, wy, 36);
+        fg.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+        fg.addColorStop(0.5, "rgba(34, 211, 238, 0.55)");
+        fg.addColorStop(1, "rgba(34, 211, 238, 0)");
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(swX, wy, 36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      if (wT >= 3) {
+        for (const px of [0.16, 0.5, 0.84]) {
+          const obX = wL.x + wallSpan * px;
+          const obH = 18 + (wT - 3) * 4;
+          ctx.fillStyle = "rgba(186, 230, 253, 0.88)";
+          ctx.strokeStyle = "#0ea5e9";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(obX - 8, wy + 2);
+          ctx.lineTo(obX - 4, wy - obH);
+          ctx.lineTo(obX, wy - obH - 7);
+          ctx.lineTo(obX + 4, wy - obH);
+          ctx.lineTo(obX + 8, wy + 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      if (wT >= 4) {
+        for (let fp = 0; fp < 6; fp++) {
+          const fx = wL.x + ((fp * 67 + state.animClock * 42) % wallSpan);
+          const fy = wy - 8 - Math.abs(Math.sin(state.animClock * 2.5 + fp)) * 16;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+          ctx.beginPath();
+          ctx.arc(fx, fy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else {
+      const auraAlpha = 0.22 + wT * 0.06;
+      ctx.fillStyle = `rgba(180, 83, 9, ${auraAlpha})`;
+      ctx.fillRect(wL.x, wy - 7 - wT, wallSpan, 14 + wT * 2);
+      if (wT >= 2) {
+        const domePulse = 0.35 + Math.sin(state.animClock * 4) * 0.12;
+        ctx.strokeStyle = `rgba(251, 191, 36, ${Math.min(0.9, domePulse + wT * 0.1)})`;
+        ctx.lineWidth = 2 + wT * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(wL.x, wy - 10 - wT * 2);
+        ctx.quadraticCurveTo(wL.x + wallSpan * 0.5, wy - 20 - wT * 3, wR.x, wy - 10 - wT * 2);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 2.6 + wT * 0.4;
+      ctx.beginPath();
+      ctx.moveTo(wL.x, wy - 2);
+      ctx.lineTo(wR.x, wy - 2);
+      ctx.stroke();
+
+      const merlonCnt = wCfg.merlonCount;
+      for (let mc = 0; mc < merlonCnt; mc++) {
+        const mx = wL.x + ((mc + 0.5) / merlonCnt) * wallSpan;
+        ctx.fillStyle = wT >= 3 ? "#f59e0b" : "#d97706";
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(mx - 8, wy - 8 - wT * 1.1, 16, 10 + wT, 3);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      const drawShieldCnt = Math.min(6, Math.max(0, state.wallShield || 0));
+      for (let ds = 0; ds < drawShieldCnt; ds++) {
+        const sx = wL.x + (ds < 3 ? 24 + ds * 22 : wallSpan - 24 - (ds - 3) * 22);
+        const bobY = wy - 14 - wT + Math.sin(state.animClock * 4 + ds) * 1.5;
+        const sc = 1 + Math.min(0.28, wT * 0.06);
+        ctx.fillStyle = wT >= 3 ? "#fef08a" : "#fde047";
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(sx - 7 * sc, bobY - 7 * sc);
+        ctx.lineTo(sx + 7 * sc, bobY - 7 * sc);
+        ctx.lineTo(sx + 6 * sc, bobY + 1 * sc);
+        ctx.lineTo(sx, bobY + 7 * sc);
+        ctx.lineTo(sx - 6 * sc, bobY + 1 * sc);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // 珊瑚城墙实机糖果血条（紧贴城垛正上方居中，红宝石立体高亮包边）
   {
     const wallBarPt = gridToScreen(5.0, config.map.seawall_y - 0.14);
-    const wbW = Math.min(148, bgW * 0.36);
-    const wbH = 12;
+    const wbW = Math.min(156, bgW * 0.38);
+    const wbH = 14;
     const bx = wallBarPt.x - wbW / 2;
     const by = wallBarPt.y - wbH / 2;
     const hpRatio = Math.max(0, Math.min(1, state.lives / Math.max(1, state.maxLives)));
 
     ctx.save();
-    ctx.fillStyle = "rgba(42, 26, 15, 0.88)";
-    ctx.strokeStyle = "#fff8e8";
-    ctx.lineWidth = 1.6;
+    ctx.fillStyle = "rgba(62, 18, 22, 0.9)";
+    ctx.strokeStyle = "#fff6dc";
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.roundRect(bx - 2, by - 2, wbW + 4, wbH + 4, 6);
+    ctx.roundRect(bx - 3, by - 2.5, wbW + 6, wbH + 5, 9);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = hpRatio <= 0.35 ? "#f59e0b" : "#ef4444";
+    const hpGrad = ctx.createLinearGradient(bx, by, bx, by + wbH);
+    if (hpRatio <= 0.35) {
+      hpGrad.addColorStop(0, "#ffd24d");
+      hpGrad.addColorStop(1, "#e87917");
+    } else {
+      hpGrad.addColorStop(0, "#ff6f6b");
+      hpGrad.addColorStop(0.55, "#e63935");
+      hpGrad.addColorStop(1, "#b41f1c");
+    }
+    ctx.fillStyle = hpGrad;
     ctx.beginPath();
-    ctx.roundRect(bx, by, wbW * hpRatio, wbH, 4);
+    ctx.roundRect(bx, by, Math.max(8, wbW * hpRatio), wbH, 7);
     ctx.fill();
 
-    ctx.font = "900 9px 'PingFang SC', sans-serif";
+    // 顶部糖果白色高光条
+    ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
+    ctx.beginPath();
+    ctx.roundRect(bx + 4, by + 1.5, Math.max(0, wbW * hpRatio - 8), 3.5, 2);
+    ctx.fill();
+
+    ctx.font = "900 9.5px 'PingFang SC', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#ffffff";
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = "rgba(68, 16, 16, 0.92)";
     const shieldStr = state.wallShield > 0 ? ` +${state.wallShield}盾` : "";
-    ctx.fillText(`城墙 ${state.lives}/${state.maxLives}${shieldStr}`, wallBarPt.x, wallBarPt.y + 0.5);
+    const wallLabel = `城墙 ${state.lives}/${state.maxLives}${shieldStr}`;
+    ctx.strokeText(wallLabel, wallBarPt.x, wallBarPt.y + 0.5);
+    ctx.fillStyle = "#fffdf6";
+    ctx.fillText(wallLabel, wallBarPt.x, wallBarPt.y + 0.5);
     ctx.restore();
   }
 
-  const bpCtx = computeBackpackContext();
   if (bpCtx.wallId === "frost" && state.frostStripActive > 0) {
-    const depth = bpCtx.wallLinkCount > 0 ? 2.55 : 1.55;
-    const pTop = gridToScreen(0.8, config.map.seawall_y - depth);
+    const fTier = bpCtx.wallTier || 0;
+    const fCfg = bpCtx.wallTierCfg || WALL_TIER_CONFIGS[0];
+    const visDepth = state.frostDepthVisual || fCfg.frostDepth;
+    const pTop = gridToScreen(0.8, config.map.seawall_y - visDepth);
     const pBot = gridToScreen(9.2, config.map.seawall_y);
+    const zW = pBot.x - pTop.x;
+    const zH = Math.max(20, pBot.y - pTop.y);
     ctx.save();
-    ctx.fillStyle = bpCtx.wallLinkCount > 0 ? "rgba(56, 189, 248, 0.28)" : "rgba(103, 232, 249, 0.2)";
-    ctx.strokeStyle = bpCtx.wallLinkCount > 0 ? "rgba(14, 165, 233, 0.72)" : "rgba(34, 211, 238, 0.52)";
-    ctx.lineWidth = 2;
+    // P0-1: 去掉遮挡怪物的大块蓝色半透明覆盖，改为贴地边缘霜线 + 清晰结霜边界 + 局部地面冰痕
+    const rimGrad = ctx.createLinearGradient(0, pTop.y, 0, pBot.y);
+    rimGrad.addColorStop(0, fTier >= 2 ? "rgba(34, 211, 238, 0.16)" : "rgba(103, 232, 249, 0.12)");
+    rimGrad.addColorStop(0.18, "rgba(103, 232, 249, 0.01)");
+    rimGrad.addColorStop(0.84, "rgba(103, 232, 249, 0.02)");
+    rimGrad.addColorStop(1, fTier >= 2 ? "rgba(34, 211, 238, 0.22)" : "rgba(103, 232, 249, 0.14)");
+    ctx.fillStyle = rimGrad;
     ctx.beginPath();
-    ctx.roundRect(pTop.x, pTop.y, pBot.x - pTop.x, pBot.y - pTop.y, 10);
+    ctx.roundRect(pTop.x, pTop.y, zW, zH, 10);
     ctx.fill();
+
+    // 清晰冰霜外框与贴地齿状霜边
+    ctx.strokeStyle = fTier >= 2 ? "rgba(14, 165, 233, 0.88)" : "rgba(34, 211, 238, 0.65)";
+    ctx.lineWidth = 2.0 + fTier * 0.35;
     ctx.stroke();
+
+    ctx.strokeStyle = "rgba(224, 242, 254, 0.82)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    const teeth = 14 + fTier * 2;
+    for (let t = 0; t <= teeth; t++) {
+      const tx = pTop.x + 8 + ((zW - 16) * t) / teeth;
+      const ty = pTop.y + (t % 2 === 0 ? 0 : 4.5);
+      if (t === 0) ctx.moveTo(tx, ty);
+      else ctx.lineTo(tx, ty);
+    }
+    ctx.stroke();
+
+    // 局部贴地冰痕与边缘六芒冰晶（轻量不遮怪物）
+    const scarCount = Math.min(8, 3 + fTier);
+    for (let cc = 0; cc < scarCount; cc++) {
+      const sx = pTop.x + ((cc + 0.5) / scarCount) * zW;
+      const sy = cc % 2 === 0 ? pTop.y + 12 : pBot.y - 14;
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.58)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(sx - 5, sy);
+      ctx.lineTo(sx + 5, sy);
+      ctx.moveTo(sx - 2.5, sy - 4);
+      ctx.lineTo(sx + 2.5, sy + 4);
+      ctx.moveTo(sx + 2.5, sy - 4);
+      ctx.lineTo(sx - 2.5, sy + 4);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "rgba(8, 145, 178, 0.86)";
+    const tagText = fTier >= 1 ? `霜域 ${fTier}阶` : "浅滩霜带";
+    ctx.font = "900 8.5px 'PingFang SC', sans-serif";
+    const tagW = ctx.measureText(tagText).width + 10;
+    ctx.beginPath();
+    ctx.roundRect(pTop.x + 5, pTop.y + 5, tagW, 14, 5);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(tagText, pTop.x + 10, pTop.y + 12);
+    ctx.restore();
+  } else if (bpCtx.wallId === "reef") {
+    const rTier = bpCtx.wallTier || 0;
+    const rCfg = bpCtx.wallTierCfg || WALL_TIER_CONFIGS[0];
+    const pTop = gridToScreen(0.8, config.map.seawall_y - (rCfg.sandDepth || 3.2));
+    const pBot = gridToScreen(9.2, config.map.seawall_y);
+    const zW = pBot.x - pTop.x;
+    const zH = Math.max(24, pBot.y - pTop.y);
+    ctx.save();
+    ctx.fillStyle = rTier >= 3 ? "rgba(217, 119, 6, 0.24)" : rTier >= 1 ? "rgba(245, 158, 11, 0.19)" : "rgba(180, 83, 9, 0.13)";
+    ctx.strokeStyle = rTier >= 2 ? "rgba(245, 158, 11, 0.8)" : "rgba(217, 119, 6, 0.45)";
+    ctx.lineWidth = 1.8 + rTier * 0.35;
+    ctx.beginPath();
+    ctx.roundRect(pTop.x, pTop.y, zW, zH, 10);
+    ctx.fill();
+    ctx.setLineDash([7, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 流沙旋涡与碎岩颗粒
+    const swirlCnt = 2 + rTier;
+    for (let sw = 0; sw < swirlCnt; sw++) {
+      const sx = pTop.x + ((sw + 0.5) / swirlCnt) * zW;
+      const sy = pTop.y + (0.28 + ((sw * 0.37) % 0.5)) * zH;
+      const rot = state.animClock * (1.8 + sw * 0.25) + sw;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(rot);
+      ctx.strokeStyle = rTier >= 2 ? "rgba(251, 191, 36, 0.55)" : "rgba(217, 119, 6, 0.42)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 14 + rTier * 2.5, 7 + rTier * 1.2, 0, 0, Math.PI * 1.55);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const gravelCnt = 6 + rTier * 3;
+    for (let gv = 0; gv < gravelCnt; gv++) {
+      const gx = pTop.x + ((gv * 83 + 29) % Math.max(40, Math.round(zW - 18))) + 9;
+      const gy = pTop.y + ((gv * 53 + 17) % Math.max(20, Math.round(zH - 16))) + 8;
+      ctx.fillStyle = gv % 2 === 0 ? "rgba(180, 83, 9, 0.55)" : "rgba(251, 191, 36, 0.65)";
+      ctx.beginPath();
+      ctx.arc(gx, gy, 1.8 + (gv % 2) * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = rTier >= 2 ? "rgba(180, 83, 9, 0.9)" : "rgba(146, 64, 14, 0.8)";
+    const maxCap = (state.lordBuffId === "buff_tide_bastion" ? 3 : 2) + Math.min(4, rTier);
+    const tagText = rTier >= 1
+      ? `${rTier}阶${rCfg.reefName}流沙 · 减甲${Math.round(rCfg.sandArmorShred * 100)}% 盾上限${maxCap}`
+      : "碎石流沙区 · 全体减甲25%";
+    ctx.font = "900 9px 'PingFang SC', sans-serif";
+    const tagW = ctx.measureText(tagText).width + 12;
+    ctx.beginPath();
+    ctx.roundRect(pTop.x + 6, pTop.y + 6, tagW, 16, 6);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(tagText, pTop.x + 12, pTop.y + 14);
     ctx.restore();
   }
   for (const wl of bpCtx.wallLinks) {
@@ -4620,69 +6398,172 @@ function render() {
     ctx.fill();
     ctx.restore();
   }
+  for (const pulse of state.wallLinkPulses || []) {
+    const pStart = gridToScreen(pulse.x1, pulse.y1);
+    const pEnd = gridToScreen(pulse.x2, pulse.y2);
+    const prog = 1 - pulse.life / pulse.maxLife;
+    const alpha = Math.max(0, 1 - prog * 0.45);
+    const orbX = pStart.x + (pEnd.x - pStart.x) * Math.min(1, prog * 1.45);
+    const orbY = pStart.y + (pEnd.y - pStart.y) * Math.min(1, prog * 1.45);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = pulse.color;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(pStart.x, pStart.y);
+    ctx.lineTo(pEnd.x, pEnd.y);
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(orbX, orbY, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
 
-  // 1) 渲染 6x3 背包底层单元格
+  // 方案B碧海海璃 6x3 背包托盘底座 + 前排连墙三角卡扣 + 浅青高对比锁格
   const { stepX, stepY, cellW, cellH } = getBackpackMetrics();
+  if (state.spots.length > 0) {
+    let minSx = Infinity;
+    let maxSx = -Infinity;
+    let minSy = Infinity;
+    let maxSy = -Infinity;
+    for (const sp of state.spots) {
+      const p = gridToScreen(sp.x, sp.y);
+      if (p.x < minSx) minSx = p.x;
+      if (p.x > maxSx) maxSx = p.x;
+      if (p.y < minSy) minSy = p.y;
+      if (p.y > maxSy) maxSy = p.y;
+    }
+    const boardL = minSx - cellW / 2 - 7;
+    const boardT = minSy - cellH / 2 - 6;
+    const boardW = (maxSx - minSx) + cellW + 14;
+    const boardH = (maxSy - minSy) + cellH + 12;
+    const isFrostWall = bpCtx.wallId === "frost";
+
+    ctx.save();
+    const trayGrad = ctx.createLinearGradient(0, boardT, 0, boardT + boardH);
+    if (isFrostWall) {
+      trayGrad.addColorStop(0, "rgba(68, 206, 222, 0.56)");
+      trayGrad.addColorStop(1, "rgba(21, 134, 152, 0.62)");
+    } else {
+      trayGrad.addColorStop(0, "rgba(244, 194, 108, 0.48)");
+      trayGrad.addColorStop(1, "rgba(182, 118, 42, 0.56)");
+    }
+    ctx.fillStyle = trayGrad;
+    ctx.strokeStyle = isFrostWall ? "#9ef9ff" : "#fde68a";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(boardL, boardT, boardW, boardH, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    // 内高光边 + 深色外描边质感
+    ctx.strokeStyle = isFrostWall ? "rgba(10, 74, 92, 0.72)" : "rgba(92, 52, 18, 0.72)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(boardL - 1.5, boardT - 1.5, boardW + 3, boardH + 3, 15);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   for (const sp of state.spots) {
     const pt = gridToScreen(sp.x, sp.y);
     const x0 = pt.x - cellW / 2;
     const y0 = pt.y - cellH / 2;
     const isWLink = isWallLinkCell(sp.r, sp.c);
-    const wAccent = bpCtx.wallId === "frost" ? "#06b6d4" : "#f59e0b";
+    const isFrostWall = bpCtx.wallId === "frost";
+    const wAccent = isFrostWall ? "#22d3ee" : "#f59e0b";
+
+    if (sp.r === 0) {
+      // 顶排每个格顶加一个小海璃三角连墙卡扣
+      ctx.save();
+      ctx.fillStyle = isWLink ? (isFrostWall ? "#bffcff" : "#fef08a") : "rgba(165, 243, 252, 0.7)";
+      ctx.strokeStyle = isFrostWall ? "#0c5a6d" : "#78350f";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(pt.x - 6, y0 - 2);
+      ctx.lineTo(pt.x, y0 - 9);
+      ctx.lineTo(pt.x + 6, y0 - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
 
     if (!sp.unlocked) {
       ctx.save();
-      ctx.fillStyle = "rgba(18, 30, 34, 0.34)";
-      ctx.strokeStyle = isWLink ? wAccent : "rgba(255, 248, 228, 0.34)";
-      ctx.setLineDash([4, 3]);
-      ctx.lineWidth = isWLink ? 1.8 : 1.3;
+      const lockGrad = ctx.createLinearGradient(0, y0, 0, y0 + cellH);
+      lockGrad.addColorStop(0, "rgba(19, 88, 102, 0.86)");
+      lockGrad.addColorStop(1, "rgba(13, 61, 74, 0.92)");
+      ctx.fillStyle = lockGrad;
+      ctx.strokeStyle = "rgba(136, 232, 238, 0.56)";
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.roundRect(x0, y0, cellW, cellH, 7);
+      ctx.roundRect(x0, y0, cellW, cellH, 8);
       ctx.fill();
       ctx.stroke();
-      ctx.restore();
-      drawSpriteCentered(sprites.lock, pt.x - 10, pt.y, 12);
-      ctx.save();
-      ctx.font = "900 8px 'PingFang SC', sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#fff8e8";
-      ctx.fillText(`Lv.${sp.unlockLevel}`, pt.x - 1, pt.y + 3);
-      ctx.restore();
-    } else {
-      ctx.save();
-      ctx.fillStyle = isWLink
-        ? (bpCtx.wallId === "frost" ? "rgba(207, 250, 254, 0.88)" : "rgba(254, 243, 199, 0.88)")
-        : "rgba(252, 245, 224, 0.78)";
-      ctx.strokeStyle = isWLink ? wAccent : "rgba(59, 40, 24, 0.55)";
-      ctx.lineWidth = isWLink ? 2.2 : 1.4;
-      ctx.beginPath();
-      ctx.roundRect(x0, y0, cellW, cellH, 7);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.68)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(x0 + 6, y0 + 2);
       ctx.lineTo(x0 + cellW - 6, y0 + 2);
       ctx.stroke();
       ctx.restore();
-    }
-    if (isWLink) {
+
       ctx.save();
-      ctx.fillStyle = wAccent;
+      ctx.globalAlpha = 0.9;
+      drawSpriteCentered(sprites.lock, pt.x - 11, pt.y, 11);
+      ctx.font = "900 8.5px 'PingFang SC', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#fff9e6";
+      ctx.fillText(`Lv.${sp.unlockLevel}`, pt.x - 2, pt.y + 3);
+      ctx.restore();
+    } else if (isWLink) {
+      ctx.save();
+      const grad = ctx.createLinearGradient(0, y0, 0, y0 + cellH);
+      if (isFrostWall) {
+        grad.addColorStop(0, "rgba(235, 254, 255, 0.97)");
+        grad.addColorStop(1, "rgba(176, 245, 250, 0.94)");
+      } else {
+        grad.addColorStop(0, "rgba(255, 251, 224, 0.97)");
+        grad.addColorStop(1, "rgba(253, 226, 152, 0.94)");
+      }
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = wAccent;
+      ctx.lineWidth = 2.3;
       ctx.beginPath();
-      ctx.roundRect(x0 + cellW - 22, y0 - 5, 22, 10, 4);
+      ctx.roundRect(x0, y0, cellW, cellH, 9);
       ctx.fill();
-      ctx.font = "900 7px 'PingFang SC', sans-serif";
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(bpCtx.wallId === "frost" ? "冰连" : "盾连", x0 + cellW - 11, y0);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.beginPath();
+      ctx.roundRect(x0 + 5, y0 + 2.5, cellW - 10, 4, 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.save();
+      const cellGrad = ctx.createLinearGradient(0, y0, 0, y0 + cellH);
+      cellGrad.addColorStop(0, "rgba(244, 253, 250, 0.9)");
+      cellGrad.addColorStop(1, "rgba(213, 242, 236, 0.88)");
+      ctx.fillStyle = cellGrad;
+      ctx.strokeStyle = "rgba(24, 118, 132, 0.65)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x0, y0, cellW, cellH, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x0 + 6, y0 + 2.5);
+      ctx.lineTo(x0 + cellW - 6, y0 + 2.5);
+      ctx.stroke();
       ctx.restore();
     }
   }
 
-  // 2) 渲染背包多格占位单位（1x1, 2x1, 1x2 合并卡片）
+  // 2) 渲染背包多格占位单位（奶油糖果光泽卡框 + 星标底座）
   for (const u of state.placedUnits) {
     if (state.drag && state.drag.active && state.drag.source === "board" && state.drag.unitUid === u.uid) continue;
     const center = getUnitCenterGrid(u);
@@ -4695,56 +6576,89 @@ function render() {
     const def = getTowerDef(u.tower_id);
     const fMeta = FACTION_META[def.faction];
 
+    if (bpCtx.wallAuraUids && bpCtx.wallAuraUids.has(u.uid)) {
+      const auraAlpha = 0.4 + Math.sin(state.animClock * 5 + u.uid) * 0.14;
+      ctx.save();
+      ctx.strokeStyle = bpCtx.wallId === "frost"
+        ? `rgba(103, 245, 255, ${auraAlpha + 0.32})`
+        : `rgba(251, 191, 36, ${auraAlpha + 0.32})`;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.roundRect(x0 - 2.5, y0 - 2.5, boxW + 5, boxH + 5, 11);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.save();
-    ctx.fillStyle = fMeta.bg;
-    ctx.strokeStyle = state.selectedUnitUid === u.uid ? "#2563eb" : fMeta.color;
-    ctx.lineWidth = state.selectedUnitUid === u.uid ? 3 : 2;
+    const cardGrad = ctx.createLinearGradient(0, y0, 0, y0 + boxH);
+    cardGrad.addColorStop(0, "#ffffff");
+    cardGrad.addColorStop(1, fMeta.bg);
+    ctx.fillStyle = cardGrad;
+    ctx.strokeStyle = state.selectedUnitUid === u.uid ? "#0ea5e9" : u.level >= 3 ? "#ea580c" : u.level === 2 ? "#0e7490" : fMeta.color;
+    ctx.lineWidth = state.selectedUnitUid === u.uid ? 3 : u.level >= 3 ? 2.4 : 2.0;
     ctx.beginPath();
-    ctx.roundRect(x0, y0, boxW, boxH, 9);
+    ctx.roundRect(x0, y0, boxW, boxH, 10);
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = u.level >= 4 ? "#f59e0b" : u.level === 3 ? "#fbbf24" : u.level === 2 ? "#38bdf8" : "#d97706";
+    ctx.beginPath();
+    ctx.roundRect(x0 + 3, y0 + boxH - 11, boxW - 6, 8, 4);
+    ctx.fill();
     ctx.restore();
 
-    if (u.level >= 4) {
-      const pulse = 1 + Math.sin(state.animClock * 5) * 0.05;
+    if ((u.mergeCelebrateTimer || 0) > 0) {
+      const mProg = 1 - u.mergeCelebrateTimer / 0.95;
       ctx.save();
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.9)";
-      ctx.lineWidth = 2.4;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = `rgba(253, 224, 71, ${Math.max(0, 1 - mProg)})`;
+      ctx.lineWidth = 3.5;
+      const expand = mProg * 8;
       ctx.beginPath();
-      ctx.roundRect(pt.x - (boxW * pulse) / 2, pt.y - (boxH * pulse) / 2, boxW * pulse, boxH * pulse, 10);
+      ctx.roundRect(x0 - expand, y0 - expand, boxW + expand * 2, boxH + expand * 2, 12);
       ctx.stroke();
       ctx.restore();
     }
 
     const scaleBounce = 1 - u.recoil * 0.12;
-    const baseSz = u.w > 1 || u.h > 1 ? 44 : 33;
-    drawSpriteCentered(sprites[u.tower_id], pt.x, pt.y - 4, baseSz + u.level * 1.5, false, scaleBounce);
+    const baseSz = u.w > 1 || u.h > 1 ? 47 : 36;
+    drawSpriteCentered(sprites[u.tower_id], pt.x, pt.y - 4, baseSz + u.level * 1.4, false, scaleBounce);
 
-    // 左上角流派标
+    // 极简流派角标，不遮挡角色轮廓
     ctx.save();
     ctx.fillStyle = fMeta.color;
     ctx.beginPath();
-    ctx.roundRect(x0 + 2, y0 + 2, 13, 11, 3);
+    ctx.roundRect(x0 + 2, y0 + 2, 11, 10, 3);
     ctx.fill();
-    ctx.font = "900 8px 'PingFang SC', sans-serif";
+    ctx.font = "900 7.5px 'PingFang SC', sans-serif";
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
-    ctx.fillText(fMeta.label, x0 + 8.5, y0 + 10);
+    ctx.fillText(fMeta.label, x0 + 7.5, y0 + 9.5);
     ctx.restore();
 
-    // 星级展示与底部金色大招 CD 充能条
+    // 星级细节（底座星标）与底部金色大招 CD 充能条
     if (u.level >= 4) {
-      drawSpriteCentered(sprites.max_crown, pt.x, y0 + 8, 15);
-      drawSpriteCentered(sprites.sparkle_star, pt.x + 12, y0 + 10, 10);
+      drawSpriteCentered(sprites.max_crown, pt.x, y0 + 7, 14);
+      drawSpriteCentered(sprites.sparkle_star, pt.x + 12, y0 + 9, 10);
     } else {
-      const starW = 9;
+      const starW = 8.5;
       const sx = pt.x - ((u.level - 1) * starW) / 2;
       for (let s = 0; s < u.level; s++) {
-        drawSpriteCentered(sprites.star, sx + s * starW, y0 + boxH - 8, 9);
+        drawSpriteCentered(sprites.star, sx + s * starW, y0 + boxH - 7.5, 8.5);
       }
     }
     const maxCd = getTowerStats(u, bpCtx).ultMaxCd || 8.0;
     const chargeRatio = Math.max(0, Math.min(1, 1 - (u.ultCd || 0) / maxCd));
+    if (chargeRatio >= 0.99 && state.phase !== "PREP") {
+      const readyGlow = 0.45 + Math.sin(state.animClock * 9 + u.uid) * 0.25;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = `rgba(253, 224, 71, ${readyGlow})`;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.roundRect(x0 - 2, y0 - 2, boxW + 4, boxH + 4, 10);
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.save();
     ctx.fillStyle = "rgba(18, 28, 38, 0.72)";
     ctx.fillRect(x0 + 4, y0 + boxH - 4.5, boxW - 8, 3);
@@ -4802,6 +6716,18 @@ function render() {
         ctx.beginPath();
         ctx.roundRect(cPt.x - (bw * pulse) / 2, cPt.y - (bh * pulse) / 2, bw * pulse, bh * pulse, 10);
         ctx.stroke();
+        if (canMerge) {
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath();
+          ctx.roundRect(cPt.x - 16, cPt.y - bh / 2 - 11, 32, 14, 5);
+          ctx.fill();
+          ctx.fillStyle = "#fffbeb";
+          ctx.font = "900 9px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("可合", cPt.x, cPt.y - bh / 2 - 4);
+        }
         ctx.restore();
       }
     }
@@ -4816,32 +6742,103 @@ function render() {
     const u = previewHover.unit;
     const ignoreUid = previewHover.source === "board" ? previewHover.unitUid : null;
     const targetUnit = findPlacedUnitAtRC(hoverCell.r, hoverCell.c);
-    const snap = targetUnit && targetUnit.uid !== ignoreUid && previewHover.source === "draw"
-      ? smartAnchorForDrop(u.w, u.h, targetUnit.anchorR, targetUnit.anchorC, targetUnit.uid)
-      : targetUnit && targetUnit.uid !== ignoreUid && previewHover.source === "board" && targetUnit.w === u.w && targetUnit.h === u.h
-      ? { r: targetUnit.anchorR, c: targetUnit.anchorC, valid: true }
-      : smartAnchorForDrop(u.w, u.h, hoverCell.r, hoverCell.c, ignoreUid);
+    const canMergeDrop = Boolean(
+      targetUnit && targetUnit.uid !== ignoreUid && targetUnit.tower_id === u.tower_id && targetUnit.level === u.level && targetUnit.level < 4
+    );
+    const canSwapDrop = Boolean(
+      targetUnit && targetUnit.uid !== ignoreUid && !canMergeDrop && (
+        (previewHover.source === "draw" && smartAnchorForDrop(u.w, u.h, targetUnit.anchorR, targetUnit.anchorC, targetUnit.uid).valid) ||
+        (previewHover.source === "board" && targetUnit.w === u.w && targetUnit.h === u.h)
+      )
+    );
+    const snap = canMergeDrop
+      ? { r: targetUnit.anchorR, c: targetUnit.anchorC, valid: true, mode: "merge" }
+      : canSwapDrop
+      ? Object.assign(
+          previewHover.source === "draw"
+            ? smartAnchorForDrop(u.w, u.h, targetUnit.anchorR, targetUnit.anchorC, targetUnit.uid)
+            : { r: targetUnit.anchorR, c: targetUnit.anchorC, valid: true },
+          { mode: "swap" }
+        )
+      : Object.assign(smartAnchorForDrop(u.w, u.h, hoverCell.r, hoverCell.c, ignoreUid), { mode: "place" });
 
-    const anchorCell = getCell(snap.r, snap.c);
+    const previewAnchorR = canMergeDrop ? targetUnit.anchorR : snap.r;
+    const previewAnchorC = canMergeDrop ? targetUnit.anchorC : snap.c;
+    const previewW = canMergeDrop ? targetUnit.w : u.w;
+    const previewH = canMergeDrop ? targetUnit.h : u.h;
+    const anchorCell = getCell(previewAnchorR, previewAnchorC);
     if (anchorCell) {
-      // 完整占地每格高亮（1x1 / 2x1 / 1x2 一目了然）
-      for (let dr = 0; dr < u.h; dr++) {
-        for (let dc = 0; dc < u.w; dc++) {
-          const fc = getCell(snap.r + dr, snap.c + dc);
+      // 完整占地四态区分：可合(金) / 会替换(天蓝) / 可上阵(翠绿) / 不可放(逐格标红缺失/占位格)
+      for (let dr = 0; dr < previewH; dr++) {
+        for (let dc = 0; dc < previewW; dc++) {
+          const rCur = previewAnchorR + dr;
+          const cCur = previewAnchorC + dc;
+          const fc = getCell(rCur, cCur);
           if (!fc) continue;
           const fPt = gridToScreen(fc.x, fc.y);
+          const cellBlocked = !fc.unlocked || (fc.unitUid && fc.unitUid !== ignoreUid && !(snap.valid && (snap.mode === "merge" || snap.mode === "swap")));
           ctx.save();
-          ctx.fillStyle = snap.valid ? "rgba(34, 197, 94, 0.28)" : "rgba(239, 68, 68, 0.28)";
-          ctx.strokeStyle = snap.valid ? "#16a34a" : "#dc2626";
-          ctx.setLineDash([4, 3]);
-          ctx.lineWidth = 2.4;
+          if (snap.valid && snap.mode === "merge") {
+            ctx.fillStyle = "rgba(245, 158, 11, 0.34)";
+            ctx.strokeStyle = "#f59e0b";
+            ctx.setLineDash([]);
+          } else if (snap.valid && snap.mode === "swap") {
+            ctx.fillStyle = "rgba(14, 165, 233, 0.3)";
+            ctx.strokeStyle = "#0284c7";
+            ctx.setLineDash([5, 3]);
+          } else if (snap.valid) {
+            ctx.fillStyle = "rgba(34, 197, 94, 0.3)";
+            ctx.strokeStyle = "#16a34a";
+            ctx.setLineDash([]);
+          } else if (cellBlocked) {
+            ctx.fillStyle = "rgba(239, 68, 68, 0.48)";
+            ctx.strokeStyle = "#dc2626";
+            ctx.setLineDash([]);
+          } else {
+            ctx.fillStyle = "rgba(251, 191, 36, 0.14)";
+            ctx.strokeStyle = "rgba(180, 83, 9, 0.72)";
+            ctx.setLineDash([4, 3]);
+          }
+          ctx.lineWidth = cellBlocked || snap.valid ? 2.6 : 1.6;
           ctx.beginPath();
           ctx.roundRect(fPt.x - cellW / 2, fPt.y - cellH / 2, cellW, cellH, 7);
           ctx.fill();
           ctx.stroke();
+          if (!snap.valid && cellBlocked) {
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = "#991b1b";
+            ctx.lineWidth = 2.6;
+            ctx.font = "900 10px 'PingFang SC', sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            const blockerMsg = !fc.unlocked ? `缺·Lv${fc.unlockLevel}` : "占格";
+            ctx.strokeText(blockerMsg, fPt.x, fPt.y);
+            ctx.fillText(blockerMsg, fPt.x, fPt.y);
+          }
           ctx.restore();
         }
       }
+      // 落点状态角标（可合 / 替换 / 可上阵 / 缺格）
+      const badgePt = gridToScreen(anchorCell.x + ((previewW - 1) * 1.44) / 2, anchorCell.y);
+      const badgeCfg = !snap.valid
+        ? { text: "缺格不可放", bg: "#dc2626" }
+        : snap.mode === "merge"
+        ? { text: `可合 ↑${u.level + 1}星`, bg: "#d97706" }
+        : snap.mode === "swap"
+        ? { text: "替换上阵", bg: "#0284c7" }
+        : { text: "可上阵", bg: "#16a34a" };
+      ctx.save();
+      ctx.font = "900 9.5px 'PingFang SC', sans-serif";
+      const bwTag = ctx.measureText(badgeCfg.text).width + 10;
+      ctx.fillStyle = badgeCfg.bg;
+      ctx.beginPath();
+      ctx.roundRect(badgePt.x - bwTag / 2, badgePt.y - cellH / 2 - 14, bwTag, 14, 5);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(badgeCfg.text, badgePt.x, badgePt.y - cellH / 2 - 7);
+      ctx.restore();
 
       // 实时预览即将接通或断开的相邻星标连线
       if (snap.valid) {
@@ -4947,8 +6944,64 @@ function render() {
         : e.role === "agile"
         ? 38
         : 34;
-    const bob = e.freezeTimer > 0 || e.stunTimer > 0 ? 0 : Math.abs(Math.sin(state.animClock * 8 + e.uid)) * 2.5;
+    const bob = e.freezeTimer > 0 || e.stunTimer > 0 || (e.staggerTimer || 0) > 2.0 ? 0 : Math.abs(Math.sin(state.animClock * 8 + e.uid)) * 2.5;
     const hitSquash = e.hitFlash > 0 ? 0.86 : 1;
+
+    // P0-3: 蟹王出浪镜头（登场水波簇拥上岸）
+    if (e.role === "boss" && (state.bossEntranceTimer || 0) > 0) {
+      const entProg = 1 - state.bossEntranceTimer / 1.45;
+      const waveR = rangeToPx(1.8 + entProg * 1.4);
+      ctx.save();
+      ctx.strokeStyle = `rgba(224, 242, 254, ${Math.max(0, 0.85 * (1 - entProg))})`;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y + 6, waveR, -Math.PI * 0.15, Math.PI * 1.15);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // P0-3: 首领蓄力预警（双螯金红蓄能弧 + 对应威胁城墙段预警线）
+    if ((e.castTimer || 0) > 0 && (e.castMax || 0) > 0) {
+      const castRatio = Math.max(0, Math.min(1, 1 - e.castTimer / e.castMax));
+      const warnPulse = 0.55 + 0.45 * Math.sin(state.animClock * 18);
+      if (e.role === "boss") {
+        const tx = e.castTargetX ?? e.x;
+        const wL = gridToScreen(Math.max(0.9, tx - 1.2), config.map.seawall_y);
+        const wR = gridToScreen(Math.min(9.1, tx + 1.2), config.map.seawall_y);
+        ctx.save();
+        ctx.strokeStyle = `rgba(239, 68, 68, ${0.42 + castRatio * 0.45})`;
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(pt.x - 16, pt.y + 10);
+        ctx.lineTo(wL.x, wL.y);
+        ctx.moveTo(pt.x + 16, pt.y + 10);
+        ctx.lineTo(wR.x, wR.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = `rgba(239, 68, 68, ${0.28 + warnPulse * 0.25})`;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(wL.x, wL.y - 7, wR.x - wL.x, 14, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      // 双螯/前肢蓄力高亮圆环
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = `rgba(250, 204, 21, ${0.55 + castRatio * 0.4})`;
+      ctx.lineWidth = 2.8;
+      for (const sgn of [-1, 1]) {
+        const cx = pt.x + sgn * sz * 0.36;
+        const cy = pt.y - sz * 0.14;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 8 + castRatio * 8 + warnPulse * 2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     if (e.burnTimer > 0) {
       ctx.save();
@@ -4968,6 +7021,26 @@ function render() {
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, sz * 0.44, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.restore();
+    }
+    if (e.poisonTimer > 0) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(34, 197, 94, 0.9)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y + 1, sz * 0.39, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (e.wallSandTimer > 0 && bpCtx.wallId === "reef") {
+      ctx.save();
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.88)";
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(pt.x, pt.y + sz * 0.28, sz * 0.46, sz * 0.19, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
       ctx.restore();
     }
 
@@ -4993,7 +7066,7 @@ function render() {
       ctx.fill();
       ctx.stroke();
       ctx.restore();
-    } else if (e.role === "boss" && (activeLvl.boss_aura === "tidal" || activeLvl.boss_aura === "magma" || activeLvl.boss_aura === "abyss" || activeLvl.boss_aura === "leviathan")) {
+    } else if (e.role === "boss" && ["tidal", "magma", "abyss", "leviathan", "frost", "clockwork", "astral"].includes(activeLvl.boss_aura)) {
       const auraPulse = 0.88 + Math.sin(state.animClock * 7 + e.uid) * 0.12;
       const auraColor =
         activeLvl.boss_aura === "magma"
@@ -5002,6 +7075,12 @@ function render() {
           ? { fill: "rgba(168, 85, 247, 0.24)", stroke: "#c084fc" }
           : activeLvl.boss_aura === "leviathan"
           ? { fill: "rgba(250, 204, 21, 0.22)", stroke: "#fde047" }
+          : activeLvl.boss_aura === "frost"
+          ? { fill: "rgba(56, 189, 248, 0.24)", stroke: "#67e8f9" }
+          : activeLvl.boss_aura === "clockwork"
+          ? { fill: "rgba(217, 119, 6, 0.24)", stroke: "#f59e0b" }
+          : activeLvl.boss_aura === "astral"
+          ? { fill: "rgba(192, 132, 252, 0.26)", stroke: "#fde047" }
           : { fill: "rgba(6, 182, 212, 0.24)", stroke: "#22d3ee" };
       ctx.save();
       ctx.fillStyle = auraColor.fill;
@@ -5014,7 +7093,29 @@ function render() {
       ctx.restore();
     }
 
-    drawSpriteCentered(sprites[e.enemy_id], pt.x, pt.y - bob, sz, false, hitSquash);
+    if ((e.staggerTimer || 0) > 0) {
+      // P0-3: 被打断后的可辨认缩钳 + 踉跄倾斜 + 破绽反攻光环
+      const tilt = Math.sin(state.animClock * 20) * (e.staggerTimer > 2.0 ? 0.15 : 0.07);
+      const stagAlpha = Math.min(1, e.staggerTimer / 0.8);
+      ctx.save();
+      ctx.strokeStyle = `rgba(34, 211, 238, ${0.72 * stagAlpha})`;
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y + 2, sz * 0.54, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.translate(pt.x, pt.y - bob);
+      ctx.rotate(tilt);
+      ctx.scale(0.86, 0.84);
+      drawSpriteCentered(sprites[e.enemy_id], 0, 0, sz, false, hitSquash);
+      ctx.restore();
+    } else {
+      const entScale = e.role === "boss" && (state.bossEntranceTimer || 0) > 0
+        ? 0.78 + 0.22 * (1 - state.bossEntranceTimer / 1.45)
+        : 1;
+      drawSpriteCentered(sprites[e.enemy_id], pt.x, pt.y - bob, sz * entScale, false, hitSquash);
+    }
 
     if (e.freezeTimer > 0) {
       ctx.save();
@@ -5068,41 +7169,126 @@ function render() {
       ctx.restore();
     }
 
-    const barW = e.role === "boss" ? 54 : 30;
-    const barH = e.role === "boss" ? 6 : 5;
-    const bx = pt.x - barW / 2;
-    const by = pt.y - sz * 0.52 - 5;
-    ctx.fillStyle = "rgba(35, 22, 14, 0.85)";
-    ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
-    ctx.fillStyle = "#fde68a";
-    ctx.fillRect(bx, by, barW * Math.max(0, e.ghostHp / e.maxHp), barH);
-    ctx.fillStyle = e.role === "boss" ? "#f97316" : "#ef4444";
-    ctx.fillRect(bx, by, barW * Math.max(0, e.hp / e.maxHp), barH);
-    if ((e.whiteShield || 0) > 0) {
-      const shRatio = Math.min(1, e.whiteShield / Math.max(80, e.maxHp * 0.25));
-      ctx.fillStyle = "#e0f2fe";
-      ctx.fillRect(bx, by - 3, barW * shRatio, 2.5);
-    }
-    if ((e.castTimer || 0) > 0 && (e.castMax || 0) > 0) {
-      const castRatio = Math.max(0, Math.min(1, 1 - e.castTimer / e.castMax));
-      ctx.fillStyle = "rgba(18, 12, 30, 0.85)";
-      ctx.fillRect(bx, by - 7, barW, 3.5);
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(bx, by - 7, barW * castRatio, 3.5);
+    // P0-2: 普通怪仅在近期受击时显示血条；精英与 Boss 常显
+    const showHpBar = e.role === "boss" || e.role === "elite" || (e.recentHitBarTimer || 0) > 0;
+    if (showHpBar) {
+      const barW = e.role === "boss" ? 54 : 30;
+      const barH = e.role === "boss" ? 6 : 5;
+      const bx = pt.x - barW / 2;
+      const by = pt.y - sz * 0.52 - 5;
+      ctx.fillStyle = "rgba(35, 22, 14, 0.85)";
+      ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+      ctx.fillStyle = "#fde68a";
+      ctx.fillRect(bx, by, barW * Math.max(0, e.ghostHp / e.maxHp), barH);
+      ctx.fillStyle = (e.staggerTimer || 0) > 0 ? "#22d3ee" : e.role === "boss" ? "#f97316" : "#ef4444";
+      ctx.fillRect(bx, by, barW * Math.max(0, e.hp / e.maxHp), barH);
+      if ((e.whiteShield || 0) > 0) {
+        const shRatio = Math.min(1, e.whiteShield / Math.max(80, e.maxHp * 0.25));
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillRect(bx, by - 3, barW * shRatio, 2.5);
+      }
+      if ((e.castTimer || 0) > 0 && (e.castMax || 0) > 0) {
+        const castRatio = Math.max(0, Math.min(1, 1 - e.castTimer / e.castMax));
+        ctx.fillStyle = "rgba(18, 12, 30, 0.85)";
+        ctx.fillRect(bx, by - 7, barW, 3.5);
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(bx, by - 7, barW * castRatio, 3.5);
+      }
     }
   }
 
-  // 炮口/法杖施法闪光
+  for (const kb of state.fxKnockbacks || []) {
+    const kPt = gridToScreen(kb.x, kb.y);
+    const kAlpha = Math.max(0, kb.life / kb.maxLife) * 0.72;
+    ctx.save();
+    ctx.globalAlpha = kAlpha;
+    ctx.translate(kPt.x, kPt.y);
+    ctx.rotate(kb.rot);
+    drawSpriteCentered(sprites[kb.enemy_id], 0, 0, kb.sz * 0.85, false, 0.82);
+    ctx.restore();
+  }
+
+  // 炮口/法杖施法高光爆闪
   for (const fl of state.fxFlashes) {
     const pt = gridToScreen(fl.x, fl.y);
     const ratio = fl.life / fl.maxLife;
-    const r = rangeToPx(fl.r) * (1.25 - ratio * 0.5);
+    const r = rangeToPx(fl.r) * (1.35 - ratio * 0.45);
     ctx.save();
-    ctx.globalAlpha = ratio * 0.85;
-    ctx.fillStyle = fl.color;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = ratio * 0.72;
+    const fg = ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, r);
+    fg.addColorStop(0, "#ffffff");
+    fg.addColorStop(0.42, fl.color);
+    fg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = fg;
     ctx.beginPath();
     ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
+  }
+
+  // 锯齿分支闪电链（内白芯 + 外电弧霓虹发光）
+  for (const bolt of state.fxBolts || []) {
+    const ratio = Math.max(0, bolt.life / bolt.maxLife);
+    const drawChain = (pts, w) => {
+      if (!pts || pts.length < 2) return;
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const pScreen = gridToScreen(pts[i].x, pts[i].y);
+        if (i === 0) ctx.moveTo(pScreen.x, pScreen.y);
+        else ctx.lineTo(pScreen.x, pScreen.y);
+      }
+      ctx.stroke();
+    };
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.globalAlpha = ratio;
+    ctx.strokeStyle = bolt.color;
+    ctx.lineWidth = bolt.width * 2.4 * ratio;
+    drawChain(bolt.points, bolt.width);
+    ctx.strokeStyle = bolt.coreColor || "#ffffff";
+    ctx.lineWidth = bolt.width * 0.85 * ratio;
+    drawChain(bolt.points, bolt.width);
+    for (const br of bolt.branches || []) {
+      ctx.strokeStyle = bolt.color;
+      ctx.lineWidth = bolt.width * 1.4 * ratio;
+      drawChain(br, bolt.width * 0.6);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = bolt.width * 0.45 * ratio;
+      drawChain(br, bolt.width * 0.3);
+    }
+    ctx.restore();
+  }
+
+  // 360度珊瑚旋风剑气环
+  for (const ww of state.fxWhirlwinds || []) {
+    const pt = gridToScreen(ww.x, ww.y);
+    const prog = 1 - ww.life / ww.maxLife;
+    const alpha = Math.max(0, 1 - prog);
+    const r = rangeToPx(ww.radius) * (0.68 + 0.36 * prog);
+    const spin = state.animClock * 20 + prog * Math.PI * 3;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.translate(pt.x, pt.y);
+    ctx.rotate(spin);
+    ctx.globalAlpha = alpha;
+    for (let k = 0; k < 3; k++) {
+      const a0 = (k * Math.PI * 2) / 3;
+      ctx.strokeStyle = ww.color;
+      ctx.lineWidth = 7 * alpha;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, 0, r * (0.72 + k * 0.14), a0, a0 + 1.55);
+      ctx.stroke();
+
+      ctx.strokeStyle = ww.secondaryColor || "#ffffff";
+      ctx.lineWidth = 2.6 * alpha;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * (0.72 + k * 0.14), a0 + 0.15, a0 + 1.35);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -5173,30 +7359,77 @@ function render() {
     }
   }
 
-  // 命中斩击火花线
-  for (const sl of state.fxSlashes) {
-    const pt = gridToScreen(sl.x, sl.y);
-    const ratio = sl.life / sl.maxLife;
+  for (const rw of state.reefWaves || []) {
+    const prog = 1 - rw.life / rw.maxLife;
+    const alpha = Math.max(0, 1 - prog * 0.88);
+    const curY = rw.yFrom + (rw.yTo - rw.yFrom) * prog;
+    const pC = gridToScreen(rw.x, curY);
+    const pL = gridToScreen(Math.max(0.8, rw.x - rw.halfW), curY + 0.48);
+    const pR = gridToScreen(Math.min(9.2, rw.x + rw.halfW), curY + 0.48);
+    const tailY = gridToScreen(rw.x, Math.min(rw.yFrom, curY + 1.35)).y;
+    const apexY = pC.y - (rw.isLinked ? 20 : 12);
     ctx.save();
-    ctx.translate(pt.x, pt.y);
-    ctx.rotate(sl.angle);
-    ctx.globalAlpha = ratio;
-    ctx.strokeStyle = sl.color;
-    ctx.lineWidth = 3 * ratio;
+    ctx.globalAlpha = alpha;
+    const wg = ctx.createLinearGradient(0, apexY, 0, tailY);
+    wg.addColorStop(0, rw.isLinked ? "rgba(253, 224, 71, 0.72)" : "rgba(251, 191, 36, 0.52)");
+    wg.addColorStop(0.5, "rgba(217, 119, 6, 0.25)");
+    wg.addColorStop(1, "rgba(180, 83, 9, 0)");
+    ctx.fillStyle = wg;
+    ctx.beginPath();
+    ctx.moveTo(pL.x, pL.y);
+    ctx.quadraticCurveTo(pC.x, apexY, pR.x, pR.y);
+    ctx.lineTo(pR.x - 10, tailY);
+    ctx.quadraticCurveTo(pC.x, pC.y + 18, pL.x + 10, tailY);
+    ctx.closePath();
+    ctx.fill();
+
+    // 炫亮前缘金色冲击波浪冠
+    ctx.strokeStyle = rw.isLinked ? "#fde047" : "#fbbf24";
+    ctx.lineWidth = rw.isLinked ? 4.2 : 2.8;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(-12, -3);
-    ctx.lineTo(12, 3);
-    ctx.moveTo(-8, 6);
-    ctx.lineTo(8, -6);
+    ctx.moveTo(pL.x, pL.y);
+    ctx.quadraticCurveTo(pC.x, apexY, pR.x, pR.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(pL.x + 14, pL.y - 2);
+    ctx.quadraticCurveTo(pC.x, apexY + 4, pR.x - 14, pR.y - 2);
     ctx.stroke();
     ctx.restore();
   }
 
-  // 带渐变拖尾的流派弹道
+  // 命中月牙弧斩与星芒闪痕
+  for (const sl of state.fxSlashes) {
+    const pt = gridToScreen(sl.x, sl.y);
+    const ratio = sl.life / sl.maxLife;
+    const rad = 16 + (1 - ratio) * 8;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.translate(pt.x, pt.y);
+    ctx.rotate(sl.angle);
+    ctx.globalAlpha = ratio;
+    ctx.strokeStyle = sl.color;
+    ctx.lineWidth = 4.6 * ratio;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(0, 0, rad, -0.85, 0.85);
+    ctx.stroke();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2.0 * ratio;
+    ctx.beginPath();
+    ctx.arc(0, 0, rad * 0.82, -0.6, 0.6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 带抛物线阴影、3D 腾空弧线与霓虹发光造型的流派弹道
   for (const p of state.projectiles) {
     if (p.trail && p.trail.length > 1) {
       ctx.save();
+      ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round";
       for (let tIdx = 1; tIdx < p.trail.length; tIdx++) {
         const a = gridToScreen(p.trail[tIdx - 1].x, p.trail[tIdx - 1].y);
@@ -5204,17 +7437,23 @@ function render() {
         const frac = tIdx / p.trail.length;
         ctx.strokeStyle =
           p.towerId === "tower_cannon"
-            ? `rgba(251, 146, 60, ${frac * 0.65})`
+            ? `rgba(251, 146, 60, ${frac * 0.85})`
+            : p.towerId === "wall_boulder"
+            ? `rgba(245, 158, 11, ${frac * 0.82})`
+            : p.towerId === "wall_ice"
+            ? `rgba(56, 189, 248, ${frac * 0.9})`
             : p.towerId === "tower_lightning"
-            ? `rgba(129, 140, 248, ${frac * 0.8})`
+            ? `rgba(129, 140, 248, ${frac * 0.9})`
             : p.towerId === "tower_blade"
-            ? `rgba(45, 212, 191, ${frac * 0.8})`
+            ? `rgba(45, 212, 191, ${frac * 0.88})`
             : p.towerId === "tower_frost"
-            ? `rgba(103, 232, 249, ${frac * 0.72})`
+            ? `rgba(103, 232, 249, ${frac * 0.84})`
+            : p.towerId === "tower_poison"
+            ? `rgba(74, 222, 128, ${frac * 0.9})`
             : p.isUltArrow
-            ? `rgba(56, 189, 248, ${frac * 0.8})`
-            : `rgba(134, 239, 172, ${frac * 0.75})`;
-        ctx.lineWidth = (p.towerId === "tower_cannon" ? 5 : 3.2) * frac;
+            ? `rgba(56, 189, 248, ${frac * 0.92})`
+            : `rgba(163, 230, 53, ${frac * 0.82})`;
+        ctx.lineWidth = (p.towerId === "tower_cannon" || p.isUltPoison ? 6.8 : p.isUltArrow || p.towerId === "wall_ice" ? 4.4 : 2.0) * frac;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
@@ -5223,70 +7462,167 @@ function render() {
       ctx.restore();
     }
 
-    const pt = gridToScreen(p.x, p.y);
+    const prog = p.arcProg !== undefined ? p.arcProg : 0;
+    const lift = p.arcHeight ? 4 * p.arcHeight * prog * (1 - prog) : 0;
+    const groundPt = gridToScreen(p.x, p.y);
+    if (p.arcHeight > 0.25) {
+      const shScale = Math.max(0.45, 1 - lift * 0.32);
+      ctx.save();
+      ctx.fillStyle = "rgba(25, 16, 10, 0.34)";
+      ctx.beginPath();
+      ctx.ellipse(groundPt.x, groundPt.y + 4, 8 * shScale, 3.6 * shScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const pt = gridToScreen(p.x, p.y - lift);
+    const arcScale = p.arcHeight > 0 ? 1 + 0.36 * Math.sin(prog * Math.PI) : 1;
     const angle = Math.atan2(p.vy || -1, p.vx || 0);
     ctx.save();
     ctx.translate(pt.x, pt.y);
+    ctx.scale(arcScale, arcScale);
 
     if (p.towerId === "tower_arrow") {
       ctx.rotate(angle);
       if (p.isUltArrow) {
+        ctx.globalCompositeOperation = "lighter";
         ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 3.8;
+        ctx.lineWidth = 4.2;
         ctx.beginPath();
-        ctx.arc(-4, 0, 11, -0.95, 0.95);
+        ctx.arc(-3, 0, 12, -1.0, 1.0);
         ctx.stroke();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.arc(-2, 0, 8.5, -0.75, 0.75);
+        ctx.moveTo(-10, -6);
+        ctx.lineTo(10, 0);
+        ctx.lineTo(-10, 6);
         ctx.stroke();
       } else {
         ctx.fillStyle = "#fef3c7";
-        ctx.strokeStyle = "#3b2818";
+        ctx.strokeStyle = "#166534";
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(9, 0);
-        ctx.lineTo(-5, -4.5);
-        ctx.lineTo(-2, 0);
-        ctx.lineTo(-5, 4.5);
+        ctx.moveTo(11, 0);
+        ctx.lineTo(-6, -4.5);
+        ctx.lineTo(-2.5, 0);
+        ctx.lineTo(-6, 4.5);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
       }
     } else if (p.towerId === "tower_cannon") {
-      ctx.rotate(angle);
-      ctx.fillStyle = "rgba(251, 146, 60, 0.72)";
+      const spinRot = state.animClock * 12 + (p.targetUid || 0);
+      const rad = p.isUltMagma ? 9.5 : 7.2;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = "rgba(251, 146, 60, 0.52)";
       ctx.beginPath();
-      ctx.arc(-6, 0, 6.5, 0, Math.PI * 2);
+      ctx.arc(0, 0, rad * 1.65, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#e85d4a";
-      ctx.strokeStyle = "#3b2818";
-      ctx.lineWidth = 2;
+      ctx.restore();
+      ctx.rotate(spinRot);
+      ctx.fillStyle = "#7c2d12";
+      ctx.strokeStyle = "#fb923c";
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.arc(0, 0, rad, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#fef08a";
+      ctx.fillStyle = "#fde047";
       ctx.beginPath();
-      ctx.arc(2, -2, 2.5, 0, Math.PI * 2);
+      ctx.arc(-rad * 0.28, -rad * 0.28, rad * 0.42, 0, Math.PI * 2);
       ctx.fill();
     } else if (p.towerId === "tower_lightning") {
-      ctx.rotate(state.animClock * 16 + p.targetUid);
-      ctx.fillStyle = "#fde047";
-      ctx.strokeStyle = "#4338ca";
-      ctx.lineWidth = 2;
+      ctx.rotate(state.animClock * 18 + p.targetUid);
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = "rgba(129, 140, 248, 0.65)";
       ctx.beginPath();
-      ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.towerId === "wall_ice") {
+      ctx.rotate(angle);
+      const sc = 1.05 + Math.min(0.48, (p.wallTier || 0) * 0.11);
+      ctx.fillStyle = "#e0f2fe";
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(14 * sc, 0);
+      ctx.lineTo(-4 * sc, -4.8 * sc);
+      ctx.lineTo(-9 * sc, 0);
+      ctx.lineTo(-4 * sc, 4.8 * sc);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
-    } else if (p.towerId === "tower_blade") {
-      ctx.rotate(state.animClock * 18 + p.targetUid);
-      ctx.strokeStyle = "#2dd4bf";
-      ctx.lineWidth = 3.2;
+    } else if (p.towerId === "wall_boulder") {
+      ctx.rotate(state.animClock * 14 + p.targetUid);
+      const rad = (p.isSmallPebble ? 6.5 : 9.2) * (p.rockScale || 1.0);
+      ctx.fillStyle = (p.wallTier || 0) >= 3 ? "#d97706" : "#b45309";
+      ctx.strokeStyle = "#451a03";
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(0, 0, 8, -0.9, 0.9);
+      ctx.arc(0, 0, rad, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(-rad * 0.3, -rad * 0.3, rad * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.towerId === "tower_blade") {
+      ctx.rotate(state.animClock * 20 + p.targetUid);
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = "#2dd4bf";
+      ctx.lineWidth = 3.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 9.5, -1.0, 1.0);
+      ctx.stroke();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 7.5, -0.7, 0.7);
+      ctx.stroke();
+    } else if (p.towerId === "tower_poison") {
+      if (p.isUltPoison) {
+        // 旋转凌空翡翠毒瓶（带软木塞与玻璃高光）
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = "rgba(74, 222, 128, 0.45)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.rotate(state.animClock * 11 + p.targetUid);
+        ctx.fillStyle = "#22c55e";
+        ctx.strokeStyle = "#581c87";
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(0, 2, 7.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#d97706";
+        ctx.fillRect(-2.5, -9, 5, 4);
+        ctx.fillStyle = "#ecfccb";
+        ctx.beginPath();
+        ctx.arc(-2.6, 0, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.rotate(angle);
+        ctx.fillStyle = "#4ade80";
+        ctx.strokeStyle = "#6b21a8";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(9, 0);
+        ctx.lineTo(-4, -4);
+        ctx.lineTo(-2, 0);
+        ctx.lineTo(-4, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
     } else {
       ctx.rotate(state.animClock * 10 + p.targetUid);
       ctx.fillStyle = "#a5f3fc";
@@ -5306,12 +7642,29 @@ function render() {
 
   for (const ptItem of state.particles) {
     const pos = gridToScreen(ptItem.x, ptItem.y);
+    const alpha = Math.max(0, ptItem.life / ptItem.maxLife);
     ctx.save();
-    ctx.globalAlpha = Math.max(0, ptItem.life / ptItem.maxLife);
+    if (ptItem.kind === "spark" || ptItem.kind === "flame" || ptItem.kind === "wind" || ptItem.kind === "shard") {
+      ctx.globalCompositeOperation = "lighter";
+    }
+    ctx.globalAlpha = alpha;
+    ctx.translate(pos.x, pos.y);
+    ctx.rotate(ptItem.rot || 0);
     ctx.fillStyle = ptItem.color;
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y, ptItem.size, 0, Math.PI * 2);
-    ctx.fill();
+    if (ptItem.kind === "shard") {
+      const sz = ptItem.size * 1.3;
+      ctx.beginPath();
+      ctx.moveTo(0, -sz);
+      ctx.lineTo(sz * 0.65, 0);
+      ctx.lineTo(0, sz);
+      ctx.lineTo(-sz * 0.65, 0);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, ptItem.size * (ptItem.kind === "smoke" ? 1.3 : 1), 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -5326,16 +7679,27 @@ function render() {
   }
 
   ctx.save();
-  ctx.font = "900 13px 'PingFang SC', sans-serif";
   ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
   for (const ptItem of state.popTexts) {
     const pos = gridToScreen(ptItem.x, ptItem.y);
-    ctx.globalAlpha = Math.max(0, ptItem.life / ptItem.maxLife);
-    ctx.strokeStyle = "#fffaf0";
-    ctx.lineWidth = 3;
-    ctx.strokeText(ptItem.text, pos.x, pos.y);
+    const lifeRatio = Math.max(0, ptItem.life / ptItem.maxLife);
+    const age = 1 - lifeRatio;
+    const popScale = (ptItem.priority || 1) >= 2 && age < 0.22
+      ? 1 + Math.sin((age / 0.22) * Math.PI) * 0.36
+      : 1;
+    const fSize = (ptItem.priority || 1) >= 3 ? 14 : (ptItem.priority || 1) === 2 ? 13 : 12;
+    ctx.save();
+    ctx.translate(pos.x, pos.y);
+    ctx.scale(popScale, popScale);
+    ctx.globalAlpha = lifeRatio;
+    ctx.font = `900 ${fSize}px 'PingFang SC', sans-serif`;
+    ctx.strokeStyle = "#2b1a0e";
+    ctx.lineWidth = 3.2;
+    ctx.strokeText(ptItem.text, 0, 0);
     ctx.fillStyle = ptItem.color;
-    ctx.fillText(ptItem.text, pos.x, pos.y);
+    ctx.fillText(ptItem.text, 0, 0);
+    ctx.restore();
   }
   ctx.restore();
 
@@ -5367,6 +7731,7 @@ function findDrawIdxAtClient(clientX, clientY) {
 function toggleMinimalPause(forceState = null) {
   if (state.phase === "LORD_PICK" || state.phase === "VICTORY" || state.phase === "DEFEAT") return;
   state.paused = forceState !== null ? Boolean(forceState) : !state.paused;
+  if (state.paused) sound.stopBossChargeScrape();
   DOM.pauseMiniBar.classList.toggle("hidden", !state.paused || state.helpOpen);
   syncHud();
 }
@@ -5374,6 +7739,7 @@ function toggleMinimalPause(forceState = null) {
 function setupInputHandlers() {
   const dragThresh = () => getTuningVal("drag_threshold_px", 12);
   let suppressCanvasClick = false;
+  window.addEventListener("pointerdown", () => sound.unlock(), { passive: true });
 
   DOM.drawSlots.addEventListener("pointerdown", (ev) => {
     const slot = ev.target.closest(".draw-slot");
@@ -5430,6 +7796,7 @@ function setupInputHandlers() {
       const def = getTowerDef(state.drag.unit.tower_id);
       DOM.dragGhost.innerHTML = `<img src="${def.sprite}?v=${ASSET_VER}" alt="" />`;
       DOM.dragGhost.classList.remove("hidden");
+      renderDrawTray();
     }
     if (state.drag.active) {
       const rect = DOM.canvas.getBoundingClientRect();
@@ -5460,6 +7827,7 @@ function setupInputHandlers() {
         if (targetCell) moveOrMergeBoardUnit(d.unitUid, targetCell.r, targetCell.c);
         else if (targetDrawIdx !== null && state.drawTray[targetDrawIdx] === null) stashPlacedUnitToTray(d.unitUid);
       }
+      renderDrawTray();
       return;
     }
 
@@ -5481,6 +7849,7 @@ function setupInputHandlers() {
   window.addEventListener("pointercancel", () => {
     state.drag = null;
     DOM.dragGhost.classList.add("hidden");
+    renderDrawTray();
   });
 
   DOM.canvas.addEventListener("click", (ev) => {
@@ -5676,7 +8045,7 @@ function setupInputHandlers() {
         saveData.totem_bag.push({ uid: saveData.next_totem_uid++, kind: tpl.kind, rarity: pk.totem_rarity || "blue" });
       }
       persistSave();
-      sound.playUltimate();
+      sound.playChestOpen();
       const heroDef = getTowerDef(pk.hero_id);
       openGachaRevealModal(`${pk.title} 已开启！`, [
         { sprite: "assets/shared-kit/icons/key.png", qtyText: `+${pk.tickets}`, label: "招募券", rarity: "purple", isUp: true },
@@ -5717,7 +8086,7 @@ function setupInputHandlers() {
     saveData.shells -= minSlot.cost;
     saveData.gear_levels[minSlot.gs.slot_id] = (saveData.gear_levels[minSlot.gs.slot_id] || 1) + 1;
     persistSave();
-    sound.playLevelUp();
+    sound.playGearForge();
     renderLobby();
   });
 
@@ -5754,7 +8123,7 @@ function setupInputHandlers() {
     }
     if (createdDrops.length === 0) return;
     persistSave();
-    sound.playMerge();
+    sound.playTotemMerge();
     openGachaRevealModal(`一键合成成功！共晋升 ${createdDrops.length} 枚图腾`, createdDrops, 0);
     renderLobby();
   });
@@ -5969,7 +8338,8 @@ async function init() {
   
 
   const urlParams = new URLSearchParams(window.location.search);
-  const urlScene = window.__GAME_TEST__?.getUrlScene ? window.__GAME_TEST__.getUrlScene() : urlParams.get("scene");
+  let urlScene = urlParams.get("scene");
+  
   const urlLevel = Number(urlParams.get("level"));
   const maxUrlLevel = (config?.levels || []).length || 5;
   const initOpts = {};

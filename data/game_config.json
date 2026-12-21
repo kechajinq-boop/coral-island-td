@@ -22,41 +22,193 @@
     "grid_cols": 6,
     "grid_rows": 3,
     "seawall_y": 9.65,
-    "landmark_goal": { "x": 5.0, "y": 10.1 },
-    "lanes_x": [1.85, 3.85, 6.15, 8.15],
-    "waypoints": [
-      { "x": 5.0, "y": 0.0 },
-      { "x": 5.0, "y": 9.65 }
+    "landmark_goal": {
+      "x": 5.0,
+      "y": 10.1
+    },
+    "lanes_x": [
+      1.85,
+      3.85,
+      6.15,
+      8.15
     ],
-    "initial_unlocked_spots": ["sp_0_2", "sp_0_3", "sp_1_2", "sp_1_3"],
+    "waypoints": [
+      {
+        "x": 5.0,
+        "y": 0.0
+      },
+      {
+        "x": 5.0,
+        "y": 9.65
+      }
+    ],
+    "initial_unlocked_spots": [
+      "sp_0_2",
+      "sp_0_3",
+      "sp_1_2",
+      "sp_1_3"
+    ],
     "unlock_order": [
-      "sp_0_1", "sp_0_4",
-      "sp_1_1", "sp_1_4",
-      "sp_2_2", "sp_2_3",
-      "sp_2_1", "sp_2_4",
-      "sp_0_0", "sp_0_5",
-      "sp_1_0", "sp_1_5",
-      "sp_2_0", "sp_2_5"
+      "sp_0_1",
+      "sp_1_1",
+      "sp_0_4",
+      "sp_1_4",
+      "sp_0_0",
+      "sp_1_0",
+      "sp_0_5",
+      "sp_1_5",
+      "sp_2_2",
+      "sp_2_3",
+      "sp_2_1",
+      "sp_2_4",
+      "sp_2_0",
+      "sp_2_5"
     ],
     "build_spots": [
-      { "spot_id": "sp_0_0", "r": 0, "c": 0, "x": 1.40, "y": 10.72, "row": "front" },
-      { "spot_id": "sp_0_1", "r": 0, "c": 1, "x": 2.84, "y": 10.72, "row": "front" },
-      { "spot_id": "sp_0_2", "r": 0, "c": 2, "x": 4.28, "y": 10.72, "row": "front" },
-      { "spot_id": "sp_0_3", "r": 0, "c": 3, "x": 5.72, "y": 10.72, "row": "front" },
-      { "spot_id": "sp_0_4", "r": 0, "c": 4, "x": 7.16, "y": 10.72, "row": "front" },
-      { "spot_id": "sp_0_5", "r": 0, "c": 5, "x": 8.60, "y": 10.72, "row": "front" },
-      { "spot_id": "sp_1_0", "r": 1, "c": 0, "x": 1.40, "y": 11.78, "row": "mid" },
-      { "spot_id": "sp_1_1", "r": 1, "c": 1, "x": 2.84, "y": 11.78, "row": "mid" },
-      { "spot_id": "sp_1_2", "r": 1, "c": 2, "x": 4.28, "y": 11.78, "row": "mid" },
-      { "spot_id": "sp_1_3", "r": 1, "c": 3, "x": 5.72, "y": 11.78, "row": "mid" },
-      { "spot_id": "sp_1_4", "r": 1, "c": 4, "x": 7.16, "y": 11.78, "row": "mid" },
-      { "spot_id": "sp_1_5", "r": 1, "c": 5, "x": 8.60, "y": 11.78, "row": "mid" },
-      { "spot_id": "sp_2_0", "r": 2, "c": 0, "x": 1.40, "y": 12.84, "row": "back" },
-      { "spot_id": "sp_2_1", "r": 2, "c": 1, "x": 2.84, "y": 12.84, "row": "back" },
-      { "spot_id": "sp_2_2", "r": 2, "c": 2, "x": 4.28, "y": 12.84, "row": "back" },
-      { "spot_id": "sp_2_3", "r": 2, "c": 3, "x": 5.72, "y": 12.84, "row": "back" },
-      { "spot_id": "sp_2_4", "r": 2, "c": 4, "x": 7.16, "y": 12.84, "row": "back" },
-      { "spot_id": "sp_2_5", "r": 2, "c": 5, "x": 8.60, "y": 12.84, "row": "back" }
+      {
+        "spot_id": "sp_0_0",
+        "r": 0,
+        "c": 0,
+        "x": 1.4,
+        "y": 10.72,
+        "row": "front"
+      },
+      {
+        "spot_id": "sp_0_1",
+        "r": 0,
+        "c": 1,
+        "x": 2.84,
+        "y": 10.72,
+        "row": "front"
+      },
+      {
+        "spot_id": "sp_0_2",
+        "r": 0,
+        "c": 2,
+        "x": 4.28,
+        "y": 10.72,
+        "row": "front"
+      },
+      {
+        "spot_id": "sp_0_3",
+        "r": 0,
+        "c": 3,
+        "x": 5.72,
+        "y": 10.72,
+        "row": "front"
+      },
+      {
+        "spot_id": "sp_0_4",
+        "r": 0,
+        "c": 4,
+        "x": 7.16,
+        "y": 10.72,
+        "row": "front"
+      },
+      {
+        "spot_id": "sp_0_5",
+        "r": 0,
+        "c": 5,
+        "x": 8.6,
+        "y": 10.72,
+        "row": "front"
+      },
+      {
+        "spot_id": "sp_1_0",
+        "r": 1,
+        "c": 0,
+        "x": 1.4,
+        "y": 11.78,
+        "row": "mid"
+      },
+      {
+        "spot_id": "sp_1_1",
+        "r": 1,
+        "c": 1,
+        "x": 2.84,
+        "y": 11.78,
+        "row": "mid"
+      },
+      {
+        "spot_id": "sp_1_2",
+        "r": 1,
+        "c": 2,
+        "x": 4.28,
+        "y": 11.78,
+        "row": "mid"
+      },
+      {
+        "spot_id": "sp_1_3",
+        "r": 1,
+        "c": 3,
+        "x": 5.72,
+        "y": 11.78,
+        "row": "mid"
+      },
+      {
+        "spot_id": "sp_1_4",
+        "r": 1,
+        "c": 4,
+        "x": 7.16,
+        "y": 11.78,
+        "row": "mid"
+      },
+      {
+        "spot_id": "sp_1_5",
+        "r": 1,
+        "c": 5,
+        "x": 8.6,
+        "y": 11.78,
+        "row": "mid"
+      },
+      {
+        "spot_id": "sp_2_0",
+        "r": 2,
+        "c": 0,
+        "x": 1.4,
+        "y": 12.84,
+        "row": "back"
+      },
+      {
+        "spot_id": "sp_2_1",
+        "r": 2,
+        "c": 1,
+        "x": 2.84,
+        "y": 12.84,
+        "row": "back"
+      },
+      {
+        "spot_id": "sp_2_2",
+        "r": 2,
+        "c": 2,
+        "x": 4.28,
+        "y": 12.84,
+        "row": "back"
+      },
+      {
+        "spot_id": "sp_2_3",
+        "r": 2,
+        "c": 3,
+        "x": 5.72,
+        "y": 12.84,
+        "row": "back"
+      },
+      {
+        "spot_id": "sp_2_4",
+        "r": 2,
+        "c": 4,
+        "x": 7.16,
+        "y": 12.84,
+        "row": "back"
+      },
+      {
+        "spot_id": "sp_2_5",
+        "r": 2,
+        "c": 5,
+        "x": 8.6,
+        "y": 12.84,
+        "row": "back"
+      }
     ]
   },
   "lord": {
@@ -67,72 +219,200 @@
         "rarity": "legendary",
         "rarity_label": "箭风流",
         "name": "疾风猎手",
-        "stages": [1, 2, 3, 4, 5],
-        "base_desc": "全军攻速 +10% · 箭系暴击 +18%"
+        "stages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "base_desc": "全军攻速 +8% · 箭系暴击 +10%",
+        "params": {
+          "spdBase": 8,
+          "spdPerLv": 2,
+          "arrowCritBase": 10,
+          "arrowCritPerLv": 2,
+          "allDmgPerLv": 2.5,
+          "allDmgCap": 36
+        }
       },
       {
         "buff_id": "buff_gold_merchant",
         "rarity": "rare",
         "rarity_label": "海商流",
         "name": "珊瑚海商",
-        "stages": [1, 2, 4],
-        "base_desc": "抽签费 -12% · 过波额外 +15 银币"
+        "stages": [
+          1,
+          2,
+          4,
+          6,
+          8
+        ],
+        "base_desc": "抽签费 -12% · 过波额外 +15 银币",
+        "params": {
+          "summonDiscountPct": 12,
+          "clearGoldBase": 15,
+          "clearGoldPerLv": 3,
+          "allDmgPerLv": 2
+        }
       },
       {
         "buff_id": "buff_rapid_volley",
         "rarity": "common",
         "rarity_label": "连弦流",
         "name": "飓风连弦",
-        "stages": [1, 3, 5],
-        "base_desc": "箭系暴伤倍增 · 领主经验 +18%"
+        "stages": [
+          1,
+          3,
+          5,
+          7,
+          8
+        ],
+        "base_desc": "箭暴伤额外 +25% · 箭暴 +8% · 经验 +18%",
+        "params": {
+          "arrowCritBase": 8,
+          "arrowCritPerLv": 2,
+          "critMultBonusBasePct": 25,
+          "critMultBonusPerLvPct": 5,
+          "xpGainBonusPct": 18
+        }
       },
       {
         "buff_id": "buff_frost_tide",
         "rarity": "teal",
         "rarity_label": "控场流",
         "name": "深海寒流",
-        "stages": [1, 2, 3, 4, 5],
-        "base_desc": "减速敌军易伤 +18% · 冰霜大招加长"
+        "stages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8
+        ],
+        "base_desc": "减速易伤额外 +18% · 减速时长 +0.7秒",
+        "params": {
+          "slowVulnBasePct": 18,
+          "slowVulnPerLvPct": 2,
+          "slowDurBonusSec": 0.7
+        }
       },
       {
         "buff_id": "buff_element_melt",
         "rarity": "legendary",
         "rarity_label": "冰火流",
         "name": "冰火元素",
-        "stages": [1, 2, 3, 4, 5],
-        "base_desc": "冰火伤害 +15% · 融化爆发倍增"
+        "stages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "base_desc": "冰火伤害 +12% · 融化倍率 1.35x",
+        "params": {
+          "elemDmgBasePct": 12,
+          "elemDmgPerLvPct": 3,
+          "meltMultBase": 1.35,
+          "meltMultPerLv": 0.03
+        }
       },
       {
         "buff_id": "buff_tide_bastion",
         "rarity": "common",
         "rarity_label": "盾壁流",
         "name": "珊瑚铁壁",
-        "stages": [1, 2, 3, 4, 5],
-        "base_desc": "开局 +2 护盾 · 盾卫大招减冷反伤"
+        "stages": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "base_desc": "开局护盾设为 2 · 盾攻速 +10% · 大招冷 -5% · 反伤 55",
+        "params": {
+          "openingShieldSet": 2,
+          "shieldSpdBasePct": 10,
+          "shieldSpdPerLvPct": 2.5,
+          "shieldUltCdrBasePct": 5,
+          "shieldUltCdrPerLvPct": 1.25,
+          "thornBaseDmg": 55,
+          "thornPerLvDmg": 22
+        }
       },
       {
         "buff_id": "buff_star_master",
         "rarity": "rare",
         "rarity_label": "匠师流",
         "name": "星标匠师",
-        "stages": [2, 3, 4, 5],
-        "base_desc": "相邻星标增益 +35% · 2星率 +6%"
+        "stages": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "base_desc": "相邻星标增益 +35% · 2星率额外 +6%",
+        "params": {
+          "starBoostBasePct": 35,
+          "starBoostPerLvPct": 4,
+          "twoStarBonusBasePct": 6,
+          "twoStarBonusPerLvPct": 1
+        }
       },
       {
         "buff_id": "buff_lava_pierce",
         "rarity": "legendary",
         "rarity_label": "破甲流",
         "name": "熔岩碎甲",
-        "stages": [2, 3, 4, 5],
-        "base_desc": "无视双倍护甲 · 重甲/精英/首领 +22%伤"
+        "stages": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8
+        ],
+        "base_desc": "全军无视 55% 护甲 · 重甲/精英/首领 +22%伤",
+        "params": {
+          "armorIgnorePct": 55,
+          "heavyBonusBasePct": 22,
+          "heavyBonusPerLvPct": 4
+        }
       },
       {
         "buff_id": "buff_war_academy",
         "rarity": "teal",
         "rarity_label": "练兵流",
         "name": "海岛军校",
-        "stages": [2, 3, 4, 5],
-        "base_desc": "扩包升级经验 -18% · 抽签费 -6"
+        "stages": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "base_desc": "升级经验 -18% · 抽签费 -6 · 全伤 +6%",
+        "params": {
+          "xpCostDiscountPct": 18,
+          "flatSummonDiscount": 6,
+          "allDmgBasePct": 6,
+          "allDmgPerLvPct": 2.5
+        }
       }
     ]
   },
@@ -151,19 +431,102 @@
     "idle_quick_sweep_mins": 60,
     "daily_shop_refresh_cost": 25,
     "daily_shop_items": [
-      { "item_id": "ds_free_tickets", "name": "招募券", "kind": "tickets", "amount": 2, "cost_shells": 0, "rarity": "purple", "sprite": "assets/shared-kit/icons/key.png" },
-      { "item_id": "ds_arrow_shards", "name": "疾风游侠碎片", "kind": "shards", "hero_id": "tower_arrow", "amount": 5, "cost_shells": 18, "rarity": "blue" },
-      { "item_id": "ds_frost_shards", "name": "寒霜祭司碎片", "kind": "shards", "hero_id": "tower_frost", "amount": 5, "cost_shells": 18, "rarity": "blue" },
-      { "item_id": "ds_cannon_shards", "name": "熔岩火炮碎片", "kind": "shards", "hero_id": "tower_cannon", "amount": 5, "cost_shells": 22, "rarity": "purple", "discount": "8.0折" },
-      { "item_id": "ds_shield_shards", "name": "潮汐铁卫碎片", "kind": "shards", "hero_id": "tower_shield", "amount": 5, "cost_shells": 22, "rarity": "purple" },
-      { "item_id": "ds_green_totem_wind", "name": "精良 · 疾风图腾", "kind": "totem", "totem_kind": "wind", "totem_rarity": "green", "amount": 1, "cost_shells": 20, "rarity": "blue", "discount": "8.0折" },
-      { "item_id": "ds_green_totem_frost", "name": "精良 · 玄龟图腾", "kind": "totem", "totem_kind": "frost", "totem_rarity": "green", "amount": 1, "cost_shells": 20, "rarity": "blue", "discount": "8.0折" },
-      { "item_id": "ds_ticket_deal", "name": "招募券", "kind": "tickets", "amount": 1, "cost_shells": 24, "rarity": "purple", "discount": "7.0折", "sprite": "assets/shared-kit/icons/key.png" }
+      {
+        "item_id": "ds_free_tickets",
+        "name": "招募券",
+        "kind": "tickets",
+        "amount": 2,
+        "cost_shells": 0,
+        "rarity": "purple",
+        "sprite": "assets/shared-kit/icons/key.png"
+      },
+      {
+        "item_id": "ds_arrow_shards",
+        "name": "疾风游侠碎片",
+        "kind": "shards",
+        "hero_id": "tower_arrow",
+        "amount": 5,
+        "cost_shells": 18,
+        "rarity": "blue"
+      },
+      {
+        "item_id": "ds_frost_shards",
+        "name": "寒霜祭司碎片",
+        "kind": "shards",
+        "hero_id": "tower_frost",
+        "amount": 5,
+        "cost_shells": 18,
+        "rarity": "blue"
+      },
+      {
+        "item_id": "ds_cannon_shards",
+        "name": "熔岩火炮碎片",
+        "kind": "shards",
+        "hero_id": "tower_cannon",
+        "amount": 5,
+        "cost_shells": 22,
+        "rarity": "purple",
+        "discount": "8.0折"
+      },
+      {
+        "item_id": "ds_shield_shards",
+        "name": "潮汐铁卫碎片",
+        "kind": "shards",
+        "hero_id": "tower_shield",
+        "amount": 5,
+        "cost_shells": 22,
+        "rarity": "purple"
+      },
+      {
+        "item_id": "ds_green_totem_wind",
+        "name": "精良 · 疾风图腾",
+        "kind": "totem",
+        "totem_kind": "wind",
+        "totem_rarity": "green",
+        "amount": 1,
+        "cost_shells": 20,
+        "rarity": "blue",
+        "discount": "8.0折"
+      },
+      {
+        "item_id": "ds_green_totem_frost",
+        "name": "精良 · 玄龟图腾",
+        "kind": "totem",
+        "totem_kind": "frost",
+        "totem_rarity": "green",
+        "amount": 1,
+        "cost_shells": 20,
+        "rarity": "blue",
+        "discount": "8.0折"
+      },
+      {
+        "item_id": "ds_ticket_deal",
+        "name": "招募券",
+        "kind": "tickets",
+        "amount": 1,
+        "cost_shells": 24,
+        "rarity": "purple",
+        "discount": "7.0折",
+        "sprite": "assets/shared-kit/icons/key.png"
+      },
+      {
+        "item_id": "ds_poison_shards",
+        "name": "碧毒墨章巫碎片",
+        "kind": "shards",
+        "hero_id": "tower_poison",
+        "amount": 4,
+        "cost_shells": 26,
+        "rarity": "orange",
+        "discount": "8.5折"
+      }
     ],
     "gacha_pity_max": 30,
     "gacha_single_cost": 35,
     "gacha_ten_cost": 315,
-    "gacha_up_heroes": ["tower_lightning", "tower_blade"],
+    "gacha_up_heroes": [
+      "tower_poison",
+      "tower_lightning"
+    ],
     "chapter_packs": [
       {
         "pack_id": "pack_ch1",
@@ -234,31 +597,236 @@
         "totem_kind": "magma",
         "totem_rarity": "orange",
         "bonus_shells": 75
+      },
+      {
+        "pack_id": "pack_ch6",
+        "chapter": 6,
+        "title": "第 6 章 · 极冰浮霜海沟礼包",
+        "value_tag": "超值 x13",
+        "boss_sprite": "assets/items/enemy_boss_frost.png",
+        "cost_shells": 165,
+        "tickets": 14,
+        "hero_id": "tower_poison",
+        "hero_shards": 28,
+        "totem_kind": "frost",
+        "totem_rarity": "orange",
+        "bonus_shells": 90
+      },
+      {
+        "pack_id": "pack_ch7",
+        "chapter": 7,
+        "title": "第 7 章 · 机械沉城珊瑚堡礼包",
+        "value_tag": "超值 x14",
+        "boss_sprite": "assets/items/enemy_boss_clockwork.png",
+        "cost_shells": 195,
+        "tickets": 16,
+        "hero_id": "tower_shield",
+        "hero_shards": 40,
+        "totem_kind": "wolf",
+        "totem_rarity": "orange",
+        "bonus_shells": 110
+      },
+      {
+        "pack_id": "pack_ch8",
+        "chapter": 8,
+        "title": "第 8 章 · 星渊虚空海眼礼包",
+        "value_tag": "超值 x15",
+        "boss_sprite": "assets/items/enemy_boss_astral.png",
+        "cost_shells": 230,
+        "tickets": 20,
+        "hero_id": "tower_poison",
+        "hero_shards": 50,
+        "totem_kind": "wind",
+        "totem_rarity": "orange",
+        "bonus_shells": 135
       }
     ],
-    "hero_shard_reqs": [10, 15, 22, 30, 40, 55, 75, 100, 130],
-    "hero_shell_costs": [20, 35, 55, 80, 110, 145, 185, 230, 280],
+    "hero_shard_reqs": [
+      10,
+      15,
+      22,
+      30,
+      40,
+      55,
+      75,
+      100,
+      130
+    ],
+    "hero_shell_costs": [
+      20,
+      35,
+      55,
+      80,
+      110,
+      145,
+      185,
+      230,
+      280
+    ],
     "gear_slots": [
-      { "slot_id": "amulet", "name": "珊瑚法杖", "sprite": "assets/shared/gear_amulet.png", "stat": "allDmgPct", "per_lv": 4, "base_cost": 20 },
-      { "slot_id": "ring", "name": "苍海魔戒", "sprite": "assets/shared/gear_ring.png", "stat": "critPct", "per_lv": 2, "base_cost": 20 },
-      { "slot_id": "crown", "name": "海皇冠冕", "sprite": "assets/shared/gear_crown.png", "stat": "twoStarPct", "per_lv": 2, "base_cost": 25 },
-      { "slot_id": "horn", "name": "潮汐号角", "sprite": "assets/shared/gear_horn.png", "stat": "startGold", "per_lv": 6, "base_cost": 20 },
-      { "slot_id": "boots", "name": "踏浪战靴", "sprite": "assets/shared/gear_boots.png", "stat": "spdPct", "per_lv": 3, "base_cost": 22 },
-      { "slot_id": "armor", "name": "圣贝胸甲", "sprite": "assets/shared/gear_armor.png", "stat": "wallHp", "per_lv": 2, "base_cost": 22 }
+      {
+        "slot_id": "amulet",
+        "name": "珊瑚法杖",
+        "sprite": "assets/shared/gear_amulet.png",
+        "stat": "allDmgPct",
+        "per_lv": 4,
+        "base_cost": 20
+      },
+      {
+        "slot_id": "ring",
+        "name": "苍海魔戒",
+        "sprite": "assets/shared/gear_ring.png",
+        "stat": "critPct",
+        "per_lv": 2,
+        "base_cost": 20
+      },
+      {
+        "slot_id": "crown",
+        "name": "海皇冠冕",
+        "sprite": "assets/shared/gear_crown.png",
+        "stat": "twoStarPct",
+        "per_lv": 2,
+        "base_cost": 25
+      },
+      {
+        "slot_id": "horn",
+        "name": "潮汐号角",
+        "sprite": "assets/shared/gear_horn.png",
+        "stat": "startGold",
+        "per_lv": 6,
+        "base_cost": 20
+      },
+      {
+        "slot_id": "boots",
+        "name": "踏浪战靴",
+        "sprite": "assets/shared/gear_boots.png",
+        "stat": "spdPct",
+        "per_lv": 3,
+        "base_cost": 22
+      },
+      {
+        "slot_id": "armor",
+        "name": "圣贝胸甲",
+        "sprite": "assets/shared/gear_armor.png",
+        "stat": "wallHp",
+        "per_lv": 2,
+        "base_cost": 22
+      }
     ],
     "totem_templates": [
-      { "kind": "wind", "name": "疾风图腾", "sprite": "assets/shared/totem_green.png", "stat": "spdPct", "values": { "green": 4, "blue": 7, "purple": 12, "orange": 18 }, "desc_tpl": "全军攻速 +{v}%" },
-      { "kind": "frost", "name": "玄龟图腾", "sprite": "assets/shared/totem_blue.png", "stat": "wallHp", "values": { "green": 1, "blue": 2, "purple": 4, "orange": 6 }, "desc_tpl": "初始城墙 +{v}" },
-      { "kind": "storm", "name": "狂狼图腾", "sprite": "assets/shared/totem_purple.png", "stat": "critPct", "values": { "green": 3, "blue": 6, "purple": 10, "orange": 15 }, "desc_tpl": "全军暴击 +{v}%" },
-      { "kind": "magma", "name": "熔狮图腾", "sprite": "assets/shared/totem_orange.png", "stat": "allDmgPct", "values": { "green": 5, "blue": 9, "purple": 15, "orange": 24 }, "desc_tpl": "全军伤害 +{v}%" }
+      {
+        "kind": "wind",
+        "name": "疾风图腾",
+        "sprite": "assets/shared/totem_green.png",
+        "stat": "spdPct",
+        "values": {
+          "green": 4,
+          "blue": 7,
+          "purple": 12,
+          "orange": 18
+        },
+        "desc_tpl": "全军攻速 +{v}%"
+      },
+      {
+        "kind": "frost",
+        "name": "玄龟图腾",
+        "sprite": "assets/shared/totem_blue.png",
+        "stat": "wallHp",
+        "values": {
+          "green": 1,
+          "blue": 2,
+          "purple": 4,
+          "orange": 6
+        },
+        "desc_tpl": "初始城墙 +{v}"
+      },
+      {
+        "kind": "storm",
+        "name": "狂狼图腾",
+        "sprite": "assets/shared/totem_purple.png",
+        "stat": "critPct",
+        "values": {
+          "green": 3,
+          "blue": 6,
+          "purple": 10,
+          "orange": 15
+        },
+        "desc_tpl": "全军暴击 +{v}%"
+      },
+      {
+        "kind": "magma",
+        "name": "熔狮图腾",
+        "sprite": "assets/shared/totem_orange.png",
+        "stat": "allDmgPct",
+        "values": {
+          "green": 5,
+          "blue": 9,
+          "purple": 15,
+          "orange": 24
+        },
+        "desc_tpl": "全军伤害 +{v}%"
+      }
     ],
     "lord_upgrades": [
-      { "id": "wall_hp", "name": "城墙加固", "desc": "初始血量上限 +2/级", "max_lv": 5, "costs": [25, 40, 60, 85, 115] },
-      { "id": "start_gold", "name": "开局军饷", "desc": "开局初始银币 +10/级", "max_lv": 5, "costs": [25, 40, 60, 85, 115] },
-      { "id": "two_star_luck", "name": "幸运摇杆", "desc": "直出2星概率 +3%/级", "max_lv": 5, "costs": [30, 50, 75, 105, 140] },
-      { "id": "lord_might", "name": "领主威望", "desc": "全军基础伤害 +6%/级", "max_lv": 5, "costs": [30, 50, 75, 105, 140] }
+      {
+        "id": "wall_hp",
+        "name": "城墙加固",
+        "desc": "初始血量上限 +2/级",
+        "max_lv": 5,
+        "costs": [
+          25,
+          40,
+          60,
+          85,
+          115
+        ]
+      },
+      {
+        "id": "start_gold",
+        "name": "开局军饷",
+        "desc": "开局初始银币 +10/级",
+        "max_lv": 5,
+        "costs": [
+          25,
+          40,
+          60,
+          85,
+          115
+        ]
+      },
+      {
+        "id": "two_star_luck",
+        "name": "幸运摇杆",
+        "desc": "直出2星概率 +3%/级",
+        "max_lv": 5,
+        "costs": [
+          30,
+          50,
+          75,
+          105,
+          140
+        ]
+      },
+      {
+        "id": "lord_might",
+        "name": "领主威望",
+        "desc": "全军基础伤害 +6%/级",
+        "max_lv": 5,
+        "costs": [
+          30,
+          50,
+          75,
+          105,
+          140
+        ]
+      }
     ],
-    "tower_upgrade_costs": [25, 45, 70, 100]
+    "tower_upgrade_costs": [
+      25,
+      45,
+      70,
+      100
+    ]
   },
   "economy": {
     "start_gold": 100,
@@ -271,8 +839,36 @@
     "summon_max_cost": 145,
     "draw_slots": 4,
     "dps_pity_threshold": 3,
-    "two_star_chances": [0, 0.08, 0.14, 0.20, 0.26, 0.32, 0.38, 0.44, 0.50, 0.55, 0.60, 0.65],
-    "xp_thresholds": [90, 110, 130, 145, 160, 175, 190, 205, 220, 235, 250, 265, 280, 300]
+    "two_star_chances": [
+      0,
+      0.08,
+      0.14,
+      0.2,
+      0.26,
+      0.32,
+      0.38,
+      0.44,
+      0.5,
+      0.55,
+      0.6,
+      0.65
+    ],
+    "xp_thresholds": [
+      75,
+      95,
+      115,
+      135,
+      155,
+      175,
+      195,
+      215,
+      235,
+      255,
+      275,
+      295,
+      315,
+      335
+    ]
   },
   "towers": [
     {
@@ -288,14 +884,59 @@
       "role": "single_fast",
       "range_tag": "1x1填缝 · 平A狙击 / 大招穿透箭雨",
       "ultimate_name": "大招：飓风连射",
-      "ultimate_cd_levels": [7.5, 6.8, 6.1, 5.5],
+      "ultimate_cd_levels": [
+        7.5,
+        6.8,
+        6.1,
+        5.5
+      ],
       "ultimate_desc": "平A单发风箭；大招每CD齐射5~7道穿透破甲风刃并击退",
       "sprite": "assets/items/tower_arrow.png",
       "levels": [
-        { "level": 1, "cost": 35, "damage": 23, "fire_rate": 1.85, "range": 9.2, "splash_radius": 0, "slow_pct": 0, "slow_sec": 0, "multishot": 1 },
-        { "level": 2, "cost": 55, "damage": 38, "fire_rate": 2.05, "range": 9.5, "splash_radius": 0, "slow_pct": 0, "slow_sec": 0, "multishot": 2 },
-        { "level": 3, "cost": 85, "damage": 60, "fire_rate": 2.25, "range": 9.8, "splash_radius": 0, "slow_pct": 0, "slow_sec": 0, "multishot": 2 },
-        { "level": 4, "cost": 130, "damage": 90, "fire_rate": 2.5, "range": 10.2, "splash_radius": 0, "slow_pct": 0, "slow_sec": 0, "multishot": 3 }
+        {
+          "level": 1,
+          "cost": 35,
+          "damage": 23,
+          "fire_rate": 1.85,
+          "range": 7.8,
+          "splash_radius": 0,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 1
+        },
+        {
+          "level": 2,
+          "cost": 55,
+          "damage": 38,
+          "fire_rate": 2.05,
+          "range": 8.1,
+          "splash_radius": 0,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 2
+        },
+        {
+          "level": 3,
+          "cost": 85,
+          "damage": 60,
+          "fire_rate": 2.25,
+          "range": 8.4,
+          "splash_radius": 0,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 2
+        },
+        {
+          "level": 4,
+          "cost": 130,
+          "damage": 90,
+          "fire_rate": 2.5,
+          "range": 8.7,
+          "splash_radius": 0,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 3
+        }
       ]
     },
     {
@@ -311,15 +952,60 @@
       "role": "aoe_splash",
       "range_tag": "2x1横炮 · 平A爆破 / 大招灼烧火海",
       "ultimate_name": "大招：爆裂熔岩弹",
-      "ultimate_cd_levels": [8.5, 7.8, 7.1, 6.5],
+      "ultimate_cd_levels": [
+        8.5,
+        7.8,
+        7.1,
+        6.5
+      ],
       "ultimate_desc": "平A中口径爆破；大招每CD轰出3秒灼烧岩浆火海与深度破甲",
       "armor_pierce": true,
       "sprite": "assets/items/tower_cannon.png",
       "levels": [
-        { "level": 1, "cost": 35, "damage": 49, "fire_rate": 0.80, "range": 7.5, "splash_radius": 1.75, "slow_pct": 0, "slow_sec": 0, "multishot": 1 },
-        { "level": 2, "cost": 55, "damage": 88, "fire_rate": 0.90, "range": 7.8, "splash_radius": 2.0, "slow_pct": 0, "slow_sec": 0, "multishot": 1 },
-        { "level": 3, "cost": 85, "damage": 148, "fire_rate": 1.0, "range": 8.1, "splash_radius": 2.25, "slow_pct": 0, "slow_sec": 0, "multishot": 1 },
-        { "level": 4, "cost": 130, "damage": 235, "fire_rate": 1.14, "range": 8.5, "splash_radius": 2.6, "slow_pct": 0, "slow_sec": 0, "multishot": 2 }
+        {
+          "level": 1,
+          "cost": 35,
+          "damage": 49,
+          "fire_rate": 0.8,
+          "range": 6.8,
+          "splash_radius": 1.75,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 1
+        },
+        {
+          "level": 2,
+          "cost": 55,
+          "damage": 88,
+          "fire_rate": 0.9,
+          "range": 7.1,
+          "splash_radius": 2.0,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 1
+        },
+        {
+          "level": 3,
+          "cost": 85,
+          "damage": 148,
+          "fire_rate": 1.0,
+          "range": 7.4,
+          "splash_radius": 2.25,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 1
+        },
+        {
+          "level": 4,
+          "cost": 130,
+          "damage": 235,
+          "fire_rate": 1.14,
+          "range": 7.8,
+          "splash_radius": 2.6,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 2
+        }
       ]
     },
     {
@@ -335,14 +1021,59 @@
       "role": "slow_control",
       "range_tag": "1x1光环 · 平A微减速 / 大招极寒冰封",
       "ultimate_name": "大招：极寒新星",
-      "ultimate_cd_levels": [9.5, 8.6, 7.8, 7.0],
+      "ultimate_cd_levels": [
+        9.5,
+        8.6,
+        7.8,
+        7.0
+      ],
       "ultimate_desc": "平A仅单体15%微减速（不群溅、不叠冻）；大招每CD全环冰封1.5秒与35%易伤",
       "sprite": "assets/items/tower_frost.png",
       "levels": [
-        { "level": 1, "cost": 35, "damage": 18, "fire_rate": 1.05, "range": 6.6, "splash_radius": 1.5, "slow_pct": 0.15, "slow_sec": 0.85, "multishot": 1 },
-        { "level": 2, "cost": 55, "damage": 28, "fire_rate": 1.15, "range": 6.9, "splash_radius": 1.72, "slow_pct": 0.16, "slow_sec": 0.9, "multishot": 1 },
-        { "level": 3, "cost": 85, "damage": 44, "fire_rate": 1.25, "range": 7.2, "splash_radius": 1.95, "slow_pct": 0.17, "slow_sec": 0.95, "multishot": 2 },
-        { "level": 4, "cost": 130, "damage": 68, "fire_rate": 1.38, "range": 7.6, "splash_radius": 2.35, "slow_pct": 0.18, "slow_sec": 1.0, "multishot": 2 }
+        {
+          "level": 1,
+          "cost": 35,
+          "damage": 18,
+          "fire_rate": 1.05,
+          "range": 6.6,
+          "splash_radius": 1.5,
+          "slow_pct": 0.15,
+          "slow_sec": 0.85,
+          "multishot": 1
+        },
+        {
+          "level": 2,
+          "cost": 55,
+          "damage": 28,
+          "fire_rate": 1.15,
+          "range": 6.9,
+          "splash_radius": 1.72,
+          "slow_pct": 0.16,
+          "slow_sec": 0.9,
+          "multishot": 1
+        },
+        {
+          "level": 3,
+          "cost": 85,
+          "damage": 44,
+          "fire_rate": 1.25,
+          "range": 7.2,
+          "splash_radius": 1.95,
+          "slow_pct": 0.17,
+          "slow_sec": 0.95,
+          "multishot": 2
+        },
+        {
+          "level": 4,
+          "cost": 130,
+          "damage": 68,
+          "fire_rate": 1.38,
+          "range": 7.6,
+          "splash_radius": 2.35,
+          "slow_pct": 0.18,
+          "slow_sec": 1.0,
+          "multishot": 2
+        }
       ]
     },
     {
@@ -358,15 +1089,60 @@
       "role": "vanguard_shield",
       "range_tag": "1x2竖盾 · 平A拍击 / 大招圣盾推浪",
       "ultimate_name": "大招：海皇圣盾",
-      "ultimate_cd_levels": [10.0, 9.2, 8.3, 7.5],
+      "ultimate_cd_levels": [
+        10.0,
+        9.2,
+        8.3,
+        7.5
+      ],
       "ultimate_desc": "平A近身微击退；大招每CD巨浪推退眩晕0.9秒并为城墙+1层潮汐护盾",
       "armor_pierce": true,
       "sprite": "assets/items/tower_shield.png",
       "levels": [
-        { "level": 1, "cost": 35, "damage": 38, "fire_rate": 1.02, "range": 5.5, "splash_radius": 1.85, "slow_pct": 0.22, "slow_sec": 1.1, "multishot": 1 },
-        { "level": 2, "cost": 55, "damage": 68, "fire_rate": 1.14, "range": 5.7, "splash_radius": 2.1, "slow_pct": 0.26, "slow_sec": 1.3, "multishot": 1 },
-        { "level": 3, "cost": 85, "damage": 116, "fire_rate": 1.28, "range": 5.9, "splash_radius": 2.35, "slow_pct": 0.3, "slow_sec": 1.5, "multishot": 1 },
-        { "level": 4, "cost": 130, "damage": 185, "fire_rate": 1.4, "range": 6.2, "splash_radius": 2.7, "slow_pct": 0.35, "slow_sec": 1.7, "multishot": 1 }
+        {
+          "level": 1,
+          "cost": 35,
+          "damage": 38,
+          "fire_rate": 1.02,
+          "range": 5.5,
+          "splash_radius": 1.85,
+          "slow_pct": 0.22,
+          "slow_sec": 1.1,
+          "multishot": 1
+        },
+        {
+          "level": 2,
+          "cost": 55,
+          "damage": 68,
+          "fire_rate": 1.14,
+          "range": 5.7,
+          "splash_radius": 2.1,
+          "slow_pct": 0.26,
+          "slow_sec": 1.3,
+          "multishot": 1
+        },
+        {
+          "level": 3,
+          "cost": 85,
+          "damage": 116,
+          "fire_rate": 1.28,
+          "range": 5.9,
+          "splash_radius": 2.35,
+          "slow_pct": 0.3,
+          "slow_sec": 1.5,
+          "multishot": 1
+        },
+        {
+          "level": 4,
+          "cost": 130,
+          "damage": 185,
+          "fire_rate": 1.4,
+          "range": 6.2,
+          "splash_radius": 2.7,
+          "slow_pct": 0.35,
+          "slow_sec": 1.7,
+          "multishot": 1
+        }
       ]
     },
     {
@@ -382,14 +1158,59 @@
       "role": "chain_stun",
       "range_tag": "1x1法师 · 平A短跳电 / 大招打断惊雷",
       "ultimate_name": "大招：万雷潮汐",
-      "ultimate_cd_levels": [9.0, 8.2, 7.5, 6.8],
+      "ultimate_cd_levels": [
+        9.0,
+        8.2,
+        7.5,
+        6.8
+      ],
       "ultimate_desc": "平A短距弹跳不控制；大招每CD连锁惊雷劈麻敌群，可打断精英/首领蓄力大招",
       "sprite": "assets/items/tower_lightning.png",
       "levels": [
-        { "level": 1, "cost": 35, "damage": 22, "fire_rate": 1.45, "range": 7.8, "splash_radius": 2.2, "slow_pct": 0.16, "slow_sec": 1.2, "multishot": 2 },
-        { "level": 2, "cost": 55, "damage": 38, "fire_rate": 1.58, "range": 8.1, "splash_radius": 2.4, "slow_pct": 0.18, "slow_sec": 1.3, "multishot": 3 },
-        { "level": 3, "cost": 85, "damage": 62, "fire_rate": 1.72, "range": 8.4, "splash_radius": 2.6, "slow_pct": 0.22, "slow_sec": 1.4, "multishot": 3 },
-        { "level": 4, "cost": 130, "damage": 98, "fire_rate": 1.88, "range": 8.8, "splash_radius": 2.9, "slow_pct": 0.26, "slow_sec": 1.6, "multishot": 4 }
+        {
+          "level": 1,
+          "cost": 35,
+          "damage": 22,
+          "fire_rate": 1.45,
+          "range": 7.1,
+          "splash_radius": 2.2,
+          "slow_pct": 0.16,
+          "slow_sec": 1.2,
+          "multishot": 2
+        },
+        {
+          "level": 2,
+          "cost": 55,
+          "damage": 38,
+          "fire_rate": 1.58,
+          "range": 7.4,
+          "splash_radius": 2.4,
+          "slow_pct": 0.18,
+          "slow_sec": 1.3,
+          "multishot": 3
+        },
+        {
+          "level": 3,
+          "cost": 85,
+          "damage": 62,
+          "fire_rate": 1.72,
+          "range": 7.7,
+          "splash_radius": 2.6,
+          "slow_pct": 0.22,
+          "slow_sec": 1.4,
+          "multishot": 3
+        },
+        {
+          "level": 4,
+          "cost": 130,
+          "damage": 98,
+          "fire_rate": 1.88,
+          "range": 8.0,
+          "splash_radius": 2.9,
+          "slow_pct": 0.26,
+          "slow_sec": 1.6,
+          "multishot": 4
+        }
       ]
     },
     {
@@ -405,15 +1226,129 @@
       "role": "melee_pierce",
       "range_tag": "1x1近战 · 平A破甲斩 / 大招旋风剑波",
       "ultimate_name": "大招：珊瑚旋风斩",
-      "ultimate_cd_levels": [7.0, 6.4, 5.8, 5.2],
+      "ultimate_cd_levels": [
+        7.0,
+        6.4,
+        5.8,
+        5.2
+      ],
       "ultimate_desc": "平A疾速破甲斜斩；大招每CD释放360度碧蓝旋风剑气并大幅削甲",
       "armor_pierce": true,
       "sprite": "assets/items/tower_blade.png",
       "levels": [
-        { "level": 1, "cost": 35, "damage": 35, "fire_rate": 1.55, "range": 6.0, "splash_radius": 1.2, "slow_pct": 0, "slow_sec": 0, "multishot": 1 },
-        { "level": 2, "cost": 55, "damage": 60, "fire_rate": 1.7, "range": 6.2, "splash_radius": 1.35, "slow_pct": 0, "slow_sec": 0, "multishot": 2 },
-        { "level": 3, "cost": 85, "damage": 98, "fire_rate": 1.85, "range": 6.4, "splash_radius": 1.5, "slow_pct": 0, "slow_sec": 0, "multishot": 2 },
-        { "level": 4, "cost": 130, "damage": 156, "fire_rate": 2.05, "range": 6.8, "splash_radius": 1.75, "slow_pct": 0, "slow_sec": 0, "multishot": 3 }
+        {
+          "level": 1,
+          "cost": 35,
+          "damage": 35,
+          "fire_rate": 1.55,
+          "range": 6.0,
+          "splash_radius": 1.2,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 1
+        },
+        {
+          "level": 2,
+          "cost": 55,
+          "damage": 60,
+          "fire_rate": 1.7,
+          "range": 6.2,
+          "splash_radius": 1.35,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 2
+        },
+        {
+          "level": 3,
+          "cost": 85,
+          "damage": 98,
+          "fire_rate": 1.85,
+          "range": 6.4,
+          "splash_radius": 1.5,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 2
+        },
+        {
+          "level": 4,
+          "cost": 130,
+          "damage": 156,
+          "fire_rate": 2.05,
+          "range": 6.8,
+          "splash_radius": 1.75,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 3
+        }
+      ]
+    },
+    {
+      "tower_id": "tower_poison",
+      "rarity": "orange",
+      "faction": "poison",
+      "faction_label": "毒",
+      "shape_w": 1,
+      "shape_h": 1,
+      "shape_label": "1x1",
+      "star_buff_desc": "紧邻「箭系」激活【毒矢淬锋】；紧邻「冰系」激活【冰毒蚀骨】跳伤翻倍",
+      "name": "碧毒墨章巫",
+      "role": "poison_dot",
+      "range_tag": "1x1毒巫 · 平A减疗穿甲毒 / 大招剧毒酸潮",
+      "ultimate_name": "大招：剧毒酸潮",
+      "ultimate_cd_levels": [
+        8.0,
+        7.2,
+        6.5,
+        5.8
+      ],
+      "ultimate_desc": "平A叠3层穿甲海毒并削弱回血45%；大招每CD炸开腐蚀酸雾池（对白盾双倍伤并削甲）",
+      "armor_pierce": true,
+      "sprite": "assets/items/tower_poison.png",
+      "levels": [
+        {
+          "level": 1,
+          "cost": 35,
+          "damage": 20,
+          "fire_rate": 1.25,
+          "range": 7.2,
+          "splash_radius": 2.2,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 1
+        },
+        {
+          "level": 2,
+          "cost": 55,
+          "damage": 34,
+          "fire_rate": 1.38,
+          "range": 7.4,
+          "splash_radius": 2.4,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 1
+        },
+        {
+          "level": 3,
+          "cost": 85,
+          "damage": 56,
+          "fire_rate": 1.5,
+          "range": 7.6,
+          "splash_radius": 2.6,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 2
+        },
+        {
+          "level": 4,
+          "cost": 130,
+          "damage": 86,
+          "fire_rate": 1.62,
+          "range": 7.9,
+          "splash_radius": 2.8,
+          "slow_pct": 0,
+          "slow_sec": 0,
+          "multishot": 2
+        }
       ]
     }
   ],
@@ -521,9 +1456,9 @@
       "name": "巨螯蟹王",
       "role": "boss",
       "sprite": "assets/items/enemy_boss.png",
-      "hp": 4800,
-      "speed": 0.21,
-      "armor": 14,
+      "hp": 2650,
+      "speed": 0.25,
+      "armor": 10,
       "reward": 95,
       "xp": 120,
       "leak_damage": 5,
@@ -580,6 +1515,84 @@
       "xp": 290,
       "leak_damage": 8,
       "desc": "第5关首领 · 极强控抗，交替释放【怒海狂涛】群体加速与【海神落雷】劈晕防线"
+    },
+    {
+      "enemy_id": "enemy_frost_crab",
+      "name": "冰髓蟹统领",
+      "role": "elite",
+      "sprite": "assets/items/enemy_frost_crab.png",
+      "hp": 620,
+      "speed": 0.42,
+      "armor": 11,
+      "reward": 28,
+      "xp": 38,
+      "leak_damage": 3,
+      "desc": "6关起精英 · 免疫微弱减速，大招【极寒封阵】加白盾并冻结前排大招CD（可打断）"
+    },
+    {
+      "enemy_id": "enemy_clockwork_turtle",
+      "name": "暗金发条龟卫",
+      "role": "elite",
+      "sprite": "assets/items/enemy_clockwork_turtle.png",
+      "hp": 780,
+      "speed": 0.36,
+      "armor": 15,
+      "reward": 32,
+      "xp": 42,
+      "leak_damage": 3,
+      "desc": "7关起精英 · 替周围友军分担30%直伤，大招【齿轮铁幕】减伤并群体套白盾（可打断）"
+    },
+    {
+      "enemy_id": "enemy_void_eel",
+      "name": "星渊虚空鳗后",
+      "role": "elite",
+      "sprite": "assets/items/enemy_void_eel.png",
+      "hp": 560,
+      "speed": 0.8,
+      "armor": 8,
+      "reward": 32,
+      "xp": 42,
+      "leak_damage": 3,
+      "desc": "8关精英 · 星移闪避单体飞弹，大招【虚空蚀能】锁停直线前排并全队提速（可打断）"
+    },
+    {
+      "enemy_id": "enemy_boss_frost",
+      "name": "霜骸极渊鲸",
+      "role": "boss",
+      "sprite": "assets/items/enemy_boss_frost.png",
+      "hp": 21500,
+      "speed": 0.19,
+      "armor": 24,
+      "reward": 320,
+      "xp": 350,
+      "leak_damage": 8,
+      "desc": "第6关首领 · 寒气压低前排攻速，大招【冰山葬阵】加2200冰盾、冻前排并召冰髓蟹统领"
+    },
+    {
+      "enemy_id": "enemy_boss_clockwork",
+      "name": "沧溟机神巨像",
+      "role": "boss",
+      "sprite": "assets/items/enemy_boss_clockwork.png",
+      "hp": 28000,
+      "speed": 0.17,
+      "armor": 28,
+      "reward": 380,
+      "xp": 410,
+      "leak_damage": 9,
+      "desc": "第7关首领 · 高甲减免非破甲非暴击轻击，大招【超载磁暴齿轮】震晕中后排并全军套发条盾"
+    },
+    {
+      "enemy_id": "enemy_boss_astral",
+      "name": "星渊混沌海皇",
+      "role": "boss",
+      "sprite": "assets/items/enemy_boss_astral.png",
+      "hp": 36500,
+      "speed": 0.2,
+      "armor": 25,
+      "reward": 460,
+      "xp": 480,
+      "leak_damage": 10,
+      "desc": "第8关终极首领 · 星幕减伤，交替发动【星蚀逆流】回血加速与【星渊陨爆】锁死高星大招并召虚空鳗"
     }
   ],
   "waves": [
@@ -588,7 +1601,12 @@
       "title": "第 1 波 · 浅滩群潮",
       "clear_bonus": 16,
       "groups": [
-        { "enemy_id": "enemy_slime", "count": 15, "spawn_interval": 0.78, "delay_sec": 0.0 }
+        {
+          "enemy_id": "enemy_slime",
+          "count": 15,
+          "spawn_interval": 0.78,
+          "delay_sec": 0.0
+        }
       ]
     },
     {
@@ -596,8 +1614,18 @@
       "title": "第 2 波 · 寄居蟹突袭",
       "clear_bonus": 20,
       "groups": [
-        { "enemy_id": "enemy_slime", "count": 14, "spawn_interval": 0.72, "delay_sec": 0.0 },
-        { "enemy_id": "enemy_runner", "count": 10, "spawn_interval": 0.7, "delay_sec": 2.4 }
+        {
+          "enemy_id": "enemy_slime",
+          "count": 14,
+          "spawn_interval": 0.72,
+          "delay_sec": 0.0
+        },
+        {
+          "enemy_id": "enemy_runner",
+          "count": 10,
+          "spawn_interval": 0.7,
+          "delay_sec": 2.4
+        }
       ]
     },
     {
@@ -605,20 +1633,57 @@
       "title": "第 3 波 · 重甲龟阵压境",
       "clear_bonus": 24,
       "groups": [
-        { "enemy_id": "enemy_slime", "count": 16, "spawn_interval": 0.65, "delay_sec": 0.0 },
-        { "enemy_id": "enemy_armored", "count": 6, "spawn_interval": 1.45, "delay_sec": 2.5 },
-        { "enemy_id": "enemy_runner", "count": 10, "spawn_interval": 0.65, "delay_sec": 4.5 }
+        {
+          "enemy_id": "enemy_slime",
+          "count": 16,
+          "spawn_interval": 0.65,
+          "delay_sec": 0.0
+        },
+        {
+          "enemy_id": "enemy_armored",
+          "count": 6,
+          "spawn_interval": 1.45,
+          "delay_sec": 2.5
+        },
+        {
+          "enemy_id": "enemy_runner",
+          "count": 10,
+          "spawn_interval": 0.65,
+          "delay_sec": 4.5
+        }
       ]
     },
     {
       "wave_index": 4,
-      "title": "第 4 波 · 精英蟹将领衔强攻",
+      "title": "第 4 波 · 蟹将领衔两侧冲滩",
       "clear_bonus": 28,
       "groups": [
-        { "enemy_id": "enemy_runner", "count": 16, "spawn_interval": 0.56, "delay_sec": 0.0 },
-        { "enemy_id": "enemy_armored", "count": 7, "spawn_interval": 1.35, "delay_sec": 2.0 },
-        { "enemy_id": "enemy_elite", "count": 1, "spawn_interval": 1.0, "delay_sec": 3.5 },
-        { "enemy_id": "enemy_slime", "count": 15, "spawn_interval": 0.6, "delay_sec": 4.0 }
+        {
+          "enemy_id": "enemy_runner",
+          "count": 14,
+          "spawn_interval": 0.52,
+          "delay_sec": 0.0,
+          "spawn_mode": "flank"
+        },
+        {
+          "enemy_id": "enemy_elite",
+          "count": 1,
+          "spawn_interval": 1.0,
+          "delay_sec": 0.8,
+          "spawn_mode": "center"
+        },
+        {
+          "enemy_id": "enemy_armored",
+          "count": 6,
+          "spawn_interval": 1.3,
+          "delay_sec": 1.4
+        },
+        {
+          "enemy_id": "enemy_slime",
+          "count": 12,
+          "spawn_interval": 0.62,
+          "delay_sec": 3.0
+        }
       ]
     },
     {
@@ -626,10 +1691,30 @@
       "title": "第 5 波 · 铁甲精英军团",
       "clear_bonus": 32,
       "groups": [
-        { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 1.15, "delay_sec": 0.0 },
-        { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 3.2, "delay_sec": 2.0 },
-        { "enemy_id": "enemy_runner", "count": 18, "spawn_interval": 0.52, "delay_sec": 2.2 },
-        { "enemy_id": "enemy_slime", "count": 16, "spawn_interval": 0.55, "delay_sec": 4.2 }
+        {
+          "enemy_id": "enemy_armored",
+          "count": 10,
+          "spawn_interval": 1.15,
+          "delay_sec": 0.0
+        },
+        {
+          "enemy_id": "enemy_elite",
+          "count": 2,
+          "spawn_interval": 3.2,
+          "delay_sec": 2.0
+        },
+        {
+          "enemy_id": "enemy_runner",
+          "count": 18,
+          "spawn_interval": 0.52,
+          "delay_sec": 2.2
+        },
+        {
+          "enemy_id": "enemy_slime",
+          "count": 16,
+          "spawn_interval": 0.55,
+          "delay_sec": 4.2
+        }
       ]
     },
     {
@@ -637,10 +1722,30 @@
       "title": "第 6 波 · 疾走突击洪流",
       "clear_bonus": 36,
       "groups": [
-        { "enemy_id": "enemy_runner", "count": 22, "spawn_interval": 0.46, "delay_sec": 0.0 },
-        { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 1.1, "delay_sec": 1.8 },
-        { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 2.8, "delay_sec": 2.6 },
-        { "enemy_id": "enemy_slime", "count": 18, "spawn_interval": 0.5, "delay_sec": 3.8 }
+        {
+          "enemy_id": "enemy_runner",
+          "count": 22,
+          "spawn_interval": 0.46,
+          "delay_sec": 0.0
+        },
+        {
+          "enemy_id": "enemy_armored",
+          "count": 10,
+          "spawn_interval": 1.1,
+          "delay_sec": 1.8
+        },
+        {
+          "enemy_id": "enemy_elite",
+          "count": 2,
+          "spawn_interval": 2.8,
+          "delay_sec": 2.6
+        },
+        {
+          "enemy_id": "enemy_slime",
+          "count": 18,
+          "spawn_interval": 0.5,
+          "delay_sec": 3.8
+        }
       ]
     },
     {
@@ -648,10 +1753,30 @@
       "title": "第 7 波 · 深海合围总攻",
       "clear_bonus": 42,
       "groups": [
-        { "enemy_id": "enemy_slime", "count": 20, "spawn_interval": 0.48, "delay_sec": 0.0 },
-        { "enemy_id": "enemy_armored", "count": 12, "spawn_interval": 1.0, "delay_sec": 1.6 },
-        { "enemy_id": "enemy_elite", "count": 3, "spawn_interval": 2.4, "delay_sec": 2.4 },
-        { "enemy_id": "enemy_runner", "count": 22, "spawn_interval": 0.45, "delay_sec": 3.5 }
+        {
+          "enemy_id": "enemy_slime",
+          "count": 20,
+          "spawn_interval": 0.48,
+          "delay_sec": 0.0
+        },
+        {
+          "enemy_id": "enemy_armored",
+          "count": 12,
+          "spawn_interval": 1.0,
+          "delay_sec": 1.6
+        },
+        {
+          "enemy_id": "enemy_elite",
+          "count": 3,
+          "spawn_interval": 2.4,
+          "delay_sec": 2.4
+        },
+        {
+          "enemy_id": "enemy_runner",
+          "count": 22,
+          "spawn_interval": 0.45,
+          "delay_sec": 3.5
+        }
       ]
     },
     {
@@ -660,11 +1785,36 @@
       "is_boss_wave": true,
       "clear_bonus": 80,
       "groups": [
-        { "enemy_id": "enemy_slime", "count": 18, "spawn_interval": 0.5, "delay_sec": 0.0 },
-        { "enemy_id": "enemy_runner", "count": 18, "spawn_interval": 0.5, "delay_sec": 2.0 },
-        { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 1.1, "delay_sec": 3.5 },
-        { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 3.0, "delay_sec": 4.2 },
-        { "enemy_id": "enemy_boss", "count": 1, "spawn_interval": 1.0, "delay_sec": 6.0 }
+        {
+          "enemy_id": "enemy_slime",
+          "count": 18,
+          "spawn_interval": 0.5,
+          "delay_sec": 0.0
+        },
+        {
+          "enemy_id": "enemy_runner",
+          "count": 18,
+          "spawn_interval": 0.5,
+          "delay_sec": 2.0
+        },
+        {
+          "enemy_id": "enemy_armored",
+          "count": 10,
+          "spawn_interval": 1.1,
+          "delay_sec": 3.5
+        },
+        {
+          "enemy_id": "enemy_elite",
+          "count": 2,
+          "spawn_interval": 3.0,
+          "delay_sec": 4.2
+        },
+        {
+          "enemy_id": "enemy_boss",
+          "count": 1,
+          "spawn_interval": 1.0,
+          "delay_sec": 6.0
+        }
       ]
     }
   ],
@@ -679,9 +1829,15 @@
       "hp_growth": 1.0,
       "speed_scale": 1.0,
       "flank_lanes": false,
-      "initial_unlocked_spots": ["sp_0_2", "sp_0_3", "sp_1_2", "sp_1_3"],
+      "initial_unlocked_spots": [
+        "sp_0_2",
+        "sp_0_3",
+        "sp_1_2",
+        "sp_1_3"
+      ],
       "boss_name": "巨螯蟹王",
       "boss_aura": "normal",
+      "threat_hint": "主要威胁：海怪群聚突进，首领巨螯蟹王会减伤护壳并召唤小怪。",
       "next_preview": "下一海域：潮汐沉船湾（开局 5 格 · 双翼疾走蟹潮）"
     },
     {
@@ -694,9 +1850,15 @@
       "hp_growth": 1.18,
       "speed_scale": 1.08,
       "flank_lanes": true,
-      "initial_unlocked_spots": ["sp_0_2", "sp_0_3", "sp_1_2", "sp_1_3"],
+      "initial_unlocked_spots": [
+        "sp_0_2",
+        "sp_0_3",
+        "sp_1_2",
+        "sp_1_3"
+      ],
       "boss_name": "沉船幽鲨船长",
       "boss_aura": "tidal",
+      "threat_hint": "主要威胁：双翼急行压线，首领沉船幽鲨船长会读条回血并加速友军。",
       "next_preview": "下一海域：熔岩风暴屿（10 波 · 炎狱火山龙龟）",
       "waves": [
         {
@@ -704,8 +1866,18 @@
           "title": "第 1 波 · 沉船滩试探",
           "clear_bonus": 34,
           "groups": [
-            { "enemy_id": "enemy_slime", "count": 10, "spawn_interval": 0.78, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_runner", "count": 2, "spawn_interval": 0.95, "delay_sec": 3.0 }
+            {
+              "enemy_id": "enemy_slime",
+              "count": 10,
+              "spawn_interval": 0.78,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 2,
+              "spawn_interval": 0.95,
+              "delay_sec": 3.0
+            }
           ]
         },
         {
@@ -713,9 +1885,24 @@
           "title": "第 2 波 · 暗潮毒章出没",
           "clear_bonus": 48,
           "groups": [
-            { "enemy_id": "enemy_slime", "count": 9, "spawn_interval": 0.74, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 4, "spawn_interval": 0.88, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_runner", "count": 4, "spawn_interval": 0.72, "delay_sec": 3.2 }
+            {
+              "enemy_id": "enemy_slime",
+              "count": 9,
+              "spawn_interval": 0.74,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 4,
+              "spawn_interval": 0.88,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 4,
+              "spawn_interval": 0.72,
+              "delay_sec": 3.2
+            }
           ]
         },
         {
@@ -723,10 +1910,30 @@
           "title": "第 3 波 · 沉船毒章龟阵",
           "clear_bonus": 58,
           "groups": [
-            { "enemy_id": "enemy_slime", "count": 9, "spawn_interval": 0.66, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 5, "spawn_interval": 0.74, "delay_sec": 1.8 },
-            { "enemy_id": "enemy_armored", "count": 2, "spawn_interval": 1.5, "delay_sec": 2.4 },
-            { "enemy_id": "enemy_runner", "count": 6, "spawn_interval": 0.65, "delay_sec": 4.2 }
+            {
+              "enemy_id": "enemy_slime",
+              "count": 9,
+              "spawn_interval": 0.66,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 5,
+              "spawn_interval": 0.74,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 2,
+              "spawn_interval": 1.5,
+              "delay_sec": 2.4
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 6,
+              "spawn_interval": 0.65,
+              "delay_sec": 4.2
+            }
           ]
         },
         {
@@ -734,11 +1941,36 @@
           "title": "第 4 波 · 蟹将毒章夹击",
           "clear_bonus": 54,
           "groups": [
-            { "enemy_id": "enemy_runner", "count": 10, "spawn_interval": 0.56, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 6, "spawn_interval": 0.68, "delay_sec": 1.6 },
-            { "enemy_id": "enemy_armored", "count": 3, "spawn_interval": 1.35, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_elite", "count": 1, "spawn_interval": 1.0, "delay_sec": 3.4 },
-            { "enemy_id": "enemy_slime", "count": 10, "spawn_interval": 0.6, "delay_sec": 4.0 }
+            {
+              "enemy_id": "enemy_runner",
+              "count": 10,
+              "spawn_interval": 0.56,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 6,
+              "spawn_interval": 0.68,
+              "delay_sec": 1.6
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 3,
+              "spawn_interval": 1.35,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 1,
+              "spawn_interval": 1.0,
+              "delay_sec": 3.4
+            },
+            {
+              "enemy_id": "enemy_slime",
+              "count": 10,
+              "spawn_interval": 0.6,
+              "delay_sec": 4.0
+            }
           ]
         },
         {
@@ -746,11 +1978,36 @@
           "title": "第 5 波 · 中途精英先锋",
           "clear_bonus": 38,
           "groups": [
-            { "enemy_id": "enemy_armored", "count": 8, "spawn_interval": 1.15, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 10, "spawn_interval": 0.6, "delay_sec": 1.8 },
-            { "enemy_id": "enemy_elite", "count": 1, "spawn_interval": 3.0, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_runner", "count": 14, "spawn_interval": 0.52, "delay_sec": 2.5 },
-            { "enemy_id": "enemy_slime", "count": 12, "spawn_interval": 0.56, "delay_sec": 4.0 }
+            {
+              "enemy_id": "enemy_armored",
+              "count": 8,
+              "spawn_interval": 1.15,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 10,
+              "spawn_interval": 0.6,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 1,
+              "spawn_interval": 3.0,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 14,
+              "spawn_interval": 0.52,
+              "delay_sec": 2.5
+            },
+            {
+              "enemy_id": "enemy_slime",
+              "count": 12,
+              "spawn_interval": 0.56,
+              "delay_sec": 4.0
+            }
           ]
         },
         {
@@ -758,11 +2015,36 @@
           "title": "第 6 波 · 潮汐疾行洪流",
           "clear_bonus": 42,
           "groups": [
-            { "enemy_id": "enemy_runner", "count": 18, "spawn_interval": 0.45, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 12, "spawn_interval": 0.55, "delay_sec": 1.5 },
-            { "enemy_id": "enemy_armored", "count": 9, "spawn_interval": 1.05, "delay_sec": 2.0 },
-            { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 2.8, "delay_sec": 2.8 },
-            { "enemy_id": "enemy_slime", "count": 14, "spawn_interval": 0.5, "delay_sec": 3.6 }
+            {
+              "enemy_id": "enemy_runner",
+              "count": 18,
+              "spawn_interval": 0.45,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.55,
+              "delay_sec": 1.5
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 9,
+              "spawn_interval": 1.05,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 2,
+              "spawn_interval": 2.8,
+              "delay_sec": 2.8
+            },
+            {
+              "enemy_id": "enemy_slime",
+              "count": 14,
+              "spawn_interval": 0.5,
+              "delay_sec": 3.6
+            }
           ]
         },
         {
@@ -770,11 +2052,36 @@
           "title": "第 7 波 · 古船重甲横推",
           "clear_bonus": 46,
           "groups": [
-            { "enemy_id": "enemy_armored", "count": 11, "spawn_interval": 0.95, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 12, "spawn_interval": 0.54, "delay_sec": 1.6 },
-            { "enemy_id": "enemy_elite", "count": 3, "spawn_interval": 2.4, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_runner", "count": 18, "spawn_interval": 0.46, "delay_sec": 2.4 },
-            { "enemy_id": "enemy_slime", "count": 15, "spawn_interval": 0.5, "delay_sec": 4.0 }
+            {
+              "enemy_id": "enemy_armored",
+              "count": 11,
+              "spawn_interval": 0.95,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.54,
+              "delay_sec": 1.6
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 3,
+              "spawn_interval": 2.4,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 18,
+              "spawn_interval": 0.46,
+              "delay_sec": 2.4
+            },
+            {
+              "enemy_id": "enemy_slime",
+              "count": 15,
+              "spawn_interval": 0.5,
+              "delay_sec": 4.0
+            }
           ]
         },
         {
@@ -782,11 +2089,36 @@
           "title": "第 8 波 · 海湾总攻狂潮",
           "clear_bonus": 52,
           "groups": [
-            { "enemy_id": "enemy_slime", "count": 18, "spawn_interval": 0.46, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 14, "spawn_interval": 0.5, "delay_sec": 1.2 },
-            { "enemy_id": "enemy_runner", "count": 18, "spawn_interval": 0.44, "delay_sec": 1.8 },
-            { "enemy_id": "enemy_elite", "count": 3, "spawn_interval": 2.4, "delay_sec": 2.5 },
-            { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 0.98, "delay_sec": 3.0 }
+            {
+              "enemy_id": "enemy_slime",
+              "count": 18,
+              "spawn_interval": 0.46,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 14,
+              "spawn_interval": 0.5,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 18,
+              "spawn_interval": 0.44,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 3,
+              "spawn_interval": 2.4,
+              "delay_sec": 2.5
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 0.98,
+              "delay_sec": 3.0
+            }
           ]
         },
         {
@@ -795,12 +2127,42 @@
           "is_boss_wave": true,
           "clear_bonus": 90,
           "groups": [
-            { "enemy_id": "enemy_runner", "count": 18, "spawn_interval": 0.46, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 12, "spawn_interval": 0.54, "delay_sec": 1.6 },
-            { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 1.0, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 2.8, "delay_sec": 3.4 },
-            { "enemy_id": "enemy_slime", "count": 16, "spawn_interval": 0.48, "delay_sec": 3.8 },
-            { "enemy_id": "enemy_boss_tidal", "count": 1, "spawn_interval": 1.0, "delay_sec": 5.5 }
+            {
+              "enemy_id": "enemy_runner",
+              "count": 18,
+              "spawn_interval": 0.46,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.54,
+              "delay_sec": 1.6
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 1.0,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 2,
+              "spawn_interval": 2.8,
+              "delay_sec": 3.4
+            },
+            {
+              "enemy_id": "enemy_slime",
+              "count": 16,
+              "spawn_interval": 0.48,
+              "delay_sec": 3.8
+            },
+            {
+              "enemy_id": "enemy_boss_tidal",
+              "count": 1,
+              "spawn_interval": 1.0,
+              "delay_sec": 5.5
+            }
           ]
         }
       ]
@@ -815,9 +2177,15 @@
       "hp_growth": 1.38,
       "speed_scale": 1.06,
       "flank_lanes": true,
-      "initial_unlocked_spots": ["sp_0_2", "sp_0_3", "sp_1_2", "sp_1_3"],
+      "initial_unlocked_spots": [
+        "sp_0_2",
+        "sp_0_3",
+        "sp_1_2",
+        "sp_1_3"
+      ],
       "boss_name": "炎狱火山龙龟",
       "boss_aura": "magma",
+      "threat_hint": "主要威胁：熔岩怪免疫轻减速，首领炎狱火山龙龟会清控减伤并召熔岩兵。",
       "next_preview": "下一海域：幽冥沉渊峡（11 波 · 深渊塞壬女皇）",
       "waves": [
         {
@@ -825,8 +2193,18 @@
           "title": "第 1 波 · 火山岩滩前哨",
           "clear_bonus": 42,
           "groups": [
-            { "enemy_id": "enemy_slime", "count": 9, "spawn_interval": 0.8, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_runner", "count": 2, "spawn_interval": 0.95, "delay_sec": 3.2 }
+            {
+              "enemy_id": "enemy_slime",
+              "count": 9,
+              "spawn_interval": 0.8,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 2,
+              "spawn_interval": 0.95,
+              "delay_sec": 3.2
+            }
           ]
         },
         {
@@ -834,9 +2212,24 @@
           "title": "第 2 波 · 熔岩晶兽破浪",
           "clear_bonus": 62,
           "groups": [
-            { "enemy_id": "enemy_slime", "count": 8, "spawn_interval": 0.72, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 4, "spawn_interval": 0.82, "delay_sec": 2.0 },
-            { "enemy_id": "enemy_lava", "count": 1, "spawn_interval": 2.2, "delay_sec": 3.0 }
+            {
+              "enemy_id": "enemy_slime",
+              "count": 8,
+              "spawn_interval": 0.72,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 4,
+              "spawn_interval": 0.82,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 1,
+              "spawn_interval": 2.2,
+              "delay_sec": 3.0
+            }
           ]
         },
         {
@@ -844,10 +2237,30 @@
           "title": "第 3 波 · 黑礁重甲联军",
           "clear_bonus": 70,
           "groups": [
-            { "enemy_id": "enemy_lava", "count": 1, "spawn_interval": 1.8, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 5, "spawn_interval": 0.72, "delay_sec": 1.8 },
-            { "enemy_id": "enemy_slime", "count": 9, "spawn_interval": 0.65, "delay_sec": 2.4 },
-            { "enemy_id": "enemy_runner", "count": 5, "spawn_interval": 0.64, "delay_sec": 4.2 }
+            {
+              "enemy_id": "enemy_lava",
+              "count": 1,
+              "spawn_interval": 1.8,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 5,
+              "spawn_interval": 0.72,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_slime",
+              "count": 9,
+              "spawn_interval": 0.65,
+              "delay_sec": 2.4
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 5,
+              "spawn_interval": 0.64,
+              "delay_sec": 4.2
+            }
           ]
         },
         {
@@ -855,11 +2268,36 @@
           "title": "第 4 波 · 精英蟹将冲阵",
           "clear_bonus": 74,
           "groups": [
-            { "enemy_id": "enemy_runner", "count": 9, "spawn_interval": 0.56, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_lava", "count": 2, "spawn_interval": 1.6, "delay_sec": 1.8 },
-            { "enemy_id": "enemy_squid", "count": 5, "spawn_interval": 0.68, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_elite", "count": 1, "spawn_interval": 3.0, "delay_sec": 3.2 },
-            { "enemy_id": "enemy_slime", "count": 9, "spawn_interval": 0.6, "delay_sec": 4.0 }
+            {
+              "enemy_id": "enemy_runner",
+              "count": 9,
+              "spawn_interval": 0.56,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 2,
+              "spawn_interval": 1.6,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 5,
+              "spawn_interval": 0.68,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 1,
+              "spawn_interval": 3.0,
+              "delay_sec": 3.2
+            },
+            {
+              "enemy_id": "enemy_slime",
+              "count": 9,
+              "spawn_interval": 0.6,
+              "delay_sec": 4.0
+            }
           ]
         },
         {
@@ -867,11 +2305,36 @@
           "title": "第 5 波 · 玄武熔岩阵",
           "clear_bonus": 72,
           "groups": [
-            { "enemy_id": "enemy_armored", "count": 5, "spawn_interval": 1.15, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_lava", "count": 4, "spawn_interval": 1.5, "delay_sec": 1.6 },
-            { "enemy_id": "enemy_elite", "count": 1, "spawn_interval": 2.8, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_squid", "count": 8, "spawn_interval": 0.6, "delay_sec": 2.6 },
-            { "enemy_id": "enemy_runner", "count": 12, "spawn_interval": 0.54, "delay_sec": 4.0 }
+            {
+              "enemy_id": "enemy_armored",
+              "count": 5,
+              "spawn_interval": 1.15,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 4,
+              "spawn_interval": 1.5,
+              "delay_sec": 1.6
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 1,
+              "spawn_interval": 2.8,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 8,
+              "spawn_interval": 0.6,
+              "delay_sec": 2.6
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 12,
+              "spawn_interval": 0.54,
+              "delay_sec": 4.0
+            }
           ]
         },
         {
@@ -879,11 +2342,36 @@
           "title": "第 6 波 · 炽焰狂蟹浪潮",
           "clear_bonus": 52,
           "groups": [
-            { "enemy_id": "enemy_runner", "count": 18, "spawn_interval": 0.46, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_lava", "count": 5, "spawn_interval": 1.3, "delay_sec": 1.6 },
-            { "enemy_id": "enemy_squid", "count": 10, "spawn_interval": 0.55, "delay_sec": 2.0 },
-            { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 2.6, "delay_sec": 2.8 },
-            { "enemy_id": "enemy_armored", "count": 6, "spawn_interval": 1.1, "delay_sec": 3.5 }
+            {
+              "enemy_id": "enemy_runner",
+              "count": 18,
+              "spawn_interval": 0.46,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 5,
+              "spawn_interval": 1.3,
+              "delay_sec": 1.6
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 10,
+              "spawn_interval": 0.55,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 2,
+              "spawn_interval": 2.6,
+              "delay_sec": 2.8
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 6,
+              "spawn_interval": 1.1,
+              "delay_sec": 3.5
+            }
           ]
         },
         {
@@ -891,11 +2379,36 @@
           "title": "第 7 波 · 深渊铁甲军团",
           "clear_bonus": 50,
           "groups": [
-            { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 0.95, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_lava", "count": 7, "spawn_interval": 1.15, "delay_sec": 1.4 },
-            { "enemy_id": "enemy_elite", "count": 3, "spawn_interval": 2.4, "delay_sec": 2.0 },
-            { "enemy_id": "enemy_squid", "count": 12, "spawn_interval": 0.52, "delay_sec": 2.4 },
-            { "enemy_id": "enemy_runner", "count": 16, "spawn_interval": 0.46, "delay_sec": 3.8 }
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 0.95,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 7,
+              "spawn_interval": 1.15,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 3,
+              "spawn_interval": 2.4,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.52,
+              "delay_sec": 2.4
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 16,
+              "spawn_interval": 0.46,
+              "delay_sec": 3.8
+            }
           ]
         },
         {
@@ -903,11 +2416,36 @@
           "title": "第 8 波 · 风暴海湾总攻",
           "clear_bonus": 56,
           "groups": [
-            { "enemy_id": "enemy_slime", "count": 18, "spawn_interval": 0.46, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 12, "spawn_interval": 0.5, "delay_sec": 1.4 },
-            { "enemy_id": "enemy_lava", "count": 8, "spawn_interval": 1.1, "delay_sec": 2.0 },
-            { "enemy_id": "enemy_elite", "count": 3, "spawn_interval": 2.3, "delay_sec": 2.6 },
-            { "enemy_id": "enemy_runner", "count": 18, "spawn_interval": 0.44, "delay_sec": 3.2 }
+            {
+              "enemy_id": "enemy_slime",
+              "count": 18,
+              "spawn_interval": 0.46,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.5,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 8,
+              "spawn_interval": 1.1,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 3,
+              "spawn_interval": 2.3,
+              "delay_sec": 2.6
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 18,
+              "spawn_interval": 0.44,
+              "delay_sec": 3.2
+            }
           ]
         },
         {
@@ -915,11 +2453,36 @@
           "title": "第 9 波 · 熔岩先遣近卫",
           "clear_bonus": 62,
           "groups": [
-            { "enemy_id": "enemy_lava", "count": 9, "spawn_interval": 1.0, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 0.92, "delay_sec": 1.2 },
-            { "enemy_id": "enemy_elite", "count": 4, "spawn_interval": 2.0, "delay_sec": 1.8 },
-            { "enemy_id": "enemy_squid", "count": 12, "spawn_interval": 0.5, "delay_sec": 2.4 },
-            { "enemy_id": "enemy_runner", "count": 18, "spawn_interval": 0.44, "delay_sec": 3.6 }
+            {
+              "enemy_id": "enemy_lava",
+              "count": 9,
+              "spawn_interval": 1.0,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 0.92,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 4,
+              "spawn_interval": 2.0,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.5,
+              "delay_sec": 2.4
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 18,
+              "spawn_interval": 0.44,
+              "delay_sec": 3.6
+            }
           ]
         },
         {
@@ -928,12 +2491,42 @@
           "is_boss_wave": true,
           "clear_bonus": 120,
           "groups": [
-            { "enemy_id": "enemy_lava", "count": 8, "spawn_interval": 1.05, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 0.95, "delay_sec": 1.4 },
-            { "enemy_id": "enemy_squid", "count": 12, "spawn_interval": 0.52, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_elite", "count": 3, "spawn_interval": 2.4, "delay_sec": 3.2 },
-            { "enemy_id": "enemy_runner", "count": 16, "spawn_interval": 0.46, "delay_sec": 3.6 },
-            { "enemy_id": "enemy_boss_volcano", "count": 1, "spawn_interval": 1.0, "delay_sec": 5.5 }
+            {
+              "enemy_id": "enemy_lava",
+              "count": 8,
+              "spawn_interval": 1.05,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 0.95,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.52,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 3,
+              "spawn_interval": 2.4,
+              "delay_sec": 3.2
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 16,
+              "spawn_interval": 0.46,
+              "delay_sec": 3.6
+            },
+            {
+              "enemy_id": "enemy_boss_volcano",
+              "count": 1,
+              "spawn_interval": 1.0,
+              "delay_sec": 5.5
+            }
           ]
         }
       ]
@@ -946,11 +2539,17 @@
       "bg_image": "assets/scenes/abyss_bg.jpg",
       "start_gold": 100,
       "hp_growth": 1.65,
-      "speed_scale": 1.10,
+      "speed_scale": 1.1,
       "flank_lanes": true,
-      "initial_unlocked_spots": ["sp_0_2", "sp_0_3", "sp_1_2", "sp_1_3"],
+      "initial_unlocked_spots": [
+        "sp_0_2",
+        "sp_0_3",
+        "sp_1_2",
+        "sp_1_3"
+      ],
       "boss_name": "深渊塞壬女皇",
       "boss_aura": "abyss",
+      "threat_hint": "主要威胁：塞壬卫兵高闪避，首领深渊塞壬女皇会套白盾并冻结前排大招。",
       "next_preview": "下一海域：终焉圣殿海啸（12 波 · 太古海神利维坦）",
       "waves": [
         {
@@ -958,8 +2557,18 @@
           "title": "第 1 波 · 深渊先遣潮",
           "clear_bonus": 48,
           "groups": [
-            { "enemy_id": "enemy_slime", "count": 11, "spawn_interval": 0.72, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_runner", "count": 4, "spawn_interval": 0.85, "delay_sec": 2.4 }
+            {
+              "enemy_id": "enemy_slime",
+              "count": 11,
+              "spawn_interval": 0.72,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 4,
+              "spawn_interval": 0.85,
+              "delay_sec": 2.4
+            }
           ]
         },
         {
@@ -967,9 +2576,24 @@
           "title": "第 2 波 · 噬魂水妖现身",
           "clear_bonus": 65,
           "groups": [
-            { "enemy_id": "enemy_slime", "count": 10, "spawn_interval": 0.68, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 6, "spawn_interval": 0.72, "delay_sec": 1.6 },
-            { "enemy_id": "enemy_siren_guard", "count": 1, "spawn_interval": 2.0, "delay_sec": 3.0 }
+            {
+              "enemy_id": "enemy_slime",
+              "count": 10,
+              "spawn_interval": 0.68,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 6,
+              "spawn_interval": 0.72,
+              "delay_sec": 1.6
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 3.0
+            }
           ]
         },
         {
@@ -977,9 +2601,24 @@
           "title": "第 3 波 · 暗潮毒章合围",
           "clear_bonus": 78,
           "groups": [
-            { "enemy_id": "enemy_runner", "count": 10, "spawn_interval": 0.56, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_armored", "count": 5, "spawn_interval": 1.25, "delay_sec": 1.8 },
-            { "enemy_id": "enemy_siren_guard", "count": 1, "spawn_interval": 2.0, "delay_sec": 2.8 }
+            {
+              "enemy_id": "enemy_runner",
+              "count": 10,
+              "spawn_interval": 0.56,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 5,
+              "spawn_interval": 1.25,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.8
+            }
           ]
         },
         {
@@ -987,10 +2626,30 @@
           "title": "第 4 波 · 熔岩暗影推进",
           "clear_bonus": 84,
           "groups": [
-            { "enemy_id": "enemy_squid", "count": 10, "spawn_interval": 0.58, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_lava", "count": 3, "spawn_interval": 1.4, "delay_sec": 1.8 },
-            { "enemy_id": "enemy_elite", "count": 1, "spawn_interval": 2.8, "delay_sec": 2.6 },
-            { "enemy_id": "enemy_runner", "count": 12, "spawn_interval": 0.52, "delay_sec": 3.4 }
+            {
+              "enemy_id": "enemy_squid",
+              "count": 10,
+              "spawn_interval": 0.58,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 3,
+              "spawn_interval": 1.4,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 1,
+              "spawn_interval": 2.8,
+              "delay_sec": 2.6
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 12,
+              "spawn_interval": 0.52,
+              "delay_sec": 3.4
+            }
           ]
         },
         {
@@ -998,10 +2657,30 @@
           "title": "第 5 波 · 水妖净潮双阵",
           "clear_bonus": 90,
           "groups": [
-            { "enemy_id": "enemy_armored", "count": 7, "spawn_interval": 1.05, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_siren_guard", "count": 2, "spawn_interval": 2.8, "delay_sec": 1.6 },
-            { "enemy_id": "enemy_lava", "count": 4, "spawn_interval": 1.35, "delay_sec": 2.0 },
-            { "enemy_id": "enemy_squid", "count": 10, "spawn_interval": 0.55, "delay_sec": 3.2 }
+            {
+              "enemy_id": "enemy_armored",
+              "count": 7,
+              "spawn_interval": 1.05,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.8,
+              "delay_sec": 1.6
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 4,
+              "spawn_interval": 1.35,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 10,
+              "spawn_interval": 0.55,
+              "delay_sec": 3.2
+            }
           ]
         },
         {
@@ -1009,10 +2688,30 @@
           "title": "第 6 波 · 双精英强拆壁",
           "clear_bonus": 95,
           "groups": [
-            { "enemy_id": "enemy_runner", "count": 16, "spawn_interval": 0.45, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 2.4, "delay_sec": 1.6 },
-            { "enemy_id": "enemy_siren_guard", "count": 1, "spawn_interval": 2.0, "delay_sec": 2.4 },
-            { "enemy_id": "enemy_lava", "count": 5, "spawn_interval": 1.25, "delay_sec": 3.0 }
+            {
+              "enemy_id": "enemy_runner",
+              "count": 16,
+              "spawn_interval": 0.45,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 2,
+              "spawn_interval": 2.4,
+              "delay_sec": 1.6
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.4
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 5,
+              "spawn_interval": 1.25,
+              "delay_sec": 3.0
+            }
           ]
         },
         {
@@ -1020,10 +2719,30 @@
           "title": "第 7 波 · 重甲海妖连环",
           "clear_bonus": 100,
           "groups": [
-            { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 0.92, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_lava", "count": 6, "spawn_interval": 1.15, "delay_sec": 1.4 },
-            { "enemy_id": "enemy_siren_guard", "count": 2, "spawn_interval": 2.4, "delay_sec": 2.0 },
-            { "enemy_id": "enemy_squid", "count": 12, "spawn_interval": 0.5, "delay_sec": 2.8 }
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 0.92,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 6,
+              "spawn_interval": 1.15,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.4,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.5,
+              "delay_sec": 2.8
+            }
           ]
         },
         {
@@ -1031,10 +2750,30 @@
           "title": "第 8 波 · 沉渊狂潮冲击",
           "clear_bonus": 105,
           "groups": [
-            { "enemy_id": "enemy_slime", "count": 18, "spawn_interval": 0.45, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_runner", "count": 18, "spawn_interval": 0.44, "delay_sec": 1.4 },
-            { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 2.2, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_siren_guard", "count": 2, "spawn_interval": 2.4, "delay_sec": 2.8 }
+            {
+              "enemy_id": "enemy_slime",
+              "count": 18,
+              "spawn_interval": 0.45,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 18,
+              "spawn_interval": 0.44,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.4,
+              "delay_sec": 2.8
+            }
           ]
         },
         {
@@ -1042,10 +2781,30 @@
           "title": "第 9 波 · 铁甲晶兽统合",
           "clear_bonus": 110,
           "groups": [
-            { "enemy_id": "enemy_lava", "count": 8, "spawn_interval": 1.0, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 0.9, "delay_sec": 1.2 },
-            { "enemy_id": "enemy_elite", "count": 3, "spawn_interval": 2.0, "delay_sec": 2.0 },
-            { "enemy_id": "enemy_squid", "count": 12, "spawn_interval": 0.5, "delay_sec": 2.8 }
+            {
+              "enemy_id": "enemy_lava",
+              "count": 8,
+              "spawn_interval": 1.0,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 0.9,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 3,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.5,
+              "delay_sec": 2.8
+            }
           ]
         },
         {
@@ -1053,10 +2812,30 @@
           "title": "第 10 波 · 女皇近卫前锋",
           "clear_bonus": 120,
           "groups": [
-            { "enemy_id": "enemy_runner", "count": 18, "spawn_interval": 0.42, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_siren_guard", "count": 3, "spawn_interval": 2.0, "delay_sec": 1.5 },
-            { "enemy_id": "enemy_lava", "count": 8, "spawn_interval": 1.0, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 2.2, "delay_sec": 3.0 }
+            {
+              "enemy_id": "enemy_runner",
+              "count": 18,
+              "spawn_interval": 0.42,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 3,
+              "spawn_interval": 2.0,
+              "delay_sec": 1.5
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 8,
+              "spawn_interval": 1.0,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 3.0
+            }
           ]
         },
         {
@@ -1065,11 +2844,36 @@
           "is_boss_wave": true,
           "clear_bonus": 150,
           "groups": [
-            { "enemy_id": "enemy_squid", "count": 12, "spawn_interval": 0.5, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_lava", "count": 6, "spawn_interval": 1.1, "delay_sec": 1.5 },
-            { "enemy_id": "enemy_siren_guard", "count": 2, "spawn_interval": 2.4, "delay_sec": 2.5 },
-            { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 2.4, "delay_sec": 3.0 },
-            { "enemy_id": "enemy_boss_abyss", "count": 1, "spawn_interval": 1.0, "delay_sec": 5.5 }
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.5,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 6,
+              "spawn_interval": 1.1,
+              "delay_sec": 1.5
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.4,
+              "delay_sec": 2.5
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 2,
+              "spawn_interval": 2.4,
+              "delay_sec": 3.0
+            },
+            {
+              "enemy_id": "enemy_boss_abyss",
+              "count": 1,
+              "spawn_interval": 1.0,
+              "delay_sec": 5.5
+            }
           ]
         }
       ]
@@ -1084,18 +2888,34 @@
       "hp_growth": 2.05,
       "speed_scale": 1.12,
       "flank_lanes": true,
-      "initial_unlocked_spots": ["sp_0_2", "sp_0_3", "sp_1_2", "sp_1_3"],
+      "initial_unlocked_spots": [
+        "sp_0_2",
+        "sp_0_3",
+        "sp_1_2",
+        "sp_1_3"
+      ],
       "boss_name": "太古海神利维坦",
       "boss_aura": "leviathan",
-      "next_preview": "",
+      "threat_hint": "主要威胁：电鳗突进麻痹，首领太古海神利维坦会全军加速召怪并落雷麻痹。",
+      "next_preview": "下一海域：极冰浮霜海沟（13 波 · 霜骸极渊鲸）",
       "waves": [
         {
           "wave_index": 1,
           "title": "第 1 波 · 圣殿外围试探",
           "clear_bonus": 55,
           "groups": [
-            { "enemy_id": "enemy_slime", "count": 12, "spawn_interval": 0.68, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_runner", "count": 5, "spawn_interval": 0.8, "delay_sec": 2.0 }
+            {
+              "enemy_id": "enemy_slime",
+              "count": 12,
+              "spawn_interval": 0.68,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 5,
+              "spawn_interval": 0.8,
+              "delay_sec": 2.0
+            }
           ]
         },
         {
@@ -1103,9 +2923,24 @@
           "title": "第 2 波 · 深渊双潮压境",
           "clear_bonus": 75,
           "groups": [
-            { "enemy_id": "enemy_squid", "count": 8, "spawn_interval": 0.65, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_armored", "count": 4, "spawn_interval": 1.25, "delay_sec": 1.8 },
-            { "enemy_id": "enemy_siren_guard", "count": 1, "spawn_interval": 2.0, "delay_sec": 2.8 }
+            {
+              "enemy_id": "enemy_squid",
+              "count": 8,
+              "spawn_interval": 0.65,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 4,
+              "spawn_interval": 1.25,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.8
+            }
           ]
         },
         {
@@ -1113,9 +2948,24 @@
           "title": "第 3 波 · 雷霆海蛇卫突袭",
           "clear_bonus": 88,
           "groups": [
-            { "enemy_id": "enemy_runner", "count": 12, "spawn_interval": 0.52, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_leviathan_eel", "count": 1, "spawn_interval": 2.0, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_lava", "count": 3, "spawn_interval": 1.4, "delay_sec": 2.8 }
+            {
+              "enemy_id": "enemy_runner",
+              "count": 12,
+              "spawn_interval": 0.52,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 3,
+              "spawn_interval": 1.4,
+              "delay_sec": 2.8
+            }
           ]
         },
         {
@@ -1123,10 +2973,30 @@
           "title": "第 4 波 · 铁壁雷影夹击",
           "clear_bonus": 95,
           "groups": [
-            { "enemy_id": "enemy_armored", "count": 6, "spawn_interval": 1.05, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_siren_guard", "count": 2, "spawn_interval": 2.4, "delay_sec": 1.6 },
-            { "enemy_id": "enemy_leviathan_eel", "count": 1, "spawn_interval": 2.0, "delay_sec": 2.6 },
-            { "enemy_id": "enemy_squid", "count": 10, "spawn_interval": 0.54, "delay_sec": 3.0 }
+            {
+              "enemy_id": "enemy_armored",
+              "count": 6,
+              "spawn_interval": 1.05,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.4,
+              "delay_sec": 1.6
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.6
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 10,
+              "spawn_interval": 0.54,
+              "delay_sec": 3.0
+            }
           ]
         },
         {
@@ -1134,9 +3004,24 @@
           "title": "第 5 波 · 熔岩晶兽先锋队",
           "clear_bonus": 102,
           "groups": [
-            { "enemy_id": "enemy_lava", "count": 6, "spawn_interval": 1.15, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 2.4, "delay_sec": 1.6 },
-            { "enemy_id": "enemy_runner", "count": 14, "spawn_interval": 0.48, "delay_sec": 2.4 }
+            {
+              "enemy_id": "enemy_lava",
+              "count": 6,
+              "spawn_interval": 1.15,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 2,
+              "spawn_interval": 2.4,
+              "delay_sec": 1.6
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 14,
+              "spawn_interval": 0.48,
+              "delay_sec": 2.4
+            }
           ]
         },
         {
@@ -1144,10 +3029,30 @@
           "title": "第 6 波 · 雷蛇电弧破阵",
           "clear_bonus": 110,
           "groups": [
-            { "enemy_id": "enemy_leviathan_eel", "count": 2, "spawn_interval": 2.2, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 12, "spawn_interval": 0.5, "delay_sec": 1.4 },
-            { "enemy_id": "enemy_armored", "count": 8, "spawn_interval": 0.95, "delay_sec": 2.0 },
-            { "enemy_id": "enemy_siren_guard", "count": 1, "spawn_interval": 2.0, "delay_sec": 2.8 }
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.5,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 8,
+              "spawn_interval": 0.95,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.8
+            }
           ]
         },
         {
@@ -1155,10 +3060,30 @@
           "title": "第 7 波 · 三精英联合阵线",
           "clear_bonus": 115,
           "groups": [
-            { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 2.2, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_siren_guard", "count": 2, "spawn_interval": 2.2, "delay_sec": 1.4 },
-            { "enemy_id": "enemy_leviathan_eel", "count": 2, "spawn_interval": 2.4, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_lava", "count": 6, "spawn_interval": 1.1, "delay_sec": 2.8 }
+            {
+              "enemy_id": "enemy_elite",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 2,
+              "spawn_interval": 2.4,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 6,
+              "spawn_interval": 1.1,
+              "delay_sec": 2.8
+            }
           ]
         },
         {
@@ -1166,10 +3091,30 @@
           "title": "第 8 波 · 神域万怪狂潮",
           "clear_bonus": 122,
           "groups": [
-            { "enemy_id": "enemy_slime", "count": 20, "spawn_interval": 0.42, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_runner", "count": 20, "spawn_interval": 0.42, "delay_sec": 1.2 },
-            { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 0.9, "delay_sec": 2.0 },
-            { "enemy_id": "enemy_leviathan_eel", "count": 2, "spawn_interval": 2.2, "delay_sec": 2.8 }
+            {
+              "enemy_id": "enemy_slime",
+              "count": 20,
+              "spawn_interval": 0.42,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 20,
+              "spawn_interval": 0.42,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 0.9,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 2.8
+            }
           ]
         },
         {
@@ -1177,10 +3122,30 @@
           "title": "第 9 波 · 炽焰圣甲重推",
           "clear_bonus": 130,
           "groups": [
-            { "enemy_id": "enemy_lava", "count": 9, "spawn_interval": 0.95, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 0.88, "delay_sec": 1.2 },
-            { "enemy_id": "enemy_siren_guard", "count": 3, "spawn_interval": 2.0, "delay_sec": 2.0 },
-            { "enemy_id": "enemy_elite", "count": 3, "spawn_interval": 2.0, "delay_sec": 2.8 }
+            {
+              "enemy_id": "enemy_lava",
+              "count": 9,
+              "spawn_interval": 0.95,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 0.88,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 3,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 3,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.8
+            }
           ]
         },
         {
@@ -1188,10 +3153,30 @@
           "title": "第 10 波 · 雷暴海蛇近卫营",
           "clear_bonus": 138,
           "groups": [
-            { "enemy_id": "enemy_leviathan_eel", "count": 3, "spawn_interval": 1.9, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_squid", "count": 14, "spawn_interval": 0.46, "delay_sec": 1.4 },
-            { "enemy_id": "enemy_lava", "count": 8, "spawn_interval": 1.0, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_elite", "count": 2, "spawn_interval": 2.2, "delay_sec": 3.0 }
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 14,
+              "spawn_interval": 0.46,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 8,
+              "spawn_interval": 1.0,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 3.0
+            }
           ]
         },
         {
@@ -1199,11 +3184,36 @@
           "title": "第 11 波 · 终焉前夜总攻",
           "clear_bonus": 150,
           "groups": [
-            { "enemy_id": "enemy_runner", "count": 18, "spawn_interval": 0.4, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_siren_guard", "count": 3, "spawn_interval": 1.9, "delay_sec": 1.4 },
-            { "enemy_id": "enemy_leviathan_eel", "count": 3, "spawn_interval": 1.9, "delay_sec": 2.0 },
-            { "enemy_id": "enemy_lava", "count": 8, "spawn_interval": 0.95, "delay_sec": 2.8 },
-            { "enemy_id": "enemy_armored", "count": 10, "spawn_interval": 0.88, "delay_sec": 3.2 }
+            {
+              "enemy_id": "enemy_runner",
+              "count": 18,
+              "spawn_interval": 0.4,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 8,
+              "spawn_interval": 0.95,
+              "delay_sec": 2.8
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 0.88,
+              "delay_sec": 3.2
+            }
           ]
         },
         {
@@ -1212,12 +3222,1363 @@
           "is_boss_wave": true,
           "clear_bonus": 200,
           "groups": [
-            { "enemy_id": "enemy_squid", "count": 12, "spawn_interval": 0.5, "delay_sec": 0.0 },
-            { "enemy_id": "enemy_lava", "count": 6, "spawn_interval": 1.1, "delay_sec": 1.4 },
-            { "enemy_id": "enemy_siren_guard", "count": 2, "spawn_interval": 2.2, "delay_sec": 2.2 },
-            { "enemy_id": "enemy_leviathan_eel", "count": 2, "spawn_interval": 2.2, "delay_sec": 2.6 },
-            { "enemy_id": "enemy_boss_leviathan", "count": 1, "spawn_interval": 1.0, "delay_sec": 5.5 }
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.5,
+              "delay_sec": 0.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 6,
+              "spawn_interval": 1.1,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 2.6
+            },
+            {
+              "enemy_id": "enemy_boss_leviathan",
+              "count": 1,
+              "spawn_interval": 1.0,
+              "delay_sec": 5.5
+            }
           ]
+        }
+      ]
+    },
+    {
+      "level_id": 6,
+      "name": "极冰浮霜海沟",
+      "subtitle": "第 6 关 · 极寒冻土（13 波）",
+      "bg_key": "bg_frost",
+      "bg_image": "assets/scenes/frost_trench_bg.jpg",
+      "start_gold": 100,
+      "hp_growth": 2.45,
+      "speed_scale": 1.13,
+      "flank_lanes": true,
+      "initial_unlocked_spots": [
+        "sp_0_2",
+        "sp_0_3",
+        "sp_1_2",
+        "sp_1_3"
+      ],
+      "boss_name": "霜骸极渊鲸",
+      "boss_aura": "frost",
+      "threat_hint": "主要威胁：冰髓蟹统领会封阵冻停大招，首领霜骸极渊鲸抗寒压攻速并凝结2200极寒白盾。",
+      "next_preview": "下一海域：机械沉城珊瑚堡（14 波 · 沧溟机神巨像）",
+      "waves": [
+        {
+          "wave_index": 1,
+          "title": "第 1 波 · 浮冰先锋潮",
+          "clear_bonus": 60,
+          "groups": [
+            {
+              "enemy_id": "enemy_slime",
+              "count": 14,
+              "spawn_interval": 0.64,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 6,
+              "spawn_interval": 0.74,
+              "delay_sec": 1.8
+            }
+          ]
+        },
+        {
+          "wave_index": 2,
+          "title": "第 2 波 · 冰海疾蟹突击",
+          "clear_bonus": 80,
+          "groups": [
+            {
+              "enemy_id": "enemy_squid",
+              "count": 9,
+              "spawn_interval": 0.6,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 5,
+              "spawn_interval": 1.15,
+              "delay_sec": 1.6
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.6
+            }
+          ]
+        },
+        {
+          "wave_index": 3,
+          "title": "第 3 波 · 冰髓蟹统领现身",
+          "clear_bonus": 95,
+          "groups": [
+            {
+              "enemy_id": "enemy_runner",
+              "count": 12,
+              "spawn_interval": 0.5,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 3,
+              "spawn_interval": 1.35,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 4,
+          "title": "第 4 波 · 冰水妖双控合围",
+          "clear_bonus": 102,
+          "groups": [
+            {
+              "enemy_id": "enemy_armored",
+              "count": 7,
+              "spawn_interval": 1.0,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.4
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 10,
+              "spawn_interval": 0.52,
+              "delay_sec": 3.0
+            }
+          ]
+        },
+        {
+          "wave_index": 5,
+          "title": "第 5 波 · 极寒晶兽重推",
+          "clear_bonus": 110,
+          "groups": [
+            {
+              "enemy_id": "enemy_lava",
+              "count": 7,
+              "spawn_interval": 1.05,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 1.5
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 16,
+              "spawn_interval": 0.45,
+              "delay_sec": 2.2
+            }
+          ]
+        },
+        {
+          "wave_index": 6,
+          "title": "第 6 波 · 双冰髓封阵压境",
+          "clear_bonus": 118,
+          "groups": [
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.48,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 9,
+              "spawn_interval": 0.9,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.6
+            }
+          ]
+        },
+        {
+          "wave_index": 7,
+          "title": "第 7 波 · 雷电冰髓联军",
+          "clear_bonus": 125,
+          "groups": [
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 2,
+              "spawn_interval": 2.1,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 7,
+              "spawn_interval": 1.0,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 8,
+          "title": "第 8 波 · 海沟深潮漫涌",
+          "clear_bonus": 132,
+          "groups": [
+            {
+              "enemy_id": "enemy_slime",
+              "count": 22,
+              "spawn_interval": 0.4,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 20,
+              "spawn_interval": 0.4,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 11,
+              "spawn_interval": 0.85,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 9,
+          "title": "第 9 波 · 熔炎铁甲强袭",
+          "clear_bonus": 140,
+          "groups": [
+            {
+              "enemy_id": "enemy_lava",
+              "count": 10,
+              "spawn_interval": 0.9,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 11,
+              "spawn_interval": 0.85,
+              "delay_sec": 1.0
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 3,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.6
+            }
+          ]
+        },
+        {
+          "wave_index": 10,
+          "title": "第 10 波 · 冰髓雷蛇破阵团",
+          "clear_bonus": 148,
+          "groups": [
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 2,
+              "spawn_interval": 2.0,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 14,
+              "spawn_interval": 0.45,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 8,
+              "spawn_interval": 0.95,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 11,
+          "title": "第 11 波 · 寒渊近卫大军",
+          "clear_bonus": 156,
+          "groups": [
+            {
+              "enemy_id": "enemy_runner",
+              "count": 20,
+              "spawn_interval": 0.38,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 9,
+              "spawn_interval": 0.92,
+              "delay_sec": 2.6
+            }
+          ]
+        },
+        {
+          "wave_index": 12,
+          "title": "第 12 波 · 鲸神先驱重阵",
+          "clear_bonus": 165,
+          "groups": [
+            {
+              "enemy_id": "enemy_armored",
+              "count": 12,
+              "spawn_interval": 0.82,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 10,
+              "spawn_interval": 0.88,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 13,
+          "title": "终极波 · 霜骸极渊鲸",
+          "clear_bonus": 220,
+          "groups": [
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.48,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 7,
+              "spawn_interval": 1.0,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 2.6
+            },
+            {
+              "enemy_id": "enemy_boss_frost",
+              "count": 1,
+              "spawn_interval": 1.0,
+              "delay_sec": 5.2
+            }
+          ],
+          "is_boss_wave": true
+        }
+      ]
+    },
+    {
+      "level_id": 7,
+      "name": "机械沉城珊瑚堡",
+      "subtitle": "第 7 关 · 发条重甲（14 波）",
+      "bg_key": "bg_clockwork",
+      "bg_image": "assets/scenes/clockwork_ruins_bg.jpg",
+      "start_gold": 100,
+      "hp_growth": 2.95,
+      "speed_scale": 1.14,
+      "flank_lanes": true,
+      "initial_unlocked_spots": [
+        "sp_0_2",
+        "sp_0_3",
+        "sp_1_2",
+        "sp_1_3"
+      ],
+      "boss_name": "沧溟机神巨像",
+      "boss_aura": "clockwork",
+      "threat_hint": "主要威胁：暗金发条龟卫替友分担30%直伤并群体套盾，首领沧溟机神巨像高甲且发磁暴齿轮震晕后排。",
+      "next_preview": "下一海域：星渊虚空海眼（15 波 · 星渊混沌海皇）",
+      "waves": [
+        {
+          "wave_index": 1,
+          "title": "第 1 波 · 铜堡前哨试探",
+          "clear_bonus": 68,
+          "groups": [
+            {
+              "enemy_id": "enemy_slime",
+              "count": 16,
+              "spawn_interval": 0.6,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 7,
+              "spawn_interval": 0.7,
+              "delay_sec": 1.8
+            }
+          ]
+        },
+        {
+          "wave_index": 2,
+          "title": "第 2 波 · 重龟与毒章夹进",
+          "clear_bonus": 88,
+          "groups": [
+            {
+              "enemy_id": "enemy_armored",
+              "count": 7,
+              "spawn_interval": 1.0,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 10,
+              "spawn_interval": 0.56,
+              "delay_sec": 1.5
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.5
+            }
+          ]
+        },
+        {
+          "wave_index": 3,
+          "title": "第 3 波 · 暗金发条龟卫出动",
+          "clear_bonus": 104,
+          "groups": [
+            {
+              "enemy_id": "enemy_runner",
+              "count": 14,
+              "spawn_interval": 0.48,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 4,
+              "spawn_interval": 1.25,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 4,
+          "title": "第 4 波 · 发条冰髓双盾壁",
+          "clear_bonus": 112,
+          "groups": [
+            {
+              "enemy_id": "enemy_armored",
+              "count": 8,
+              "spawn_interval": 0.95,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.5,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 5,
+          "title": "第 5 波 · 熔岩重装方阵",
+          "clear_bonus": 120,
+          "groups": [
+            {
+              "enemy_id": "enemy_lava",
+              "count": 8,
+              "spawn_interval": 1.0,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 2,
+              "spawn_interval": 2.3,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 16,
+              "spawn_interval": 0.44,
+              "delay_sec": 2.2
+            }
+          ]
+        },
+        {
+          "wave_index": 6,
+          "title": "第 6 波 · 齿轮水妖保盾潮",
+          "clear_bonus": 128,
+          "groups": [
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 0.88,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.6
+            }
+          ]
+        },
+        {
+          "wave_index": 7,
+          "title": "第 7 波 · 三翼钢铁奔袭",
+          "clear_bonus": 136,
+          "groups": [
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 2,
+              "spawn_interval": 2.0,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 8,
+              "spawn_interval": 0.96,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 8,
+          "title": "第 8 波 · 双发条全盾护航",
+          "clear_bonus": 145,
+          "groups": [
+            {
+              "enemy_id": "enemy_slime",
+              "count": 22,
+              "spawn_interval": 0.38,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 22,
+              "spawn_interval": 0.38,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 3,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 14,
+              "spawn_interval": 0.46,
+              "delay_sec": 2.6
+            }
+          ]
+        },
+        {
+          "wave_index": 9,
+          "title": "第 9 波 · 古城合金压阵",
+          "clear_bonus": 152,
+          "groups": [
+            {
+              "enemy_id": "enemy_lava",
+              "count": 10,
+              "spawn_interval": 0.88,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 12,
+              "spawn_interval": 0.82,
+              "delay_sec": 1.0
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 2,
+              "spawn_interval": 2.1,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 2.6
+            }
+          ]
+        },
+        {
+          "wave_index": 10,
+          "title": "第 10 波 · 冰髓雷蛇突击团",
+          "clear_bonus": 160,
+          "groups": [
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 9,
+              "spawn_interval": 0.9,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_elite",
+              "count": 3,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 11,
+          "title": "第 11 波 · 铜堡统合盾墙",
+          "clear_bonus": 168,
+          "groups": [
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 2,
+              "spawn_interval": 2.1,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 12,
+              "spawn_interval": 0.8,
+              "delay_sec": 2.6
+            }
+          ]
+        },
+        {
+          "wave_index": 12,
+          "title": "第 12 波 · 机神护卫千军潮",
+          "clear_bonus": 176,
+          "groups": [
+            {
+              "enemy_id": "enemy_runner",
+              "count": 22,
+              "spawn_interval": 0.36,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 10,
+              "spawn_interval": 0.86,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 3,
+              "spawn_interval": 1.9,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 13,
+          "title": "第 13 波 · 超载核心总攻前夜",
+          "clear_bonus": 188,
+          "groups": [
+            {
+              "enemy_id": "enemy_lava",
+              "count": 11,
+              "spawn_interval": 0.84,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 12,
+              "spawn_interval": 0.8,
+              "delay_sec": 1.0
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 2.4
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.0,
+              "delay_sec": 3.0
+            }
+          ]
+        },
+        {
+          "wave_index": 14,
+          "title": "终极波 · 沧溟机神巨像",
+          "clear_bonus": 250,
+          "groups": [
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 0.86,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 8,
+              "spawn_interval": 0.95,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 2.6
+            },
+            {
+              "enemy_id": "enemy_boss_clockwork",
+              "count": 1,
+              "spawn_interval": 1.0,
+              "delay_sec": 5.2
+            }
+          ],
+          "is_boss_wave": true
+        }
+      ]
+    },
+    {
+      "level_id": 8,
+      "name": "星渊虚空海眼",
+      "subtitle": "第 8 关 · 混沌终章（15 波）",
+      "bg_key": "bg_astral",
+      "bg_image": "assets/scenes/astral_abyss_bg.jpg",
+      "start_gold": 100,
+      "hp_growth": 3.55,
+      "speed_scale": 1.16,
+      "flank_lanes": true,
+      "initial_unlocked_spots": [
+        "sp_0_2",
+        "sp_0_3",
+        "sp_1_2",
+        "sp_1_3"
+      ],
+      "boss_name": "星渊混沌海皇",
+      "boss_aura": "astral",
+      "threat_hint": "主要威胁：星渊虚空鳗后折跃躲单体弹并锁防线，终章首领星渊混沌海皇会展开星幕减伤、回血并封死高星大招。",
+      "next_preview": "",
+      "waves": [
+        {
+          "wave_index": 1,
+          "title": "第 1 波 · 星渊边缘异动",
+          "clear_bonus": 75,
+          "groups": [
+            {
+              "enemy_id": "enemy_slime",
+              "count": 16,
+              "spawn_interval": 0.58,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 8,
+              "spawn_interval": 0.65,
+              "delay_sec": 1.6
+            }
+          ]
+        },
+        {
+          "wave_index": 2,
+          "title": "第 2 波 · 深渊与发条双线试探",
+          "clear_bonus": 96,
+          "groups": [
+            {
+              "enemy_id": "enemy_squid",
+              "count": 10,
+              "spawn_interval": 0.54,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 7,
+              "spawn_interval": 0.95,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.4
+            }
+          ]
+        },
+        {
+          "wave_index": 3,
+          "title": "第 3 波 · 星渊虚空鳗后降临",
+          "clear_bonus": 114,
+          "groups": [
+            {
+              "enemy_id": "enemy_runner",
+              "count": 14,
+              "spawn_interval": 0.46,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_void_eel",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 4,
+              "spawn_interval": 1.2,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 4,
+          "title": "第 4 波 · 星鳗水妖双干扰",
+          "clear_bonus": 122,
+          "groups": [
+            {
+              "enemy_id": "enemy_armored",
+              "count": 8,
+              "spawn_interval": 0.9,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_void_eel",
+              "count": 1,
+              "spawn_interval": 2.0,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 2,
+              "spawn_interval": 2.1,
+              "delay_sec": 2.2
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 12,
+              "spawn_interval": 0.48,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 5,
+          "title": "第 5 波 · 发条晶兽铁流",
+          "clear_bonus": 132,
+          "groups": [
+            {
+              "enemy_id": "enemy_lava",
+              "count": 8,
+              "spawn_interval": 0.95,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 1.4
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 18,
+              "spawn_interval": 0.42,
+              "delay_sec": 2.2
+            }
+          ]
+        },
+        {
+          "wave_index": 6,
+          "title": "第 6 波 · 双星鳗折跃奇袭",
+          "clear_bonus": 140,
+          "groups": [
+            {
+              "enemy_id": "enemy_void_eel",
+              "count": 2,
+              "spawn_interval": 2.1,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 10,
+              "spawn_interval": 0.85,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_squid",
+              "count": 14,
+              "spawn_interval": 0.45,
+              "delay_sec": 2.6
+            }
+          ]
+        },
+        {
+          "wave_index": 7,
+          "title": "第 7 波 · 雷电虚空双蛇共舞",
+          "clear_bonus": 148,
+          "groups": [
+            {
+              "enemy_id": "enemy_void_eel",
+              "count": 2,
+              "spawn_interval": 2.0,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 2,
+              "spawn_interval": 2.0,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 9,
+              "spawn_interval": 0.9,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 2,
+              "spawn_interval": 2.2,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 8,
+          "title": "第 8 波 · 海眼浩劫百怪涌",
+          "clear_bonus": 156,
+          "groups": [
+            {
+              "enemy_id": "enemy_slime",
+              "count": 24,
+              "spawn_interval": 0.36,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 24,
+              "spawn_interval": 0.36,
+              "delay_sec": 1.0
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 2,
+              "spawn_interval": 2.0,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_void_eel",
+              "count": 2,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.6
+            }
+          ]
+        },
+        {
+          "wave_index": 9,
+          "title": "第 9 波 · 三系全新精英联袂",
+          "clear_bonus": 165,
+          "groups": [
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 2,
+              "spawn_interval": 2.0,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 2,
+              "spawn_interval": 2.0,
+              "delay_sec": 1.0
+            },
+            {
+              "enemy_id": "enemy_void_eel",
+              "count": 2,
+              "spawn_interval": 2.0,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 10,
+              "spawn_interval": 0.86,
+              "delay_sec": 2.4
+            }
+          ]
+        },
+        {
+          "wave_index": 10,
+          "title": "第 10 波 · 重盾净潮破魔壁",
+          "clear_bonus": 174,
+          "groups": [
+            {
+              "enemy_id": "enemy_armored",
+              "count": 12,
+              "spawn_interval": 0.78,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 10,
+              "spawn_interval": 0.86,
+              "delay_sec": 2.8
+            }
+          ]
+        },
+        {
+          "wave_index": 11,
+          "title": "第 11 波 · 寒髓星鳗高速突进",
+          "clear_bonus": 184,
+          "groups": [
+            {
+              "enemy_id": "enemy_runner",
+              "count": 22,
+              "spawn_interval": 0.36,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_void_eel",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 2,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.6
+            }
+          ]
+        },
+        {
+          "wave_index": 12,
+          "title": "第 12 波 · 混沌禁卫总合围",
+          "clear_bonus": 194,
+          "groups": [
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_void_eel",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 1.0
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 10,
+              "spawn_interval": 0.85,
+              "delay_sec": 2.6
+            }
+          ]
+        },
+        {
+          "wave_index": 13,
+          "title": "第 13 波 · 全史诗精英总动员",
+          "clear_bonus": 206,
+          "groups": [
+            {
+              "enemy_id": "enemy_elite",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_siren_guard",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 1.0
+            },
+            {
+              "enemy_id": "enemy_leviathan_eel",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_void_eel",
+              "count": 2,
+              "spawn_interval": 2.0,
+              "delay_sec": 2.4
+            },
+            {
+              "enemy_id": "enemy_armored",
+              "count": 12,
+              "spawn_interval": 0.78,
+              "delay_sec": 3.0
+            }
+          ]
+        },
+        {
+          "wave_index": 14,
+          "title": "第 14 波 · 海皇御前绝境冲锋",
+          "clear_bonus": 220,
+          "groups": [
+            {
+              "enemy_id": "enemy_lava",
+              "count": 12,
+              "spawn_interval": 0.8,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 1.0
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 1.8
+            },
+            {
+              "enemy_id": "enemy_void_eel",
+              "count": 3,
+              "spawn_interval": 1.8,
+              "delay_sec": 2.6
+            },
+            {
+              "enemy_id": "enemy_runner",
+              "count": 24,
+              "spawn_interval": 0.35,
+              "delay_sec": 3.0
+            }
+          ]
+        },
+        {
+          "wave_index": 15,
+          "title": "混沌终焉 · 星渊混沌海皇",
+          "clear_bonus": 300,
+          "groups": [
+            {
+              "enemy_id": "enemy_squid",
+              "count": 14,
+              "spawn_interval": 0.44,
+              "delay_sec": 0
+            },
+            {
+              "enemy_id": "enemy_lava",
+              "count": 8,
+              "spawn_interval": 0.92,
+              "delay_sec": 1.2
+            },
+            {
+              "enemy_id": "enemy_clockwork_turtle",
+              "count": 2,
+              "spawn_interval": 2.1,
+              "delay_sec": 2.0
+            },
+            {
+              "enemy_id": "enemy_void_eel",
+              "count": 2,
+              "spawn_interval": 2.1,
+              "delay_sec": 2.6
+            },
+            {
+              "enemy_id": "enemy_frost_crab",
+              "count": 2,
+              "spawn_interval": 2.1,
+              "delay_sec": 3.0
+            },
+            {
+              "enemy_id": "enemy_boss_astral",
+              "count": 1,
+              "spawn_interval": 1.0,
+              "delay_sec": 5.4
+            }
+          ],
+          "is_boss_wave": true
         }
       ]
     }

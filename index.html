@@ -4,38 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>保卫珊瑚岛</title>
-  <link rel="stylesheet" href="src/styles.css" />
+  <link rel="stylesheet" href="src/styles.css?v=1.6.0" />
 </head>
 <body>
   <div id="app-shell" class="app-shell">
     <div id="phone-frame" class="phone-frame">
-      <!-- 冒险手账顶部栏 -->
+      <!-- 雕刻木石悬停顶部战斗 HUD -->
       <header id="top-hud" class="journal-header">
         <div class="hud-stats">
-          <div class="stat-pill" data-testid="hud-lives" title="固定城墙血量与护盾">
-            <img src="assets/shared/heart.png" alt="城墙血量" class="stat-icon" />
+          <div class="stat-pill is-priority-hp" data-testid="hud-lives" title="固定城墙血量与护盾">
+            <img src="assets/icons/heart.svg" alt="城墙血量" class="stat-icon" />
             <span id="lives-val">20/20</span>
             <span id="wall-shield-badge" class="wall-shield-badge hidden" data-testid="wall-shield-badge">+0盾</span>
           </div>
-          <div class="stat-pill" data-testid="hud-gold" title="银币">
-            <img src="assets/shared/coin.png" alt="银币" class="stat-icon" />
+          <div class="stat-pill is-priority-gold" data-testid="hud-gold" title="银币">
+            <img src="assets/icons/coin.svg" alt="银币" class="stat-icon" />
             <span id="gold-val">100</span>
           </div>
-          <div class="stat-pill wave-pill" data-testid="hud-wave" title="当前关卡与波次">
-            <span><strong id="stage-tag">1关</strong> <strong id="wave-val">1</strong>/<span id="wave-total-val">8</span></span>
-          </div>
-          <div class="stat-pill timer-pill" data-testid="hud-timer" title="本关耗时">
-            <span id="stage-timer-val">00:00</span>
+          <div class="stat-pill wave-pill is-priority-wave" data-testid="hud-wave" title="当前关卡、波次与耗时">
+            <strong id="stage-tag">1关</strong>
+            <span class="wave-sep">·</span>
+            <span><strong id="wave-val">1</strong>/<span id="wave-total-val">8</span></span>
+            <span class="hud-timer-inline" data-testid="hud-timer"><img src="assets/icons/hourglass.svg" alt="耗时" class="stat-icon-mini" /><span id="stage-timer-val">00:00</span></span>
           </div>
         </div>
 
         <div class="hud-actions">
-          <button id="btn-speed" class="journal-btn" data-testid="btn-speed" type="button" aria-label="切换倍速">1x</button>
-          <button id="btn-pause" class="journal-btn" data-testid="btn-pause" type="button" aria-label="暂停或继续">暂停</button>
+          <button id="btn-speed" class="journal-btn speed-btn" data-testid="btn-speed" type="button" aria-label="切换倍速">1x</button>
           <button id="btn-mute" class="journal-btn icon-only" data-testid="btn-mute" type="button" aria-label="静音开关">
-            <img src="assets/shared/speaker.png" alt="音效" class="btn-icon" />
+            <img id="mute-icon-img" src="assets/icons/sound_on.svg" alt="音效" class="btn-icon" />
           </button>
-          <button id="btn-help" class="journal-btn" data-testid="btn-help" type="button" aria-label="玩法说明">?</button>
+          <button id="btn-pause" class="journal-btn icon-only" data-testid="btn-pause" type="button" aria-label="暂停或继续">
+            <img id="pause-icon-img" src="assets/icons/pause.svg" alt="暂停" class="btn-icon" />
+          </button>
         </div>
       </header>
 
@@ -43,13 +44,14 @@
       <main id="stage-wrap" class="stage-wrap">
         <canvas id="game-canvas"></canvas>
 
-        <!-- 视频站风格：画面正中半透明暂停恢复钮（点击即恢复）+ 底下极简重开/回大厅 -->
+        <!-- 视频站风格：画面正中半透明暂停恢复钮（点击即恢复）+ 底部控制条含玩法说明 -->
         <div id="pause-mini-bar" class="pause-center-overlay hidden" data-testid="pause-mini-bar" role="dialog" aria-label="已暂停">
           <button id="btn-resume" class="video-play-circle" data-testid="btn-resume" type="button" aria-label="继续战斗">
-            <span class="play-triangle"></span>
+            <img src="assets/icons/play.svg" alt="继续" class="pause-center-play-ico" />
           </button>
           <div class="pause-sub-actions">
             <button id="btn-restart-pause" class="pause-restart-pill" data-testid="btn-restart-pause" type="button">重开</button>
+            <button id="btn-help" class="pause-restart-pill" data-testid="btn-help" type="button" aria-label="玩法说明">说明</button>
             <button id="btn-lobby-pause" class="pause-restart-pill" data-testid="btn-lobby-pause" type="button">回大厅</button>
           </div>
         </div>
@@ -57,7 +59,7 @@
         <!-- 首波倒计时 -->
         <div id="wave-banner" class="wave-banner hidden">
           <div class="wave-banner-info">
-            <img src="assets/shared/hourglass.png" alt="倒计时" class="mini-icon" />
+            <img src="assets/icons/hourglass.svg" alt="倒计时" class="mini-icon" />
             <span id="prep-text">1.6s</span>
           </div>
           <button id="btn-early-wave" class="early-wave-btn" data-testid="btn-early-wave" type="button">
@@ -67,14 +69,14 @@
 
         <!-- 非阻塞波次压境与 Boss 警报横幅 -->
         <div id="wave-surge-banner" class="wave-surge-banner hidden" role="status">
-          <img id="surge-alert-icon" src="assets/shared/alert_sign.png" alt="警报" class="surge-icon hidden" />
+          <img id="surge-alert-icon" src="assets/icons/boss.svg" alt="警报" class="surge-icon hidden" />
           <span id="surge-text">第 1 波</span>
         </div>
 
         <!-- Boss 专属顶部大血条 -->
         <div id="boss-hp-wrap" class="boss-hp-wrap hidden" data-testid="boss-hp-wrap">
           <div class="boss-hp-head">
-            <span id="boss-title-text">巨螯蟹王</span>
+            <span class="boss-title-badge"><img src="assets/icons/boss.svg" alt="首领" class="boss-head-ico" /><span id="boss-title-text">巨螯蟹王</span></span>
             <span id="boss-cast-chip" class="boss-cast-chip hidden" data-testid="boss-cast-chip">蓄力中</span>
             <span id="boss-hp-num">4200/4200</span>
           </div>
@@ -96,7 +98,8 @@
         <div id="lord-pick-modal" class="modal-backdrop hidden" data-testid="lord-pick-modal">
           <div class="journal-modal perk-card-modal">
             <div class="journal-tape"></div>
-            <div id="lord-pick-stage-badge" class="lord-pick-stage-badge" data-testid="lord-pick-stage-badge">第 1 关 · 珊瑚海湾</div>
+            <div id="lord-pick-stage-badge" class="lord-pick-stage-badge hidden" data-testid="lord-pick-stage-badge">第 1 关 · 珊瑚海湾</div>
+            <div id="lord-pick-threat-hint" class="lord-pick-threat-hint hidden" data-testid="lord-pick-threat-hint">主要威胁：海怪群聚突进，首领巨螯蟹王会减伤护壳并召唤小怪。</div>
             <div class="lord-pick-head">
               <img src="assets/items/lord_guardian.png" alt="领主" class="lord-pick-avatar" />
               <h2 class="modal-title" style="text-align:left;margin:0;flex:1;">选择领主天赋</h2>
@@ -116,6 +119,7 @@
               <p>2. <strong>稀有相邻星标联动</strong>：只有特定配对才亮星标——<strong>「冰+火 · 冰火淬炼」</strong>（火炮暴涨范围与破甲、冰法缩冷却）与<strong>「盾+箭 · 铁壁护射」</strong>（射手暴击连射弹射、盾卫快速叠盾）。</p>
               <p>3. <strong>暂存直接替换 + 同种同星随机 2 合 1</strong>：拖暂存兵种落到合适大小的阵地单位上会直接互换位置，原单位自动回暂存位；同种同星 2 合 1 必变成高一星的<strong>随机兵种</strong>（若变大放不下会自动入空位或暂存位）。</p>
               <p>4. <strong>领主成长与闯关</strong>：击败海怪提升领主等级，逐步解锁全部 18 格背包并提高直接抽中 2 星的概率；全 5 关守卫成功即可解锁完整航海图鉴。</p>
+              <p class="help-credits">开源署名：战斗与系统矢量图标取自 Game-icons.net（CC BY 3.0，Skoll / Lorc / sbed / Willdabeast / Carl Olsen / Guard13007 / Faithtoken），配色参考 Lospec Resurrect 64。</p>
             </div>
             <div class="modal-actions">
               <button id="btn-help-close" class="primary-btn" data-testid="btn-help-close" type="button">知道了</button>
@@ -133,7 +137,10 @@
             <div id="victory-shell-reward" class="shell-reward-pill" data-testid="victory-shell-reward">+0 珊瑚贝壳</div>
             <div id="victory-advice-box" class="end-advice-box" data-testid="victory-advice-box"></div>
             <div class="mvp-banner" id="mvp-banner"></div>
-            <div id="bestiary-grid" class="bestiary-grid"></div>
+            <details id="victory-bestiary-details" class="victory-details">
+              <summary id="victory-bestiary-summary" class="victory-details-summary">本局击退明细</summary>
+              <div id="bestiary-grid" class="bestiary-grid"></div>
+            </details>
             <div class="modal-actions">
               <button id="btn-victory-next" class="primary-btn" data-testid="btn-victory-next" type="button">挑战第 2 关</button>
               <button id="btn-victory-replay" class="secondary-btn" data-testid="btn-victory-replay" type="button">再守本关</button>
@@ -194,16 +201,17 @@
 
         <div class="slot-machine-row" data-testid="slot-machine">
           <div class="slot-cabinet">
-            <div class="slot-marquee">
-              <span class="marquee-dot"></span>
-              <span class="marquee-title">2连锁定 · 3连升星</span>
-              <span class="marquee-dot"></span>
+            <div class="slot-marquee" id="slot-marquee" data-testid="slot-marquee">
+              <span class="marquee-badge is-single" data-match="single">单抽:中格</span>
+              <span class="marquee-badge is-pair" data-match="pair">2连:锁兵</span>
+              <span class="marquee-badge is-jackpot" data-match="jackpot">3连:+1星</span>
             </div>
             <div class="slot-reels-box">
               <div class="slot-reel" id="slot-reel-0" data-testid="slot-reel-0"><span class="reel-q">?</span></div>
               <div class="slot-reel" id="slot-reel-1" data-testid="slot-reel-1"><span class="reel-q">?</span></div>
               <div class="slot-reel" id="slot-reel-2" data-testid="slot-reel-2"><span class="reel-q">?</span></div>
             </div>
+            <div id="slot-result-label" class="slot-result-label" data-testid="slot-result-label"></div>
           </div>
           <button id="btn-summon" class="lever-btn" data-testid="btn-summon" type="button" aria-label="拉杆抽签">
             <div class="lever-arm-track">
@@ -213,7 +221,7 @@
             <div class="lever-base">
               <span class="lever-label">拉杆</span>
               <span class="summon-cost">
-                <img src="assets/shared/coin.png" alt="银币" class="tiny-coin" />
+                <img src="assets/icons/coin.svg" alt="银币" class="tiny-coin" />
                 <strong id="summon-cost-val">40</strong>
               </span>
             </div>
@@ -221,6 +229,7 @@
           </button>
         </div>
 
+        <div id="merge-drag-hint" class="merge-drag-hint hidden" data-testid="merge-drag-hint">同种同星，升星后兵种随机</div>
         <div id="draw-slots" class="draw-slots" aria-label="暂存备战槽"></div>
       </footer>
 
@@ -240,7 +249,7 @@
           <div class="lobby-currencies">
             <div class="lobby-cur-pill stars" data-testid="lobby-stars-total">
               <img src="assets/shared/star.png" alt="星级" class="hud-float-ico" />
-              <span id="lobby-stars-val">0/9</span>
+              <span id="lobby-stars-val">0/24</span>
             </div>
             <div class="lobby-cur-pill shells" data-testid="lobby-shells">
               <img src="assets/ui/shell_coin.png" alt="贝壳" class="hud-float-ico" />
@@ -275,6 +284,7 @@
                 <div class="stage-banner-center">
                   <div id="campaign-stage-title" class="stage-banner-title">第 1 关 · 珊瑚海湾</div>
                   <div id="campaign-stage-boss" class="stage-banner-sub">8波 · 首领 巨螯蟹王</div>
+                  <div id="campaign-stage-threat" class="stage-banner-threat" data-testid="campaign-stage-threat"></div>
                 </div>
                 <button id="btn-stage-next" class="stage-arrow-btn" data-testid="btn-stage-next" type="button">&gt;</button>
               </div>
@@ -568,6 +578,6 @@
   </div>
 
   <!-- 开发者测试桥、调参面板与试玩随手记（打包发布时自动剥离） -->
-  <script type="module" src="src/main.js"></script>
+  <script type="module" src="src/main.js?v=1.6.0"></script>
 </body>
 </html>
