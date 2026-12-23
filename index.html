@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>保卫珊瑚岛</title>
-  <link rel="stylesheet" href="src/styles.css?v=1.6.2" />
+  <link rel="stylesheet" href="src/styles.css?v=1.7.0r2" />
 </head>
 <body>
   <div id="app-shell" class="app-shell">
@@ -176,50 +176,99 @@
         </div>
       </main>
 
-      <!-- 底部手账区：领主状态条 + 星标羁绊条 + 3联老虎机抽签 + 4格暂存备战槽 -->
-      <footer id="bottom-tray" class="journal-footer">
-        <div class="lord-strip" id="lord-strip" data-testid="lord-strip">
-          <div class="lord-mini-left">
-            <img src="assets/items/lord_guardian.png" alt="领主" class="lord-mini-avatar" />
-            <span id="lord-lv-badge" class="lord-lv-badge">领主 Lv.1</span>
-            <span id="two-star-badge" class="two-star-badge" data-testid="two-star-badge">2星 0%</span>
-            <span id="lord-buff-live" class="lord-buff-live">疾风</span>
+      <!-- 底部极薄直拖出兵底座：领主环 + 待落位直拖球 + 可收折暂存袋 + 天青浪花拉杆 -->
+      <footer id="bottom-tray" class="journal-footer direct-dock-footer">
+        <div id="merge-drag-hint" class="merge-drag-hint float-above-dock hidden" data-testid="merge-drag-hint">同种同星，升星后兵种随机</div>
+
+        <!-- 抽兵瞬间原地轻弹的迷你三联转轮气泡（平时隐藏，0占位） -->
+        <div id="mini-spinner-pop" class="mini-spinner-pop hidden" data-testid="slot-machine">
+          <div class="slot-marquee" id="slot-marquee" data-testid="slot-marquee">
+            <span class="marquee-badge is-single" data-match="single">单抽:中格</span>
+            <span class="marquee-badge is-pair" data-match="pair">2连:锁兵</span>
+            <span class="marquee-badge is-jackpot" data-match="jackpot">3连:+1星</span>
           </div>
-          <div class="lord-xp-wrap" title="领主经验与已解锁背包格数">
+          <div class="slot-reels-box">
+            <div class="slot-reel" id="slot-reel-0" data-testid="slot-reel-0"><span class="reel-q">?</span></div>
+            <div class="slot-reel" id="slot-reel-1" data-testid="slot-reel-1"><span class="reel-q">?</span></div>
+            <div class="slot-reel" id="slot-reel-2" data-testid="slot-reel-2"><span class="reel-q">?</span></div>
+          </div>
+          <div id="slot-result-label" class="slot-result-label" data-testid="slot-result-label"></div>
+        </div>
+
+        <!-- 点击待落位球时原地浮出的快捷操作条（收进暂存 / 回收换币） -->
+        <div id="direct-quick-actions" class="direct-quick-actions hidden" data-testid="direct-quick-actions">
+          <button id="btn-direct-to-pouch" class="direct-qa-btn is-stash" data-testid="btn-direct-to-pouch" type="button">收进暂存</button>
+          <button id="btn-direct-sell" class="direct-qa-btn is-sell" data-testid="btn-direct-sell" type="button">回收 +0</button>
+        </div>
+
+        <!-- 点击左侧领主环时原地浮出的领主天赋与城墙羁绊详情卡 -->
+        <div id="lord-detail-pop" class="lord-detail-pop hidden" data-testid="lord-detail-pop">
+          <div class="lord-detail-head">
+            <span id="lord-buff-live" class="lord-buff-live">疾风</span>
+            <span id="two-star-badge" class="two-star-badge" data-testid="two-star-badge">2星 0%</span>
+          </div>
+          <div class="lord-detail-xp-row">
             <span class="xp-tag">EXP</span>
             <div class="xp-track">
               <div id="xp-fill" class="xp-fill" style="width: 0%"></div>
             </div>
             <span id="board-count-text" class="board-count-text">4/18格</span>
           </div>
-        </div>
-
-        <div id="synergy-bar" class="synergy-bar" data-testid="synergy-bar">
-          <span class="syn-hint-pill">星标：冰+火</span>
-          <span class="syn-hint-pill">星标：盾+箭</span>
-        </div>
-
-        <div class="slot-machine-row" data-testid="slot-machine">
-          <div class="slot-cabinet">
-            <div class="slot-marquee" id="slot-marquee" data-testid="slot-marquee">
-              <span class="marquee-badge is-single" data-match="single">单抽:中格</span>
-              <span class="marquee-badge is-pair" data-match="pair">2连:锁兵</span>
-              <span class="marquee-badge is-jackpot" data-match="jackpot">3连:+1星</span>
-            </div>
-            <div class="slot-reels-box">
-              <div class="slot-reel" id="slot-reel-0" data-testid="slot-reel-0"><span class="reel-q">?</span></div>
-              <div class="slot-reel" id="slot-reel-1" data-testid="slot-reel-1"><span class="reel-q">?</span></div>
-              <div class="slot-reel" id="slot-reel-2" data-testid="slot-reel-2"><span class="reel-q">?</span></div>
-            </div>
-            <div id="slot-result-label" class="slot-result-label" data-testid="slot-result-label"></div>
+          <div id="synergy-bar" class="synergy-bar" data-testid="synergy-bar">
+            <span class="syn-hint-pill">星标：冰+火</span>
+            <span class="syn-hint-pill">星标：盾+箭</span>
           </div>
-          <button id="btn-summon" class="lever-btn" data-testid="btn-summon" type="button" aria-label="拉杆抽签">
+        </div>
+
+        <!-- 可收折「暂存收纳袋」4格半透明托盘 -->
+        <div id="pouch-drawer" class="pouch-drawer hidden" data-testid="pouch-drawer" role="dialog" aria-label="暂存收纳袋">
+          <div class="pouch-drawer-head">
+            <span>暂存收纳袋 · 拖入背包或袋内2合1</span>
+            <button id="btn-pouch-close" class="pouch-close-btn" data-testid="btn-pouch-close" type="button" aria-label="收起暂存袋">×</button>
+          </div>
+          <div id="draw-slots" class="draw-slots" aria-label="暂存备战槽"></div>
+        </div>
+
+        <!-- 常驻单排极薄操作底座（4大模块横向一体） -->
+        <div class="direct-dock-row">
+          <!-- 1) 最左：领主环形经验头像 + 等级 + 当前城墙微章 -->
+          <button id="lord-strip" class="lord-mini-cluster" data-testid="lord-strip" type="button" title="点击查看领主天赋与羁绊详情">
+            <div id="lord-mini-ring" class="lord-mini-ring">
+              <img src="assets/items/lord_guardian.png" alt="领主" class="lord-mini-avatar" />
+              <span id="lord-lv-badge" class="lord-lv-badge">Lv.1</span>
+            </div>
+            <div class="lord-mini-meta">
+              <span id="lord-wall-chip" class="lord-wall-chip is-frost">冰墙</span>
+              <span id="lord-spots-chip" class="lord-spots-chip">4/18格</span>
+            </div>
+          </button>
+
+          <!-- 2) 中左：待落位发光直拖出兵球（index 0） -->
+          <div id="direct-drop-wrap" class="direct-drop-wrap">
+            <div id="direct-drop-slot" class="draw-slot direct-drop-orb" data-draw-index="0" data-testid="draw-slot-0" aria-label="待落位出兵球">
+              <span class="direct-empty-hint">待落位</span>
+            </div>
+            <span id="direct-orb-pill" class="direct-orb-pill hidden">待落位</span>
+          </div>
+
+          <!-- 3) 中右：可收折「暂存袋 (x/4)」收纳钮 -->
+          <button id="btn-pouch-toggle" class="pouch-toggle-btn" data-testid="btn-pouch-toggle" type="button" aria-label="展开或收起暂存袋">
+            <img src="assets/icons/pouch.svg" alt="暂存" class="pouch-btn-ico" />
+            <div class="pouch-btn-txt">
+              <span class="pouch-btn-name">暂存</span>
+              <span id="pouch-count-badge" class="pouch-count-badge" data-testid="pouch-count-badge">0/4</span>
+            </div>
+            <span id="pouch-merge-dot" class="pouch-merge-dot hidden"></span>
+          </button>
+
+          <!-- 4) 最右：单圆球天青浪花暖橙拉杆 -->
+          <button id="btn-summon" class="lever-btn compact-lever-btn" data-testid="btn-summon" type="button" aria-label="拉杆抽兵">
             <div class="lever-arm-track">
               <div class="lever-shaft"></div>
               <div class="lever-knob"></div>
             </div>
             <div class="lever-base">
-              <span class="lever-label">拉杆</span>
+              <span class="lever-label">抽兵</span>
               <span class="summon-cost">
                 <img src="assets/icons/coin.svg" alt="银币" class="tiny-coin" />
                 <strong id="summon-cost-val">40</strong>
@@ -228,9 +277,6 @@
             <div id="pity-pips" class="pity-pips" title="保底出输出进度"></div>
           </button>
         </div>
-
-        <div id="merge-drag-hint" class="merge-drag-hint hidden" data-testid="merge-drag-hint">同种同星，升星后兵种随机</div>
-        <div id="draw-slots" class="draw-slots" aria-label="暂存备战槽"></div>
       </footer>
 
       <!-- 拖拽时的跟随虚影 -->
@@ -577,6 +623,6 @@
   </div>
 
   <!-- 开发者测试桥、调参面板与试玩随手记（打包发布时自动剥离） -->
-  <script type="module" src="src/main.js?v=1.6.2"></script>
+  <script type="module" src="src/main.js?v=1.7.0r2"></script>
 </body>
 </html>

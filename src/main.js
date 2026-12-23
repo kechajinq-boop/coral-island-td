@@ -73,12 +73,17 @@ const DOM = {
   figuresGrid: document.getElementById("figures-grid"),
   btnFiguresPlay: document.getElementById("btn-figures-play"),
   lordStrip: document.getElementById("lord-strip"),
+  lordMiniRing: document.getElementById("lord-mini-ring"),
   lordLvBadge: document.getElementById("lord-lv-badge"),
+  lordWallChip: document.getElementById("lord-wall-chip"),
+  lordSpotsChip: document.getElementById("lord-spots-chip"),
+  lordDetailPop: document.getElementById("lord-detail-pop"),
   twoStarBadge: document.getElementById("two-star-badge"),
   lordBuffLive: document.getElementById("lord-buff-live"),
   xpFill: document.getElementById("xp-fill"),
   boardCountText: document.getElementById("board-count-text"),
   synergyBar: document.getElementById("synergy-bar"),
+  miniSpinnerPop: document.getElementById("mini-spinner-pop"),
   slotReels: [
     document.getElementById("slot-reel-0"),
     document.getElementById("slot-reel-1"),
@@ -87,6 +92,16 @@ const DOM = {
   btnSummon: document.getElementById("btn-summon"),
   summonCostVal: document.getElementById("summon-cost-val"),
   pityPips: document.getElementById("pity-pips"),
+  directDropSlot: document.getElementById("direct-drop-slot"),
+  directOrbPill: document.getElementById("direct-orb-pill"),
+  directQuickActions: document.getElementById("direct-quick-actions"),
+  btnDirectToPouch: document.getElementById("btn-direct-to-pouch"),
+  btnDirectSell: document.getElementById("btn-direct-sell"),
+  btnPouchToggle: document.getElementById("btn-pouch-toggle"),
+  pouchCountBadge: document.getElementById("pouch-count-badge"),
+  pouchMergeDot: document.getElementById("pouch-merge-dot"),
+  pouchDrawer: document.getElementById("pouch-drawer"),
+  btnPouchClose: document.getElementById("btn-pouch-close"),
   drawSlots: document.getElementById("draw-slots"),
   bottomTray: document.getElementById("bottom-tray"),
   dragGhost: document.getElementById("drag-ghost"),
@@ -253,7 +268,7 @@ const state = {
   mineSelectedSlot: 0,
   frostStripTimer: 1.5,
   frostStripActive: 2.4,
-  frostDepthVisual: 3.2,
+  frostDepthVisual: 3.6,
   wallFreezeSweep: 0,
   wallLinkPulses: [],
   pendingWallShowcase: false,
@@ -273,8 +288,11 @@ const state = {
   summonCount: 0,
   pityCount: 0,
   slotSpin: null, // { elapsed, duration, reels, finalTowerId, finalLevel, matchType, cost, drawIdx, tickClock }
+  miniSpinnerHoldTimer: 0,
   lastReelShown: [null, null, null],
-  drawTray: [null, null, null, null],
+  drawTray: [null, null, null, null, null], // [0]=待落位直拖球, [1..4]=可收折暂存袋4格
+  pouchOpen: false,
+  lordDetailOpen: false,
   justLandedDrawIdx: -1,
   justLandedTimer: 0,
   justMergedDrawIdx: -1,
@@ -743,12 +761,12 @@ function getTwoStarChance() {
 const WALL_UPGRADE_COSTS = [8, 12, 18, 26, 36];
 const WALL_TIER_THRESHOLDS = [0, 1, 2, 4, 6, 9];
 const WALL_TIER_CONFIGS = [
-  { tier: 0, frostName: "基础", reefName: "基础", iceCount: 2, iceCd: 3.2, frostDepth: 3.2, frostSlow: 0.24, frostVuln: 0, shatterR: 0, sandDepth: 3.2, sandArmorShred: 0.25, sandSlow: 0.10, sandVuln: 0, shieldRegenCd: 0, pulseCd: 5.0, critAssistCd: 99, spikeCount: 7, merlonCount: 7 },
-  { tier: 1, frostName: "启霜", reefName: "盾垒", iceCount: 4, iceCd: 2.8, frostDepth: 4.2, frostSlow: 0.30, frostVuln: 0.14, shatterR: 0, sandDepth: 4.0, sandArmorShred: 0.35, sandSlow: 0.14, sandVuln: 0.08, shieldRegenCd: 6.0, pulseCd: 4.4, critAssistCd: 0.65, spikeCount: 11, merlonCount: 9 },
-  { tier: 2, frostName: "霜域", reefName: "流沙", iceCount: 6, iceCd: 2.4, frostDepth: 5.0, frostSlow: 0.35, frostVuln: 0.18, shatterR: 1.65, sandDepth: 4.7, sandArmorShred: 0.48, sandSlow: 0.18, sandVuln: 0.12, shieldRegenCd: 5.2, pulseCd: 3.9, critAssistCd: 0.50, spikeCount: 13, merlonCount: 9 },
-  { tier: 3, frostName: "冰幕", reefName: "震地", iceCount: 8, iceCd: 2.1, frostDepth: 5.7, frostSlow: 0.40, frostVuln: 0.24, shatterR: 1.85, sandDepth: 5.3, sandArmorShred: 0.60, sandSlow: 0.22, sandVuln: 0.16, shieldRegenCd: 4.4, pulseCd: 3.4, critAssistCd: 0.38, spikeCount: 13, merlonCount: 11 },
-  { tier: 4, frostName: "极寒", reefName: "壁垒", iceCount: 10, iceCd: 1.85, frostDepth: 6.2, frostSlow: 0.45, frostVuln: 0.28, shatterR: 2.05, sandDepth: 5.8, sandArmorShred: 0.72, sandSlow: 0.26, sandVuln: 0.20, shieldRegenCd: 3.8, pulseCd: 3.0, critAssistCd: 0.28, spikeCount: 15, merlonCount: 11 },
-  { tier: 5, frostName: "天灾", reefName: "海皇", iceCount: 12, iceCd: 1.65, frostDepth: 6.5, frostSlow: 0.50, frostVuln: 0.34, shatterR: 2.25, sandDepth: 6.2, sandArmorShred: 0.85, sandSlow: 0.32, sandVuln: 0.24, shieldRegenCd: 3.2, pulseCd: 2.6, critAssistCd: 0.20, spikeCount: 15, merlonCount: 11 },
+  { tier: 0, frostName: "基础", reefName: "基础", iceCount: 2, iceCd: 3.2, frostDepth: 3.6, frostSlow: 0.24, frostVuln: 0, shatterR: 0, sandDepth: 3.6, sandArmorShred: 0.25, sandSlow: 0.10, sandVuln: 0, shieldRegenCd: 0, pulseCd: 5.0, critAssistCd: 99, spikeCount: 7, merlonCount: 7 },
+  { tier: 1, frostName: "启霜", reefName: "盾垒", iceCount: 4, iceCd: 2.8, frostDepth: 4.5, frostSlow: 0.30, frostVuln: 0.14, shatterR: 0, sandDepth: 4.4, sandArmorShred: 0.35, sandSlow: 0.14, sandVuln: 0.08, shieldRegenCd: 6.0, pulseCd: 4.4, critAssistCd: 0.65, spikeCount: 11, merlonCount: 9 },
+  { tier: 2, frostName: "霜域", reefName: "流沙", iceCount: 6, iceCd: 2.4, frostDepth: 5.4, frostSlow: 0.35, frostVuln: 0.18, shatterR: 1.65, sandDepth: 5.1, sandArmorShred: 0.48, sandSlow: 0.18, sandVuln: 0.12, shieldRegenCd: 5.2, pulseCd: 3.9, critAssistCd: 0.50, spikeCount: 13, merlonCount: 9 },
+  { tier: 3, frostName: "冰幕", reefName: "震地", iceCount: 8, iceCd: 2.1, frostDepth: 6.1, frostSlow: 0.40, frostVuln: 0.24, shatterR: 1.85, sandDepth: 5.7, sandArmorShred: 0.60, sandSlow: 0.22, sandVuln: 0.16, shieldRegenCd: 4.4, pulseCd: 3.4, critAssistCd: 0.38, spikeCount: 13, merlonCount: 11 },
+  { tier: 4, frostName: "极寒", reefName: "壁垒", iceCount: 10, iceCd: 1.85, frostDepth: 6.6, frostSlow: 0.45, frostVuln: 0.28, shatterR: 2.05, sandDepth: 6.2, sandArmorShred: 0.72, sandSlow: 0.26, sandVuln: 0.20, shieldRegenCd: 3.8, pulseCd: 3.0, critAssistCd: 0.28, spikeCount: 15, merlonCount: 11 },
+  { tier: 5, frostName: "天灾", reefName: "海皇", iceCount: 12, iceCd: 1.65, frostDepth: 7.0, frostSlow: 0.50, frostVuln: 0.34, shatterR: 2.25, sandDepth: 6.6, sandArmorShred: 0.85, sandSlow: 0.32, sandVuln: 0.24, shieldRegenCd: 3.2, pulseCd: 2.6, critAssistCd: 0.20, spikeCount: 15, merlonCount: 11 },
 ];
 
 function getWallTierInfo(energy) {
@@ -1436,7 +1454,7 @@ function resetGame(opts = {}) {
   state.wallShield = getActiveWallId() === "reef" ? 1 : 0;
   state.frostStripTimer = 3.8;
   state.frostStripActive = 2.4;
-  state.frostDepthVisual = 3.2;
+  state.frostDepthVisual = 3.6;
   state.wallFreezeSweep = 0;
   state.wallLinkPulses = [];
   state.pendingWallShowcase = false;
@@ -1466,12 +1484,19 @@ function resetGame(opts = {}) {
   state.summonCount = 0;
   state.pityCount = 0;
   state.slotSpin = null;
+  state.miniSpinnerHoldTimer = 0;
   state.lastReelShown = [null, null, null];
-  state.drawTray = [null, null, null, null];
+  state.drawTray = [null, null, null, null, null];
+  state.pouchOpen = false;
+  state.lordDetailOpen = false;
   state.selectedDrawIdx = null;
   state.hoverCell = null;
   state.placedUnits = [];
   state.selectedUnitUid = null;
+  if (DOM.miniSpinnerPop) DOM.miniSpinnerPop.classList.add("hidden");
+  if (DOM.pouchDrawer) DOM.pouchDrawer.classList.add("hidden");
+  if (DOM.lordDetailPop) DOM.lordDetailPop.classList.add("hidden");
+  if (DOM.directQuickActions) DOM.directQuickActions.classList.add("hidden");
 
   const initialList = lvl.initial_unlocked_spots || config.map.initial_unlocked_spots || ["sp_0_2", "sp_0_3", "sp_1_2", "sp_1_3"];
   const initialUnlocked = new Set(initialList);
@@ -1647,6 +1672,7 @@ function pickOpeningLordBuff(idx) {
   }
   DOM.lordPickModal.classList.add("hidden");
   if (DOM.bottomTray) DOM.bottomTray.classList.remove("hidden");
+  updateCanvasSize();
   state.phase = "PREP";
   state.waitingFirstUnit = state.currentLevelId === 1;
   state.prepTimer = getTuningVal("wave_prep_sec", config.economy.wave_prep_sec);
@@ -3061,11 +3087,21 @@ function startSlotMachineSpin(instant = false) {
   }
   if (state.slotSpin) return false;
 
-  const emptyIdx = state.drawTray.findIndex((s) => s === null);
-  if (emptyIdx === -1) {
-    showToast("暂存槽 4 格已满，先拖入背包或 2 合 1 升星");
-    return false;
+  // 若当前「待落位球(0)」已有兵，则自动顺延推入「暂存袋(1..4)」继续连抽
+  if (state.drawTray[0] !== null) {
+    const emptyPouchIdx = state.drawTray.findIndex((s, i) => i >= 1 && s === null);
+    if (emptyPouchIdx === -1) {
+      showToast("待落位与暂存袋已满（共5格），先拖入背包或 2 合 1 升星");
+      return false;
+    }
+    state.drawTray[emptyPouchIdx] = state.drawTray[0];
+    state.drawTray[0] = null;
+    state.justLandedDrawIdx = emptyPouchIdx;
+    state.justLandedTimer = 0.45;
+    if (state.selectedDrawIdx === 0) state.selectedDrawIdx = null;
+    renderDrawTray();
   }
+
   const cost = getSummonCost();
   if (state.gold < cost) {
     showToast(`银币还差 ${cost - state.gold}，击杀海怪积累`);
@@ -3108,18 +3144,26 @@ function startSlotMachineSpin(instant = false) {
 
   state.slotSpin = {
     elapsed: 0,
-    duration: 0.66,
+    duration: 0.48,
     reels: [r0, r1, r2],
-    stopTimes: [0.24, 0.45, 0.66],
+    stopTimes: [0.16, 0.32, 0.48],
     stopped: [false, false, false],
     finalTowerId,
     finalLevel: level,
     matchType,
     winIdx,
     cost,
-    drawIdx: emptyIdx,
+    drawIdx: 0,
     tickClock: 0,
   };
+  state.miniSpinnerHoldTimer = 0;
+  if (DOM.miniSpinnerPop && !instant) {
+    state.lordDetailOpen = false;
+    state.pouchOpen = false;
+    DOM.lordDetailPop?.classList.add("hidden");
+    DOM.pouchDrawer?.classList.add("hidden");
+    DOM.miniSpinnerPop.classList.remove("hidden");
+  }
 
   sound.playSummon();
   DOM.btnSummon.classList.add("pulled");
@@ -3139,7 +3183,7 @@ function advanceSlotSpin(dt) {
   sp.elapsed += dt;
   sp.tickClock += dt;
 
-  const shouldStep = sp.tickClock >= 0.06;
+  const shouldStep = sp.tickClock >= 0.055;
   if (shouldStep) {
     sp.tickClock = 0;
     sound.playSlotTick();
@@ -3167,7 +3211,13 @@ function advanceSlotSpin(dt) {
         : i === 1;
       renderReelCell(i, sp.reels[i], isWin ? "winner" : "dimmed");
     }
-    state.drawTray[sp.drawIdx] = createDrawUnitData(sp.finalTowerId, sp.finalLevel, sp.cost);
+    state.drawTray[0] = createDrawUnitData(sp.finalTowerId, sp.finalLevel, sp.cost);
+    state.justLandedDrawIdx = 0;
+    state.justLandedTimer = 0.65;
+    state.miniSpinnerHoldTimer = sp.elapsed >= 0.99 ? 0 : 1.1;
+    if (state.miniSpinnerHoldTimer <= 0 && DOM.miniSpinnerPop) {
+      DOM.miniSpinnerPop.classList.add("hidden");
+    }
     const wonDef = getTowerDef(sp.finalTowerId);
     const matchLabel = sp.matchType === "jackpot" ? "3连升星" : sp.matchType === "pair" ? "2连锁定" : "中格抽中";
     state.lastSlotMatchType = sp.matchType;
@@ -3319,6 +3369,13 @@ function deployDrawToCell(drawIdx, hitR, hitC) {
   if (targetUnit && targetUnit.tower_id === unit.tower_id && targetUnit.level === unit.level && targetUnit.level < 4) {
     resolveRandomEvolveOnBoard(targetUnit, unit, targetUnit.anchorR, targetUnit.anchorC, drawIdx);
     state.selectedDrawIdx = null;
+    if (drawIdx >= 1) {
+      state.pouchOpen = false;
+      DOM.pouchDrawer?.classList.add("hidden");
+    } else {
+      state.miniSpinnerHoldTimer = 0;
+      DOM.miniSpinnerPop?.classList.add("hidden");
+    }
     syncHud();
     renderDrawTray();
     return true;
@@ -3328,7 +3385,6 @@ function deployDrawToCell(drawIdx, hitR, hitC) {
   if (targetUnit) {
     const swapSnap = smartAnchorForDrop(unit.w, unit.h, hitR, hitC, targetUnit.uid);
     if (swapSnap.valid) {
-      const oldDef = getTowerDef(targetUnit.tower_id);
       state.drawTray[drawIdx] = {
         uid: targetUnit.uid,
         tower_id: targetUnit.tower_id,
@@ -3359,6 +3415,13 @@ function deployDrawToCell(drawIdx, hitR, hitC) {
       syncCellOccupancy();
       checkWallLinkTransitionFeedback();
       state.selectedDrawIdx = null;
+      if (drawIdx >= 1) {
+        state.pouchOpen = false;
+        DOM.pouchDrawer?.classList.add("hidden");
+      } else {
+        state.miniSpinnerHoldTimer = 0;
+        DOM.miniSpinnerPop?.classList.add("hidden");
+      }
       sound.playPlace();
       markOnboardingProgress();
       syncHud();
@@ -3399,6 +3462,13 @@ function deployDrawToCell(drawIdx, hitR, hitC) {
   checkWallLinkTransitionFeedback();
   state.drawTray[drawIdx] = null;
   state.selectedDrawIdx = null;
+  if (drawIdx >= 1) {
+    state.pouchOpen = false;
+    DOM.pouchDrawer?.classList.add("hidden");
+  } else {
+    state.miniSpinnerHoldTimer = 0;
+    DOM.miniSpinnerPop?.classList.add("hidden");
+  }
   state.waitingFirstUnit = false;
   sound.playPlace();
   markOnboardingProgress();
@@ -3479,9 +3549,10 @@ function moveOrMergeBoardUnit(fromUid, hitR, hitC) {
 function stashPlacedUnitToTray(uid) {
   const unit = findPlacedUnitByUid(uid);
   if (!unit) return false;
-  const emptyIdx = state.drawTray.findIndex((s) => s === null);
+  let emptyIdx = state.drawTray.findIndex((s, i) => i >= 1 && s === null);
+  if (emptyIdx === -1 && state.drawTray[0] === null) emptyIdx = 0;
   if (emptyIdx === -1) {
-    showToast("暂存槽已满，先清理 1 格再来调整背包");
+    showToast("暂存袋与待落位已满，先合并或回收后再调整");
     return false;
   }
   state.drawTray[emptyIdx] = {
@@ -3496,7 +3567,43 @@ function stashPlacedUnitToTray(uid) {
   syncCellOccupancy();
   checkWallLinkTransitionFeedback();
   closeSpotPopover();
+  state.justLandedDrawIdx = emptyIdx;
+  state.justLandedTimer = 0.55;
   sound.playPlace();
+  syncHud();
+  renderDrawTray();
+  return true;
+}
+
+function stashDirectToPouch() {
+  const unit = state.drawTray[0];
+  if (!unit) return false;
+  const emptyPouchIdx = state.drawTray.findIndex((s, i) => i >= 1 && s === null);
+  if (emptyPouchIdx === -1) {
+    showToast("暂存袋 4 格已满，先展开合成或上阵");
+    return false;
+  }
+  state.drawTray[emptyPouchIdx] = unit;
+  state.drawTray[0] = null;
+  state.selectedDrawIdx = null;
+  state.justLandedDrawIdx = emptyPouchIdx;
+  state.justLandedTimer = 0.55;
+  sound.playPlace();
+  syncHud();
+  renderDrawTray();
+  return true;
+}
+
+function sellDrawUnit(drawIdx) {
+  const unit = state.drawTray[drawIdx];
+  if (!unit) return false;
+  const ratio = getTuningVal("sell_refund_ratio", config.economy.sell_refund_ratio);
+  const refund = Math.floor((unit.invested || 30) * ratio);
+  state.gold += refund;
+  state.drawTray[drawIdx] = null;
+  if (state.selectedDrawIdx === drawIdx) state.selectedDrawIdx = null;
+  sound.playCoin();
+  showToast(`已回收 ${getTowerDef(unit.tower_id)?.name || "兵种"}，返还 ${refund} 银币`);
   syncHud();
   renderDrawTray();
   return true;
@@ -3872,6 +3979,12 @@ function stepFixed(dt) {
       renderDrawTray();
     }
   }
+  if (state.miniSpinnerHoldTimer > 0 && !state.slotSpin) {
+    state.miniSpinnerHoldTimer = Math.max(0, state.miniSpinnerHoldTimer - dt);
+    if (state.miniSpinnerHoldTimer <= 0 && DOM.miniSpinnerPop) {
+      DOM.miniSpinnerPop.classList.add("hidden");
+    }
+  }
   if (state.activeToast || state.toastQueue.length > 0) renderToasts();
   if (state.frostBurstCd > 0) state.frostBurstCd = Math.max(0, state.frostBurstCd - dt);
   if (state.wallAssistCd > 0) state.wallAssistCd = Math.max(0, state.wallAssistCd - dt);
@@ -4040,7 +4153,7 @@ function stepFixed(dt) {
         }
       }
     }
-    const pulseNearY = Math.max(3.6, wallY - Math.min(5.0, (wCfg.sandDepth || 3.2) * 0.85));
+    const pulseNearY = Math.max(3.4, wallY - Math.min(5.6, (wCfg.sandDepth || 3.6) * 0.85));
     if (state.wallShield > 0 && state.enemies.some((e) => e.y >= pulseNearY)) {
       state.reefPulseTimer -= dt;
       if (state.reefPulseTimer <= 0) {
@@ -5622,34 +5735,49 @@ function syncHud() {
   DOM.btnMute.classList.toggle("muted", sound.muted);
 
   const b = getLordBuffNumbers();
-  DOM.lordLvBadge.textContent = `Lv.${state.lordLevel}`;
-  DOM.twoStarBadge.textContent = `2星 ${Math.round(getTwoStarChance() * 100)}%`;
-  DOM.lordBuffLive.textContent = b.shortTag || b.name;
-
+  const bpCtx = computeBackpackContext();
   const unlockedCount = state.spots.filter((s) => s.unlocked).length;
   const xpNeed = getXpNeededForLevel(state.lordLevel);
-  DOM.xpFill.style.width = `${Math.min(100, (state.xp / Math.max(1, xpNeed)) * 100)}%`;
-  DOM.boardCountText.textContent = `已解锁 ${unlockedCount}/18`;
+  const xpPct = Math.min(100, Math.round((state.xp / Math.max(1, xpNeed)) * 100));
 
-  const bpCtx = computeBackpackContext();
-  DOM.synergyBar.innerHTML = "";
-  if (bpCtx.chips.length === 0) {
-    DOM.synergyBar.innerHTML = `<span class="syn-hint-pill"><img src="assets/icons/frost.svg" alt="" class="syn-ico" />星标：冰+火</span><span class="syn-hint-pill"><img src="assets/icons/shield.svg" alt="" class="syn-ico" />星标：盾+箭</span>`;
-  } else {
-    for (const ch of bpCtx.chips) {
-      const span = document.createElement("span");
-      const clsKey = ch.cls === "star" ? "shield" : ch.cls;
-      const chipIcon =
-        ch.cls === "combo"
-          ? "assets/icons/star.svg"
-          : ch.cls === "star"
-          ? "assets/icons/star.svg"
-          : FACTION_META[ch.cls]?.icon || "assets/icons/shield.svg";
-      span.className = `syn-chip ${clsKey}`;
-      span.innerHTML = `<img src="${chipIcon}" alt="" class="syn-ico" /><span>${ch.text}</span>`;
-      DOM.synergyBar.appendChild(span);
+  if (DOM.lordMiniRing) DOM.lordMiniRing.style.setProperty("--xp-pct", `${xpPct}%`);
+  if (DOM.lordLvBadge) DOM.lordLvBadge.textContent = `Lv.${state.lordLevel}`;
+  if (DOM.lordWallChip) {
+    const isFrostWall = bpCtx.wallId === "frost";
+    DOM.lordWallChip.textContent = `${isFrostWall ? "冰墙" : "礁岩"} ${bpCtx.wallTier || 0}阶`;
+    DOM.lordWallChip.classList.toggle("is-frost", isFrostWall);
+    DOM.lordWallChip.classList.toggle("is-reef", !isFrostWall);
+  }
+  if (DOM.lordSpotsChip) DOM.lordSpotsChip.textContent = `${unlockedCount}/18格`;
+  if (DOM.twoStarBadge) DOM.twoStarBadge.textContent = `2星 ${Math.round(getTwoStarChance() * 100)}%`;
+  if (DOM.lordBuffLive) DOM.lordBuffLive.textContent = b.shortTag || b.name;
+  if (DOM.xpFill) DOM.xpFill.style.width = `${xpPct}%`;
+  if (DOM.boardCountText) DOM.boardCountText.textContent = `已解锁 ${unlockedCount}/18`;
+
+  if (DOM.synergyBar) {
+    DOM.synergyBar.innerHTML = "";
+    if (bpCtx.chips.length === 0) {
+      DOM.synergyBar.innerHTML = `<span class="syn-hint-pill"><img src="assets/icons/frost.svg" alt="" class="syn-ico" />星标：冰+火</span><span class="syn-hint-pill"><img src="assets/icons/shield.svg" alt="" class="syn-ico" />星标：盾+箭</span>`;
+    } else {
+      for (const ch of bpCtx.chips) {
+        const span = document.createElement("span");
+        const clsKey = ch.cls === "star" ? "shield" : ch.cls;
+        const chipIcon =
+          ch.cls === "combo"
+            ? "assets/icons/star.svg"
+            : ch.cls === "star"
+            ? "assets/icons/star.svg"
+            : FACTION_META[ch.cls]?.icon || "assets/icons/shield.svg";
+        span.className = `syn-chip ${clsKey}`;
+        span.innerHTML = `<img src="${chipIcon}" alt="" class="syn-ico" /><span>${ch.text}</span>`;
+        DOM.synergyBar.appendChild(span);
+      }
     }
   }
+
+  const pouchUnits = state.drawTray.slice(1).filter(Boolean);
+  if (DOM.pouchCountBadge) DOM.pouchCountBadge.textContent = `${pouchUnits.length}/4`;
+  if (DOM.btnPouchToggle) DOM.btnPouchToggle.classList.toggle("is-open", Boolean(state.pouchOpen));
 
   const cost = getSummonCost();
   DOM.summonCostVal.textContent = String(cost);
@@ -5751,8 +5879,14 @@ function getMergeHighlightInfo() {
 
 function syncMergeDragHint() {
   if (!DOM.mergeDragHint) return;
+  const dockPopupOpen = Boolean(
+    (DOM.directQuickActions && !DOM.directQuickActions.classList.contains("hidden")) ||
+    (DOM.pouchDrawer && !DOM.pouchDrawer.classList.contains("hidden")) ||
+    (DOM.lordDetailPop && !DOM.lordDetailPop.classList.contains("hidden")) ||
+    (DOM.miniSpinnerPop && !DOM.miniSpinnerPop.classList.contains("hidden"))
+  );
   const info = getMergeHighlightInfo();
-  if (!info.active) {
+  if (!info.active || dockPopupOpen) {
     DOM.mergeDragHint.classList.add("hidden");
     DOM.mergeDragHint.classList.remove("has-target");
     return;
@@ -5765,70 +5899,112 @@ function syncMergeDragHint() {
   DOM.mergeDragHint.classList.remove("hidden");
 }
 
-function renderDrawTray() {
-  DOM.drawSlots.innerHTML = "";
-  const hand = getActiveHandContext();
+function populateReserveSlotElement(el, unit, idx, hand, isDirectOrb = false) {
+  el.innerHTML = "";
+  const baseCls = isDirectOrb ? "draw-slot direct-drop-orb" : "draw-slot";
+  el.className = baseCls;
+  el.dataset.drawIndex = String(idx);
+  el.dataset.testid = `draw-slot-${idx}`;
+
   const selUnit = hand ? hand.unit : null;
-  state.drawTray.forEach((unit, idx) => {
-    const el = document.createElement("div");
-    el.className = "draw-slot";
-    el.dataset.drawIndex = String(idx);
-    el.dataset.testid = `draw-slot-${idx}`;
-
-    if (unit) {
-      el.classList.add("filled");
-      if (state.justLandedDrawIdx === idx && (state.justLandedTimer || 0) > 0) el.classList.add("just-landed");
-      if (state.justMergedDrawIdx === idx && (state.justMergedTimer || 0) > 0) el.classList.add("just-merged");
-      if (state.selectedDrawIdx === idx) el.classList.add("selected");
-      if (
-        hand &&
-        hand.source === "draw" &&
-        selUnit &&
-        idx !== hand.drawIdx &&
-        selUnit.tower_id === unit.tower_id &&
-        selUnit.level === unit.level &&
-        unit.level < 4
-      ) {
-        el.classList.add("merge-highlight");
-      }
-      const def = getTowerDef(unit.tower_id);
-      const tag = document.createElement("span");
-      tag.className = `draw-faction-tag ${def.faction}`;
-      const fInfo = FACTION_META[def.faction];
-      tag.innerHTML = fInfo?.icon
-        ? `<img src="${fInfo.icon}" alt="${fInfo.label}" class="draw-faction-ico" />`
-        : (fInfo?.label || "");
-      el.appendChild(tag);
-
-      const shp = document.createElement("span");
-      shp.className = "draw-shape-tag";
-      shp.textContent = def.shape_label;
-      el.appendChild(shp);
-
-      const img = document.createElement("img");
-      img.className = "draw-sprite";
-      img.src = `${def.sprite}?v=${ASSET_VER}`;
-      img.alt = def.name;
-      el.appendChild(img);
-
-      const stars = document.createElement("div");
-      stars.className = "draw-stars";
-      for (let s = 0; s < unit.level; s++) {
-        const stImg = document.createElement("img");
-        stImg.src = `assets/icons/star.svg?v=${ASSET_VER}`;
-        stImg.alt = "星";
-        stImg.className = "draw-star-img";
-        stars.appendChild(stImg);
-      }
-      el.appendChild(stars);
-    } else {
-      const span = document.createElement("span");
-      span.className = "draw-empty-hint";
-      span.textContent = "+";
-      el.appendChild(span);
+  if (unit) {
+    el.classList.add("filled");
+    if (state.justLandedDrawIdx === idx && (state.justLandedTimer || 0) > 0) el.classList.add("just-landed");
+    if (state.justMergedDrawIdx === idx && (state.justMergedTimer || 0) > 0) el.classList.add("just-merged");
+    if (state.selectedDrawIdx === idx) el.classList.add("selected");
+    if (
+      hand &&
+      hand.source === "draw" &&
+      selUnit &&
+      idx !== hand.drawIdx &&
+      selUnit.tower_id === unit.tower_id &&
+      selUnit.level === unit.level &&
+      unit.level < 4
+    ) {
+      el.classList.add("merge-highlight");
     }
-    DOM.drawSlots.appendChild(el);
-  });
+    const def = getTowerDef(unit.tower_id);
+    const tag = document.createElement("span");
+    tag.className = `draw-faction-tag ${def.faction}`;
+    const fInfo = FACTION_META[def.faction];
+    tag.innerHTML = fInfo?.icon
+      ? `<img src="${fInfo.icon}" alt="${fInfo.label}" class="draw-faction-ico" />`
+      : (fInfo?.label || "");
+    el.appendChild(tag);
+
+    const shp = document.createElement("span");
+    shp.className = "draw-shape-tag";
+    shp.textContent = def.shape_label;
+    el.appendChild(shp);
+
+    const img = document.createElement("img");
+    img.className = "draw-sprite";
+    img.src = `${def.sprite}?v=${ASSET_VER}`;
+    img.alt = def.name;
+    el.appendChild(img);
+
+    const stars = document.createElement("div");
+    stars.className = "draw-stars";
+    for (let s = 0; s < unit.level; s++) {
+      const stImg = document.createElement("img");
+      stImg.src = `assets/icons/star.svg?v=${ASSET_VER}`;
+      stImg.alt = "星";
+      stImg.className = "draw-star-img";
+      stars.appendChild(stImg);
+    }
+    el.appendChild(stars);
+  } else {
+    const span = document.createElement("span");
+    span.className = isDirectOrb ? "direct-empty-hint" : "draw-empty-hint";
+    span.textContent = isDirectOrb ? "待落位" : "+";
+    el.appendChild(span);
+  }
+}
+
+function renderDrawTray() {
+  const hand = getActiveHandContext();
+  const directUnit = state.drawTray[0];
+  if (DOM.directDropSlot) {
+    populateReserveSlotElement(DOM.directDropSlot, directUnit, 0, hand, true);
+  }
+  if (DOM.directOrbPill) {
+    DOM.directOrbPill.classList.toggle("hidden", !directUnit);
+  }
+  if (DOM.directQuickActions) {
+    const showQa = Boolean(state.selectedDrawIdx === 0 && directUnit && !(state.drag && state.drag.active));
+    DOM.directQuickActions.classList.toggle("hidden", !showQa);
+    if (showQa) {
+      const pouchHasSpace = state.drawTray.slice(1).some((s) => s === null);
+      if (DOM.btnDirectToPouch) DOM.btnDirectToPouch.disabled = !pouchHasSpace;
+      if (DOM.btnDirectSell) {
+        const ratio = getTuningVal("sell_refund_ratio", config.economy.sell_refund_ratio);
+        const refund = Math.floor((directUnit.invested || 30) * ratio);
+        DOM.btnDirectSell.textContent = `回收 +${refund}`;
+      }
+    }
+  }
+
+  if (DOM.drawSlots) {
+    DOM.drawSlots.innerHTML = "";
+    for (let idx = 1; idx < state.drawTray.length; idx++) {
+      const el = document.createElement("div");
+      populateReserveSlotElement(el, state.drawTray[idx], idx, hand, false);
+      DOM.drawSlots.appendChild(el);
+    }
+  }
+
+  const pouchUnits = state.drawTray.slice(1).filter(Boolean);
+  if (DOM.pouchCountBadge) DOM.pouchCountBadge.textContent = `${pouchUnits.length}/4`;
+  if (DOM.pouchMergeDot) {
+    const allCompare = [...state.placedUnits, ...state.drawTray.filter(Boolean)];
+    const hasPouchMerge = pouchUnits.some((pu) =>
+      pu.level < 4 && allCompare.some((other) => other !== pu && other.tower_id === pu.tower_id && other.level === pu.level)
+    );
+    DOM.pouchMergeDot.classList.toggle("hidden", !hasPouchMerge);
+  }
+  if (DOM.btnPouchToggle) {
+    DOM.btnPouchToggle.classList.toggle("is-drop-ready", Boolean(state.drag && state.drag.active));
+  }
   syncMergeDragHint();
 }
 
@@ -5886,15 +6062,15 @@ function drawSnowflakeRing(cx, cy, radius, color, alpha) {
 
 function getBackpackMetrics() {
   const { bgW, bgH } = state.layout;
-  const stepX = (1.44 / config.map.cols) * bgW;
-  const stepY = (1.06 / config.map.rows) * bgH;
-  const cellW = Math.min(54, stepX - 5);
-  const cellH = Math.min(41, stepY - 5);
+  const stepX = (1.46 / config.map.cols) * bgW;
+  const stepY = (0.98 / config.map.rows) * bgH;
+  const cellW = Math.min(54, stepX - 4);
+  const cellH = Math.min(39, stepY - 4);
   return { stepX, stepY, cellW, cellH };
 }
 
 function render() {
-  const { width, height, dpr, bgX, bgY, bgW, bgH } = state.layout;
+  const { width, height, dpr, bgW, bgH } = state.layout;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
 
@@ -5906,16 +6082,31 @@ function render() {
 
   const activeLvl = getActiveLevelDef();
   const bg = sprites[activeLvl.bg_key] || sprites.bg_island;
-  if (bg && bg.naturalWidth) ctx.drawImage(bg, bgX, bgY, bgW, bgH);
-  else {
+  if (bg && bg.naturalWidth) {
+    // 分段重映射 720x1125 背景图：收窄顶部纯海水，将沙滩战区延展至城墙(y=9.95)，下部绿地紧接 6x3 背包
+    const sw = bg.naturalWidth;
+    const sh = bg.naturalHeight;
+    const ySurfDst = bgH * (2.15 / config.map.rows);
+    const yWallTopDst = bgH * (9.52 / config.map.rows);
+    const yWallBotDst = bgH * (10.42 / config.map.rows);
+    const sSurfTop = Math.round(sh * 0.145);
+    const sSurfBot = Math.round(sh * 0.33);
+    const sWallTop = Math.round(sh * 0.652);
+    const sWallBot = Math.round(sh * 0.756);
+
+    ctx.drawImage(bg, 0, sSurfTop, sw, sSurfBot - sSurfTop, 0, 0, bgW, ySurfDst);
+    ctx.drawImage(bg, 0, sSurfBot, sw, sWallTop - sSurfBot, 0, ySurfDst, bgW, yWallTopDst - ySurfDst);
+    ctx.drawImage(bg, 0, sWallTop, sw, sWallBot - sWallTop, 0, yWallTopDst, bgW, yWallBotDst - yWallTopDst);
+    ctx.drawImage(bg, 0, sWallBot, sw, sh - sWallBot, 0, yWallBotDst, bgW, bgH - yWallBotDst);
+  } else {
     ctx.fillStyle = "#268295";
     ctx.fillRect(0, 0, width, height);
   }
 
-  // 海面动态海浪亮线与浪花反光
+  // 海面动态海浪亮线与浪花反光（贴合顶部海浪区）
   const waveRgb = activeLvl.boss_aura === "magma" ? "253, 186, 116" : activeLvl.boss_aura === "abyss" ? "216, 180, 254" : activeLvl.boss_aura === "astral" ? "232, 121, 249" : activeLvl.boss_aura === "leviathan" ? "254, 240, 138" : activeLvl.boss_aura === "frost" ? "186, 230, 253" : activeLvl.boss_aura === "clockwork" ? "253, 224, 71" : activeLvl.boss_aura === "tidal" ? "165, 243, 252" : "255, 255, 255";
   for (let w = 0; w < 3; w++) {
-    const wy = 2.6 + w * 0.48 + Math.sin(state.animClock * 1.8 + w * 1.4) * 0.12;
+    const wy = 1.05 + w * 0.32 + Math.sin(state.animClock * 1.8 + w * 1.4) * 0.08;
     const wPt = gridToScreen(1.2, wy);
     const wEnd = gridToScreen(8.8, wy);
     ctx.save();
@@ -5923,7 +6114,7 @@ function render() {
     ctx.lineWidth = 2;
     ctx.beginPath();
     for (let x = wPt.x; x <= wEnd.x; x += 18) {
-      const oy = Math.sin((x * 0.05) + state.animClock * 2.5 + w) * 3;
+      const oy = Math.sin((x * 0.05) + state.animClock * 2.5 + w) * 2.5;
       if (x === wPt.x) ctx.moveTo(x, wPt.y + oy);
       else ctx.lineTo(x, wPt.y + oy);
     }
@@ -7721,9 +7912,11 @@ function findCellAtClient(clientX, clientY) {
 
 function findDrawIdxAtClient(clientX, clientY) {
   const el = document.elementFromPoint(clientX, clientY);
-  const slot = el ? el.closest(".draw-slot") : null;
-  if (!slot) return null;
-  return Number(slot.dataset.drawIndex);
+  if (!el) return null;
+  const slot = el.closest(".draw-slot");
+  if (slot && slot.dataset.drawIndex !== undefined) return Number(slot.dataset.drawIndex);
+  if (el.closest("#btn-pouch-toggle")) return "pouch_btn";
+  return null;
 }
 
 function toggleMinimalPause(forceState = null) {
@@ -7732,6 +7925,11 @@ function toggleMinimalPause(forceState = null) {
   if (state.paused) {
     sound.stopBossChargeScrape();
     closeSpotPopover();
+    state.pouchOpen = false;
+    state.lordDetailOpen = false;
+    DOM.pouchDrawer?.classList.add("hidden");
+    DOM.lordDetailPop?.classList.add("hidden");
+    DOM.directQuickActions?.classList.add("hidden");
   }
   DOM.pauseMiniBar.classList.toggle("hidden", !state.paused || state.helpOpen);
   syncHud();
@@ -7742,7 +7940,7 @@ function setupInputHandlers() {
   let suppressCanvasClick = false;
   window.addEventListener("pointerdown", () => sound.unlock(), { passive: true });
 
-  DOM.drawSlots.addEventListener("pointerdown", (ev) => {
+  const beginDrawPointerDown = (ev) => {
     const slot = ev.target.closest(".draw-slot");
     if (!slot) return;
     const idx = Number(slot.dataset.drawIndex);
@@ -7760,7 +7958,9 @@ function setupInputHandlers() {
       hoverCell: null,
       active: false,
     };
-  });
+  };
+  DOM.drawSlots.addEventListener("pointerdown", beginDrawPointerDown);
+  if (DOM.directDropSlot) DOM.directDropSlot.addEventListener("pointerdown", beginDrawPointerDown);
 
   DOM.canvas.addEventListener("pointerdown", (ev) => {
     closeSpotPopover();
@@ -7823,10 +8023,23 @@ function setupInputHandlers() {
       const targetDrawIdx = findDrawIdxAtClient(ev.clientX, ev.clientY);
       if (d.source === "draw") {
         if (targetCell) deployDrawToCell(d.drawIdx, targetCell.r, targetCell.c);
-        else if (targetDrawIdx !== null) mergeDrawSlots(d.drawIdx, targetDrawIdx);
+        else if (targetDrawIdx === "pouch_btn" && d.drawIdx === 0) stashDirectToPouch();
+        else if (typeof targetDrawIdx === "number") {
+          if (state.drawTray[targetDrawIdx] === null) {
+            state.drawTray[targetDrawIdx] = state.drawTray[d.drawIdx];
+            state.drawTray[d.drawIdx] = null;
+            state.selectedDrawIdx = null;
+            sound.playPlace();
+            syncHud();
+          } else {
+            mergeDrawSlots(d.drawIdx, targetDrawIdx);
+          }
+        }
       } else if (d.source === "board") {
         if (targetCell) moveOrMergeBoardUnit(d.unitUid, targetCell.r, targetCell.c);
-        else if (targetDrawIdx !== null && state.drawTray[targetDrawIdx] === null) stashPlacedUnitToTray(d.unitUid);
+        else if (targetDrawIdx === "pouch_btn" || (typeof targetDrawIdx === "number" && state.drawTray[targetDrawIdx] === null)) {
+          stashPlacedUnitToTray(d.unitUid);
+        }
       }
       renderDrawTray();
       return;
@@ -7838,6 +8051,8 @@ function setupInputHandlers() {
       }
       state.selectedDrawIdx = state.selectedDrawIdx === d.drawIdx ? null : d.drawIdx;
       closeSpotPopover();
+      state.lordDetailOpen = false;
+      DOM.lordDetailPop?.classList.add("hidden");
       renderDrawTray();
     } else if (d.source === "board") {
       suppressCanvasClick = true;
@@ -7859,11 +8074,18 @@ function setupInputHandlers() {
       suppressCanvasClick = false;
       return;
     }
+    state.lordDetailOpen = false;
+    DOM.lordDetailPop?.classList.add("hidden");
     const cell = findCellAtClient(ev.clientX, ev.clientY);
     if (!cell) {
       if (state.selectedDrawIdx !== null) {
         state.selectedDrawIdx = null;
         renderDrawTray();
+      }
+      if (state.pouchOpen) {
+        state.pouchOpen = false;
+        DOM.pouchDrawer?.classList.add("hidden");
+        syncHud();
       }
       closeSpotPopover();
       return;
@@ -7872,16 +8094,64 @@ function setupInputHandlers() {
       deployDrawToCell(state.selectedDrawIdx, cell.r, cell.c);
       return;
     }
+    if (state.pouchOpen) {
+      state.pouchOpen = false;
+      DOM.pouchDrawer?.classList.add("hidden");
+      syncHud();
+    }
     const unit = cell.unitUid ? findPlacedUnitByUid(cell.unitUid) : null;
     if (unit) openUnitPopover(unit);
   });
 
-  DOM.lordStrip.addEventListener("click", () => {
+  DOM.lordStrip.addEventListener("click", (ev) => {
+    ev.stopPropagation();
     sound.unlock();
-    const b = getLordBuffNumbers();
-    const pct = Math.round(getTwoStarChance() * 100);
-    showToast(`【${b.name} Lv.${state.lordLevel}】${b.detailText} · 2星率 ${pct}%`);
+    closeSpotPopover();
+    state.pouchOpen = false;
+    DOM.pouchDrawer?.classList.add("hidden");
+    state.lordDetailOpen = !state.lordDetailOpen;
+    DOM.lordDetailPop?.classList.toggle("hidden", !state.lordDetailOpen);
+    syncHud();
+    syncMergeDragHint();
   });
+
+  if (DOM.btnPouchToggle) {
+    DOM.btnPouchToggle.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      sound.unlock();
+      closeSpotPopover();
+      state.lordDetailOpen = false;
+      DOM.lordDetailPop?.classList.add("hidden");
+      state.pouchOpen = !state.pouchOpen;
+      DOM.pouchDrawer?.classList.toggle("hidden", !state.pouchOpen);
+      syncHud();
+      renderDrawTray();
+    });
+  }
+
+  if (DOM.btnPouchClose) {
+    DOM.btnPouchClose.addEventListener("click", () => {
+      sound.unlock();
+      state.pouchOpen = false;
+      DOM.pouchDrawer?.classList.add("hidden");
+      syncHud();
+      syncMergeDragHint();
+    });
+  }
+
+  if (DOM.btnDirectToPouch) {
+    DOM.btnDirectToPouch.addEventListener("click", () => {
+      sound.unlock();
+      stashDirectToPouch();
+    });
+  }
+
+  if (DOM.btnDirectSell) {
+    DOM.btnDirectSell.addEventListener("click", () => {
+      sound.unlock();
+      sellDrawUnit(0);
+    });
+  }
 
   if (DOM.btnRerollBuffs) {
     DOM.btnRerollBuffs.addEventListener("click", () => {
@@ -8264,10 +8534,10 @@ function updateCanvasSize() {
     width: w,
     height: h,
     dpr,
-    bgX: (w - bgW) / 2,
-    bgY: h - bgH,
-    bgW,
-    bgH,
+    bgX: 0,
+    bgY: 0,
+    bgW: w,
+    bgH: h,
   };
 }
 
@@ -8279,6 +8549,12 @@ function loop(now) {
 
   if (!state.paused && state.scene === "gameplay" && state.phase !== "LORD_PICK") {
     if (state.slotSpin) advanceSlotSpin(rawDt);
+    else if (state.miniSpinnerHoldTimer > 0) {
+      state.miniSpinnerHoldTimer = Math.max(0, state.miniSpinnerHoldTimer - rawDt);
+      if (state.miniSpinnerHoldTimer <= 0 && DOM.miniSpinnerPop) {
+        DOM.miniSpinnerPop.classList.add("hidden");
+      }
+    }
     const scaled = rawDt * state.speedScale;
     if (scaled > 0.05) {
       stepFixed(scaled * 0.5);
